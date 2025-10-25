@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="sv">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Uppgiftsgeneratorn</title>
+    <style>
+      :root {
+        font-family: "Inter", "Helvetica Neue", Arial, sans-serif;
+        color: #1f2933;
+        background: #f8fafc;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 2rem 1rem 4rem;
+      }
+
+      main {
+        max-width: 960px;
+        margin: 0 auto;
+      }
+
+      h1,
+      h2,
+      h3,
+      h4 {
+        margin-top: 0;
+        font-weight: 600;
+      }
+
+      form {
+        background: #ffffff;
+        border: 1px solid #d9e2ec;
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 6px 30px rgba(15, 23, 42, 0.05);
+        display: grid;
+        gap: 1.25rem;
+        margin-bottom: 2rem;
+      }
+
+      fieldset {
+        border: 1px solid #e4e7eb;
+        border-radius: 10px;
+        padding: 1rem 1.25rem 1.25rem;
+      }
+
+      legend {
+        padding: 0 0.5rem;
+        font-weight: 600;
+      }
+
+      label {
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+        font-size: 0.95rem;
+        font-weight: 500;
+      }
+
+      input[type="number"],
+      input[type="text"],
+      textarea,
+      select {
+        padding: 0.65rem 0.75rem;
+        border-radius: 8px;
+        border: 1px solid #cbd5e1;
+        font-size: 1rem;
+        font-family: inherit;
+        width: 100%;
+      }
+
+      textarea {
+        min-height: 70px;
+        resize: vertical;
+      }
+
+      .inline-group {
+        display: grid;
+        gap: 1rem;
+      }
+
+      .range-grid {
+        display: grid;
+        gap: 1.25rem;
+      }
+
+      @media (min-width: 640px) {
+        .inline-group {
+          grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        }
+      }
+
+      @media (min-width: 768px) {
+        .range-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      .checkbox-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem 2rem;
+        align-items: center;
+      }
+
+      .checkbox-row label {
+        display: inline-flex;
+        flex-direction: row;
+        font-weight: 500;
+        gap: 0.5rem;
+        align-items: center;
+      }
+
+      button {
+        appearance: none;
+        border: none;
+        border-radius: 10px;
+        padding: 0.85rem 1.2rem;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 150ms ease, box-shadow 150ms ease;
+      }
+
+      button.primary {
+        background: #2563eb;
+        color: #fff;
+        box-shadow: 0 5px 18px rgba(37, 99, 235, 0.25);
+      }
+
+      button.secondary {
+        background: #e2e8f0;
+        color: #1f2933;
+      }
+
+      button:active {
+        transform: translateY(1px);
+      }
+
+      #worksheet-wrapper {
+        background: #fff;
+        border-radius: 12px;
+        border: 1px solid #d9e2ec;
+        padding: 2rem;
+        box-shadow: 0 10px 35px rgba(15, 23, 42, 0.07);
+      }
+
+      #worksheet-header {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+        margin-bottom: 1.75rem;
+      }
+
+      #worksheet-title {
+        font-size: 1.6rem;
+      }
+
+      #worksheet-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        font-size: 0.95rem;
+        color: #475569;
+      }
+
+      #worksheet-instructions {
+        margin-top: 0.5rem;
+        font-size: 0.95rem;
+      }
+
+      #problems-grid {
+        display: grid;
+        gap: 1.2rem 2rem;
+      }
+
+      .problem-cell {
+        font-size: 1.4rem;
+        letter-spacing: 0.03em;
+        border-bottom: 1px solid #cbd5e1;
+        min-height: 2.5rem;
+        display: flex;
+        align-items: center;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+      }
+
+      .alert {
+        background: #fee2e2;
+        border: 1px solid #fecaca;
+        color: #991b1b;
+        padding: 0.75rem 1rem;
+        border-radius: 10px;
+        font-weight: 500;
+        display: none;
+      }
+
+      @media print {
+        body {
+          background: #fff;
+          padding: 0;
+        }
+
+        header,
+        form,
+        .actions {
+          display: none !important;
+        }
+
+        #worksheet-wrapper {
+          border: none;
+          box-shadow: none;
+          padding: 1.5rem;
+        }
+
+        #worksheet-title {
+          font-size: 1.4rem;
+        }
+
+        #problems-grid {
+          gap: 1rem 1.5rem;
+        }
+
+        .problem-cell {
+          font-size: 1.2rem;
+          min-height: 2rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Uppgiftsgeneratorn</h1>
+        <p>
+          Skapa egna uppgifter i addition, subtraktion och multiplikation genom att välja
+          spann, antal uppgifter och vilka räknesätt du vill träna på. Resultatet kan skrivas ut direkt.
+        </p>
+      </header>
+
+      <form id="config-form">
+        <div class="inline-group">
+          <label>
+            Rubrik
+            <input type="text" id="title" name="title" value="Plus & minus" />
+          </label>
+          <label>
+            Antal uppgifter
+            <input type="number" id="problemCount" name="problemCount" min="1" max="200" value="24" />
+          </label>
+          <label>
+            Uppgifter per rad
+            <input type="number" id="perRow" name="perRow" min="1" max="8" value="4" />
+          </label>
+        </div>
+
+        <label>
+          Kort instruktion (frivilligt)
+          <textarea id="instructions" name="instructions" placeholder="Exempel: Räkna ut svaren och ringa in de tre svåraste."></textarea>
+        </label>
+
+        <fieldset>
+          <legend>Räknesätt</legend>
+          <div class="checkbox-row">
+            <label>
+              <input type="checkbox" name="operation" value="+" checked />
+              Addition (+)
+            </label>
+            <label>
+              <input type="checkbox" name="operation" value="-" checked />
+              Subtraktion (-)
+            </label>
+            <label>
+              <input type="checkbox" name="operation" value="*" />
+              Multiplikation (×)
+            </label>
+            <label>
+              <input type="checkbox" id="allowNegative" />
+              Tillåt negativa svar
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="range-grid">
+          <fieldset>
+            <legend>Talspann (plus/minus)</legend>
+            <div class="inline-group">
+              <label>
+                Minsta tal
+                <input type="number" id="minValue" name="minValue" value="0" />
+              </label>
+              <label>
+                Största tal
+                <input type="number" id="maxValue" name="maxValue" value="20" />
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Multiplikationstal</legend>
+            <p style="margin-top: 0; font-size: 0.9rem; color: #475569">
+              Gäller endast om multiplikation är vald.
+            </p>
+            <div class="inline-group">
+              <label>
+                Minsta tal
+                <input type="number" id="multMin" name="multMin" value="1" />
+              </label>
+              <label>
+                Största tal
+                <input type="number" id="multMax" name="multMax" value="10" />
+              </label>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="actions">
+          <button class="primary" type="submit">Generera uppgifter</button>
+          <button class="secondary" type="button" id="printButton">Skriv ut</button>
+        </div>
+        <div class="alert" id="formAlert"></div>
+      </form>
+
+      <section id="worksheet-wrapper">
+        <div id="worksheet-header">
+          <div id="worksheet-title">Plus & minus</div>
+          <div id="worksheet-meta">
+            <span id="worksheet-date"></span>
+            <span id="worksheet-range"></span>
+            <span id="worksheet-operations"></span>
+          </div>
+          <div id="worksheet-instructions" style="display: none"></div>
+        </div>
+        <div id="problems-grid"></div>
+      </section>
+    </main>
+
+    <script>
+      const form = document.getElementById("config-form");
+      const alertBox = document.getElementById("formAlert");
+      const printButton = document.getElementById("printButton");
+
+      const worksheetTitle = document.getElementById("worksheet-title");
+      const worksheetDate = document.getElementById("worksheet-date");
+      const worksheetRange = document.getElementById("worksheet-range");
+      const worksheetOperations = document.getElementById("worksheet-operations");
+      const worksheetInstructions = document.getElementById("worksheet-instructions");
+      const problemsGrid = document.getElementById("problems-grid");
+
+      const setGridColumns = (perRow) => {
+        const template = `repeat(${perRow}, minmax(120px, 1fr))`;
+        problemsGrid.style.gridTemplateColumns = template;
+      };
+
+      const formatProblem = (a, b, op) => {
+        const symbol = op === "*" ? "×" : op;
+        return `${a} ${symbol} ${b} =`;
+      };
+
+      const buildProblemBuckets = ({
+        operations,
+        minValue,
+        maxValue,
+        allowNegative,
+        multMin,
+        multMax,
+      }) => {
+        const buckets = {};
+        const uniqueOps = Array.from(new Set(operations));
+
+        uniqueOps.forEach((op) => {
+          const problems = [];
+
+          if (op === "+") {
+            for (let a = minValue; a <= maxValue; a += 1) {
+              for (let b = minValue; b <= maxValue; b += 1) {
+                problems.push(formatProblem(a, b, op));
+              }
+            }
+          } else if (op === "-") {
+            for (let a = minValue; a <= maxValue; a += 1) {
+              for (let b = minValue; b <= maxValue; b += 1) {
+                if (!allowNegative && a < b) {
+                  continue;
+                }
+                problems.push(formatProblem(a, b, op));
+              }
+            }
+          } else if (op === "*") {
+            for (let a = multMin; a <= multMax; a += 1) {
+              for (let b = multMin; b <= multMax; b += 1) {
+                problems.push(formatProblem(a, b, op));
+              }
+            }
+          }
+
+          shuffleInPlace(problems);
+          buckets[op] = problems;
+        });
+
+        return { buckets, opOrder: uniqueOps };
+      };
+
+      const shuffleInPlace = (array) => {
+        for (let i = array.length - 1; i > 0; i -= 1) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [array[i], array[j]] = [array[j], array[i]];
+        }
+      };
+
+      const renderProblems = (problems, perRow) => {
+        problemsGrid.innerHTML = "";
+        setGridColumns(perRow);
+
+        problems.forEach((problem) => {
+          const cell = document.createElement("div");
+          cell.className = "problem-cell";
+          cell.textContent = problem;
+          problemsGrid.appendChild(cell);
+        });
+      };
+
+      const updateWorksheetMeta = ({
+        title,
+        minValue,
+        maxValue,
+        operations,
+        instructions,
+        multMin,
+        multMax,
+      }) => {
+        worksheetTitle.textContent = title;
+        worksheetDate.textContent = new Date().toLocaleDateString("sv-SE", {
+          year: "numeric",
+          month: "short",
+          day: "numeric",
+        });
+        const rangeBits = [];
+        if (operations.some((op) => op === "+" || op === "-")) {
+          rangeBits.push(`Plus/Minus: ${minValue}–${maxValue}`);
+        }
+        if (operations.includes("*")) {
+          rangeBits.push(`Multiplikation: ${multMin}–${multMax}`);
+        }
+        worksheetRange.textContent = rangeBits.join(" • ");
+        const operationSymbols = operations.map((op) => (op === "*" ? "×" : op));
+        worksheetOperations.textContent = `Räknesätt: ${operationSymbols.join(" ")}`;
+
+        if (instructions.trim()) {
+          worksheetInstructions.style.display = "block";
+          worksheetInstructions.textContent = instructions.trim();
+        } else {
+          worksheetInstructions.style.display = "none";
+          worksheetInstructions.textContent = "";
+        }
+      };
+
+      const showAlert = (message) => {
+        alertBox.textContent = message;
+        alertBox.style.display = "block";
+      };
+
+      const hideAlert = () => {
+        alertBox.textContent = "";
+        alertBox.style.display = "none";
+      };
+
+      const generateProblems = (config) => {
+        const { buckets, opOrder } = buildProblemBuckets(config);
+        const totalAvailable = Object.values(buckets).reduce((sum, list) => sum + list.length, 0);
+
+        if (config.count > totalAvailable) {
+          return {
+            error: `Det finns bara ${totalAvailable} unika uppgifter med nuvarande inställningar. Minska antalet eller öka spannet.`,
+          };
+        }
+
+        const problems = [];
+        while (problems.length < config.count) {
+          const availableOps = opOrder.filter((op) => buckets[op] && buckets[op].length);
+          const op = availableOps[Math.floor(Math.random() * availableOps.length)];
+          problems.push(buckets[op].pop());
+        }
+
+        return { problems };
+      };
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        hideAlert();
+
+        const formData = new FormData(form);
+        const title = formData.get("title").trim() || "Matteuppgifter";
+        const instructions = formData.get("instructions") || "";
+        const count = Number(formData.get("problemCount"));
+        const perRow = Math.min(Math.max(Number(formData.get("perRow")), 1), 8) || 4;
+        const minValue = Number(formData.get("minValue"));
+        const maxValue = Number(formData.get("maxValue"));
+        const allowNegative = document.getElementById("allowNegative").checked;
+        const multMin = Number(formData.get("multMin"));
+        const multMax = Number(formData.get("multMax"));
+        const operations = formData.getAll("operation");
+
+        if (!operations.length) {
+          showAlert("Välj minst ett räknesätt.");
+          return;
+        }
+
+        if (!Number.isFinite(count) || count < 1) {
+          showAlert("Ange hur många uppgifter som ska genereras.");
+          return;
+        }
+
+        if (maxValue < minValue) {
+          showAlert("Talspannet är fel. Största talet måste vara större än minsta.");
+          return;
+        }
+
+        if (operations.includes("*") && multMax < multMin) {
+          showAlert("Multiplikationstalen måste ha ett korrekt spann.");
+          return;
+        }
+
+        const config = {
+          title,
+          instructions,
+          count,
+          perRow,
+          minValue,
+          maxValue,
+          operations,
+          allowNegative,
+          multMin,
+          multMax,
+        };
+
+        const { problems, error } = generateProblems(config);
+        if (error) {
+          showAlert(error);
+          return;
+        }
+
+        renderProblems(problems, perRow);
+        updateWorksheetMeta(config);
+      });
+
+      printButton.addEventListener("click", () => {
+        window.print();
+      });
+
+      // Generate default worksheet on load
+      window.addEventListener("DOMContentLoaded", () => {
+        form.dispatchEvent(new Event("submit", { cancelable: true }));
+      });
+    </script>
+  </body>
+</html>
