@@ -40,8 +40,20 @@
         padding: 1.5rem;
         box-shadow: 0 6px 30px rgba(15, 23, 42, 0.05);
         display: grid;
-        gap: 1.25rem;
+        gap: 1.75rem;
         margin-bottom: 2rem;
+      }
+
+      .form-step {
+        display: grid;
+        gap: 1.25rem;
+      }
+
+      .step-title {
+        margin: 0;
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #1f2933;
       }
 
       fieldset {
@@ -90,6 +102,12 @@
         gap: 1.25rem;
       }
 
+      .field-help {
+        margin: 0;
+        font-size: 0.9rem;
+        color: #475569;
+      }
+
       @media (min-width: 640px) {
         .inline-group {
           grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
@@ -115,6 +133,85 @@
         font-weight: 500;
         gap: 0.5rem;
         align-items: center;
+      }
+
+      .choice-note {
+        margin: 0.3rem 0 0;
+        font-size: 0.9rem;
+        color: #475569;
+      }
+
+      .decimal-select {
+        margin-top: 1rem;
+      }
+
+      #worksheet-dsl {
+        margin-top: 0.75rem;
+        white-space: pre-wrap;
+        font-size: 0.95rem;
+        color: #475569;
+      }
+
+      .dsl-help {
+        margin-top: 0.4rem;
+      }
+
+      .dsl-help summary {
+        cursor: pointer;
+        font-weight: 600;
+        color: #1d4ed8;
+      }
+
+      .dsl-help-body {
+        margin-top: 0.4rem;
+        padding: 0.6rem 0.75rem;
+        background: #f1f5f9;
+        border-radius: 8px;
+        border: 1px solid #d8dee9;
+        font-size: 0.95rem;
+        color: #334155;
+      }
+
+      .preset-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+      }
+
+      .preset-buttons button {
+        background: #e0f2fe;
+        color: #1e40af;
+        border: 1px solid #bae6fd;
+      }
+
+      .dsl-feedback {
+        margin-top: 0.5rem;
+        padding: 0.6rem 0.75rem;
+        border-radius: 8px;
+        border: 1px solid transparent;
+        font-size: 0.95rem;
+        display: none;
+      }
+
+      .dsl-feedback.error {
+        display: block;
+        background: #fee2e2;
+        border-color: #fecaca;
+        color: #991b1b;
+      }
+
+      .dsl-feedback.success {
+        display: block;
+        background: #dcfce7;
+        border-color: #bbf7d0;
+        color: #166534;
+      }
+
+      .dsl-feedback.warning {
+        display: block;
+        background: #fef9c3;
+        border-color: #fde68a;
+        color: #92400e;
       }
 
       button {
@@ -189,10 +286,39 @@
         align-items: center;
       }
 
+      .problem-cell.stacked {
+        flex-direction: column;
+        align-items: flex-end;
+        justify-content: flex-start;
+        gap: 0.2rem;
+        font-family: "Fira Mono", "Courier New", monospace;
+        padding: 0.4rem 0.2rem 0.6rem;
+      }
+
+      .stacked-line {
+        width: 100%;
+        text-align: right;
+        white-space: pre;
+      }
+
+      .stacked-line.result {
+        font-weight: 600;
+      }
+
+      .stacked-separator {
+        width: 100%;
+        border-top: 1px solid #cbd5e1;
+      }
+
       .actions {
         display: flex;
         flex-wrap: wrap;
         gap: 0.8rem;
+        position: sticky;
+        bottom: 0;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, #ffffff 40%);
+        padding-top: 1rem;
+        z-index: 5;
       }
 
       .alert {
@@ -243,82 +369,221 @@
       <header>
         <h1>Uppgiftsgeneratorn</h1>
         <p>
-          Skapa egna uppgifter i addition, subtraktion och multiplikation genom att välja
-          spann, antal uppgifter och vilka räknesätt du vill träna på. Resultatet kan skrivas ut direkt.
+          Välj vilka räknesätt och talspann som ska användas, sätt egna regler för svårighetsgraden och
+          bestäm hur uppgifterna ska visas. När du är nöjd kan du skriva ut ett färdigt arbetsblad direkt.
         </p>
       </header>
 
       <form id="config-form">
-        <div class="inline-group">
-          <label>
-            Rubrik
-            <input type="text" id="title" name="title" value="Plus & minus" />
-          </label>
-          <label>
-            Antal uppgifter
-            <input type="number" id="problemCount" name="problemCount" min="1" max="200" value="24" />
-          </label>
-          <label>
-            Uppgifter per rad
-            <input type="number" id="perRow" name="perRow" min="1" max="8" value="4" />
-          </label>
-        </div>
-
-        <label>
-          Kort instruktion (frivilligt)
-          <textarea id="instructions" name="instructions" placeholder="Exempel: Räkna ut svaren och ringa in de tre svåraste."></textarea>
-        </label>
-
         <fieldset>
-          <legend>Räknesätt</legend>
-          <div class="checkbox-row">
-            <label>
-              <input type="checkbox" name="operation" value="+" checked />
-              Addition (+)
-            </label>
-            <label>
-              <input type="checkbox" name="operation" value="-" checked />
-              Subtraktion (-)
-            </label>
-            <label>
-              <input type="checkbox" name="operation" value="*" />
-              Multiplikation (×)
-            </label>
-            <label>
-              <input type="checkbox" id="allowNegative" />
-              Tillåt negativa svar
-            </label>
+          <legend>Snabbstart</legend>
+          <div class="preset-buttons">
+            <button type="button" data-preset="additionSmall">Addition, små tal</button>
+            <button type="button" data-preset="stackedPlusMinus">Uppställning, plus och minus</button>
+            <button type="button" data-preset="borrowSubtract">Subtraktion, uppställning med växling</button>
+            <button type="button" data-preset="tableSix">6:ans tabell</button>
           </div>
         </fieldset>
 
-        <div class="range-grid">
+        <div class="form-step">
+          <h2 class="step-title">Steg 1: Välj fördelning</h2>
+
           <fieldset>
-            <legend>Talspann (plus/minus)</legend>
-            <div class="inline-group">
+            <legend>Räknesätt</legend>
+            <div class="checkbox-row">
               <label>
-                Minsta tal
-                <input type="number" id="minValue" name="minValue" value="0" />
+                <input type="checkbox" name="operation" value="+" checked />
+                Addition (+)
               </label>
               <label>
-                Största tal
-                <input type="number" id="maxValue" name="maxValue" value="20" />
+                <input type="checkbox" name="operation" value="-" checked />
+                Subtraktion (-)
+              </label>
+              <label>
+                <input type="checkbox" name="operation" value="*" />
+                Multiplikation (×)
+              </label>
+              <label>
+                <input type="checkbox" name="operation" value="/" />
+                Division (÷)
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="range-grid">
+            <fieldset>
+              <legend>Talspann för A</legend>
+              <div class="inline-group">
+                <label>
+                  Minsta tal (A)
+                  <input type="number" id="aMin" name="aMin" value="0" />
+                </label>
+                <label>
+                  Största tal (A)
+                  <input type="number" id="aMax" name="aMax" value="20" />
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Talspann för B</legend>
+              <div class="inline-group">
+                <label>
+                  Minsta tal (B)
+                  <input type="number" id="bMin" name="bMin" value="0" />
+                </label>
+                <label>
+                  Största tal (B)
+                  <input type="number" id="bMax" name="bMax" value="20" />
+                </label>
+              </div>
+            </fieldset>
+          </div>
+        </div>
+
+        <div class="form-step">
+          <h2 class="step-title">Steg 2: Filtrera med regler (valfritt)</h2>
+
+          <fieldset>
+            <legend>Avancerade regler</legend>
+            <p class="field-help">Skriv regler, en per rad. Du kan kombinera villkor och logik.</p>
+            <details class="dsl-help">
+              <summary>Visa exempel och fullständig syntax</summary>
+              <div class="dsl-help-body">
+                <p>
+                  Exempel:<br />
+                  <code>op i [+, -]</code> &mdash; tillåt bara plus/minus<br />
+                  <code>a + b &lt; 20 och res % 2 == 0</code><br />
+                  <code>är_2pot(a) |-&gt; b i [1, 5]</code>
+                </p>
+                <pre>&lt;program&gt;      ::= &lt;rad&gt;*
+&lt;rad&gt;         ::= &lt;kommentar&gt; | &lt;utsaga&gt;
+&lt;kommentar&gt;   ::= "#" &lt;tecken&gt;*
+&lt;utsaga&gt;      ::= &lt;predikat&gt; | &lt;predikat&gt; "|-&gt;" &lt;predikat&gt;
+
+&lt;predikat&gt;    ::= &lt;jämförelse&gt; | &lt;intervall&gt; | &lt;mängdtest&gt; | &lt;funktion&gt; | &lt;logiskt&gt;
+&lt;logiskt&gt;     ::= &lt;primär&gt; ( ("och" | "eller") &lt;primär&gt; )*
+&lt;primär&gt;      ::= &lt;jämförelse&gt; | &lt;intervall&gt; | &lt;mängdtest&gt; | &lt;funktion&gt;
+
+&lt;jämförelse&gt;  ::= &lt;aritmetik&gt; (&lt;jämförelseoperator&gt; &lt;aritmetik&gt;)
+&lt;jämförelseoperator&gt; ::= "==" | "&lt;" | "&lt;=" | "&gt;" | "&gt;="
+
+&lt;intervall&gt;   ::= &lt;aritmetik&gt; "i" "[" &lt;tal&gt; "," &lt;tal&gt; "]"
+&lt;mängdtest&gt;   ::= &lt;aritmetik&gt; "i" "[" &lt;värdelista&gt; "]"
+&lt;värdelista&gt;  ::= &lt;värde&gt; ("," &lt;värde&gt;)*
+&lt;värde&gt;       ::= &lt;tal&gt; | &lt;identifierare&gt; | &lt;symbol&gt;
+
+&lt;funktion&gt;    ::= ("är_2pot" | "är_heltal") "(" &lt;aritmetik&gt; ")"
+
+&lt;aritmetik&gt;   ::= &lt;operand&gt; ( &lt;operator&gt; &lt;aritmetik&gt; )?
+&lt;operator&gt;    ::= "+" | "-" | "*" | "/" | "%"
+&lt;operand&gt;     ::= &lt;tal&gt; | &lt;identifierare&gt;
+
+&lt;identifierare&gt; ::= "a" | "b" | "res" | "op"
+&lt;symbol&gt;      ::= "+" | "-" | "*" | "/" | "%"
+&lt;tal&gt;         ::= [-+]?\d+
+                </pre>
+              </div>
+            </details>
+            <textarea
+              id="dslRules"
+              name="dslRules"
+              placeholder="op i [+, -, /]&#10;a + b &lt; 20&#10;är_2pot(res)&#10;är_heltal(a / b)&#10;op == + |-> a + b i [10, 20] och res &gt;= 12"
+              rows="8"
+              spellcheck="false"
+            ></textarea>
+            <div id="dslFeedback" class="dsl-feedback" role="status" aria-live="polite"></div>
+          </fieldset>
+        </div>
+
+        <div class="form-step">
+          <h2 class="step-title">Steg 3: Presentera arbetsbladet</h2>
+
+          <div class="inline-group">
+            <label>
+              Rubrik
+              <input type="text" id="title" name="title" value="Plus & minus" />
+            </label>
+            <label>
+              Antal uppgifter
+              <input type="number" id="problemCount" name="problemCount" min="1" max="200" value="24" />
+            </label>
+            <label>
+              Uppgifter per rad
+              <input type="number" id="perRow" name="perRow" min="1" max="8" value="4" />
+            </label>
+          </div>
+
+          <label>
+            Kort instruktion (frivilligt)
+            <textarea id="instructions" name="instructions" placeholder="Exempel: Räkna ut svaren och ringa in de tre svåraste."></textarea>
+          </label>
+
+          <fieldset>
+            <legend>Talformat</legend>
+            <div class="checkbox-row">
+              <label>
+                <input type="radio" name="numberBase" value="10" checked />
+                Bas 10 (1, 2, 3)
+              </label>
+              <label>
+                <input type="radio" name="numberBase" value="16" />
+                Bas 16 (0xA, 0xF)
+              </label>
+              <label>
+                <input type="radio" name="numberBase" value="2" />
+                Bas 2 (0b101)
+              </label>
+            </div>
+            <p class="choice-note">Hex och binärt får prefix: 0x respektive 0b.</p>
+            <div class="decimal-select">
+              <label>
+                Decimaltal (endast bas 10)
+                <select id="decimalPlaces" name="decimalPlaces">
+                  <option value="0">Inga decimaler</option>
+                  <option value="1">1 decimal (x.y)</option>
+                  <option value="2">2 decimaler (x.yy)</option>
+                  <option value="3">3 decimaler (x.yyy)</option>
+                </select>
+              </label>
+              <p class="choice-note">
+                Talen skalas genom att delas med 10, 100 eller 1000 innan de visas.
+              </p>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Vad ska döljas?</legend>
+            <div class="checkbox-row">
+              <label>
+                <input type="radio" name="hiddenPart" value="a" />
+                Tal A
+              </label>
+              <label>
+                <input type="radio" name="hiddenPart" value="op" />
+                Operatorn
+              </label>
+              <label>
+                <input type="radio" name="hiddenPart" value="b" />
+                Tal B
+              </label>
+              <label>
+                <input type="radio" name="hiddenPart" value="res" checked />
+                Resultatet
               </label>
             </div>
           </fieldset>
 
           <fieldset>
-            <legend>Multiplikationstal</legend>
-            <p style="margin-top: 0; font-size: 0.9rem; color: #475569">
-              Gäller endast om multiplikation är vald.
-            </p>
-            <div class="inline-group">
+            <legend>Uppställning</legend>
+            <div class="checkbox-row">
               <label>
-                Minsta tal
-                <input type="number" id="multMin" name="multMin" value="1" />
+                <input type="radio" name="layoutStyle" value="inline" checked />
+                På rad
               </label>
               <label>
-                Största tal
-                <input type="number" id="multMax" name="multMax" value="10" />
+                <input type="radio" name="layoutStyle" value="stacked" />
+                Uppställning
               </label>
             </div>
           </fieldset>
@@ -338,13 +603,17 @@
             <span id="worksheet-date"></span>
             <span id="worksheet-range"></span>
             <span id="worksheet-operations"></span>
+            <span id="worksheet-format"></span>
+            <span id="worksheet-hidden"></span>
           </div>
           <div id="worksheet-instructions" style="display: none"></div>
+          <div id="worksheet-dsl" style="display: none"></div>
         </div>
         <div id="problems-grid"></div>
       </section>
     </main>
 
+    <script src="dsl.js"></script>
     <script>
       const form = document.getElementById("config-form");
       const alertBox = document.getElementById("formAlert");
@@ -354,61 +623,288 @@
       const worksheetDate = document.getElementById("worksheet-date");
       const worksheetRange = document.getElementById("worksheet-range");
       const worksheetOperations = document.getElementById("worksheet-operations");
+      const worksheetFormat = document.getElementById("worksheet-format");
+      const worksheetHidden = document.getElementById("worksheet-hidden");
       const worksheetInstructions = document.getElementById("worksheet-instructions");
+      const worksheetDsl = document.getElementById("worksheet-dsl");
+      const dslFeedback = document.getElementById("dslFeedback");
       const problemsGrid = document.getElementById("problems-grid");
+      const dslInput = document.getElementById("dslRules");
+
+      if (!window.DSL) {
+        throw new Error("Regelmotorn kunde inte laddas.");
+      }
+      const { parseDSL, evaluateRules } = window.DSL;
 
       const setGridColumns = (perRow) => {
         const template = `repeat(${perRow}, minmax(120px, 1fr))`;
         problemsGrid.style.gridTemplateColumns = template;
       };
 
-      const formatProblem = (a, b, op) => {
-        const symbol = op === "*" ? "×" : op;
-        return `${a} ${symbol} ${b} =`;
+      const applyPreset = (key) => {
+        const preset = PRESETS[key];
+        if (!preset) {
+          return;
+        }
+
+        document.getElementById("title").value = preset.title ?? "";
+        document.getElementById("problemCount").value = preset.problemCount ?? 24;
+        document.getElementById("perRow").value = preset.perRow ?? 4;
+        document.getElementById("instructions").value = preset.instructions ?? "";
+
+        document.getElementById("aMin").value = preset.aMin ?? 0;
+        document.getElementById("aMax").value = preset.aMax ?? 20;
+        document.getElementById("bMin").value = preset.bMin ?? 0;
+        document.getElementById("bMax").value = preset.bMax ?? 20;
+
+        document.querySelectorAll('input[name="operation"]').forEach((input) => {
+          input.checked = preset.operations ? preset.operations.includes(input.value) : input.checked;
+        });
+
+        document.querySelectorAll('input[name="numberBase"]').forEach((input) => {
+          input.checked = input.value === (preset.numberBase || "10");
+        });
+
+        document.getElementById("decimalPlaces").value = preset.decimalPlaces ?? 0;
+
+        document.querySelectorAll('input[name="hiddenPart"]').forEach((input) => {
+          input.checked = input.value === (preset.hiddenPart || "res");
+        });
+
+        document.querySelectorAll('input[name="layoutStyle"]').forEach((input) => {
+          input.checked = input.value === (preset.layoutStyle || "inline");
+        });
+
+        dslInput.value = preset.dsl || "";
+        setDslFeedback(null, "");
+
+        form.dispatchEvent(new Event("submit", { cancelable: true }));
       };
 
-      const buildProblemBuckets = ({
-        operations,
-        minValue,
-        maxValue,
-        allowNegative,
-        multMin,
-        multMax,
-      }) => {
-        const buckets = {};
+      const setDslFeedback = (type, message) => {
+        if (!message) {
+          dslFeedback.className = "dsl-feedback";
+          dslFeedback.textContent = "";
+          return;
+        }
+        dslFeedback.className = `dsl-feedback ${type}`;
+        dslFeedback.textContent = message;
+      };
+
+      const ensureFeedbackVisible = () => {
+        const rect = dslFeedback.getBoundingClientRect();
+        if (rect.top < 0 || rect.bottom > window.innerHeight) {
+          dslFeedback.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      };
+
+      const NUMBER_BASES = {
+        10: { base: 10, prefix: "", label: "Bas 10" },
+        16: { base: 16, prefix: "0x", label: "Bas 16" },
+        2: { base: 2, prefix: "0b", label: "Bas 2" },
+      };
+      const HIDDEN_LABELS = {
+        res: "Resultat",
+        a: "Tal A",
+        b: "Tal B",
+        op: "Operatorn",
+      };
+      const BLANK = "___";
+      const PRESETS = {
+        additionSmall: {
+          title: "Addition, små tal",
+          problemCount: 24,
+          perRow: 4,
+          instructions: "",
+          operations: ["+"],
+          aMin: 1,
+          aMax: 10,
+          bMin: 1,
+          bMax: 10,
+          numberBase: "10",
+          decimalPlaces: 0,
+          hiddenPart: "res",
+          layoutStyle: "inline",
+          dsl: "res > 10 |-> a == b",
+        },
+        stackedPlusMinus: {
+          title: "Plus & minus (uppställning)",
+          problemCount: 20,
+          perRow: 2,
+          instructions: "Visa uppställning och kontrollera svaret.",
+          operations: ["+", "-"],
+          aMin: 1,
+          aMax: 100,
+          bMin: 1,
+          bMax: 100,
+          numberBase: "10",
+          decimalPlaces: 0,
+          hiddenPart: "res",
+          layoutStyle: "stacked",
+          dsl: "res >= 0",
+        },
+        borrowSubtract: {
+          title: "Subtraktion med växling",
+          problemCount: 20,
+          perRow: 2,
+          instructions: "Skriv uppställning och markera var du växlar.",
+          operations: ["-"],
+          aMin: 100,
+          aMax: 999,
+          bMin: 10,
+          bMax: 950,
+          numberBase: "10",
+          decimalPlaces: 0,
+          hiddenPart: "res",
+          layoutStyle: "stacked",
+          dsl: "# exakt en växling per tal\nres > 0\nb % 10 > a % 10 eller b / 10 % 10 > a / 10 % 10\nb % 10 > a % 10 |-> b / 10 % 10 <= a / 10 % 10\nb / 10 % 10 > a / 10 % 10 |-> b % 10 <= a % 10",
+        },
+        tableSix: {
+          title: "6:ans tabell",
+          problemCount: 19,
+          perRow: 4,
+          instructions: "Multiplicera och hitta tal i 6:ans tabell.",
+          operations: ["*"],
+          aMin: 1,
+          aMax: 10,
+          bMin: 1,
+          bMax: 10,
+          numberBase: "10",
+          decimalPlaces: 0,
+          hiddenPart: "res",
+          layoutStyle: "inline",
+          dsl: "är_heltal(a / 6) eller är_heltal(b / 6)",
+        },
+      };
+
+      const formatValue = (value, numberBase, decimalPlaces) => {
+        const settings = NUMBER_BASES[numberBase] || NUMBER_BASES[10];
+        const decimals = Number(decimalPlaces) || 0;
+
+        if (decimals > 0 && settings.base === 10) {
+          const scaled = value / 10 ** decimals;
+          return scaled.toLocaleString("sv-SE", {
+            minimumFractionDigits: decimals,
+            maximumFractionDigits: decimals,
+          });
+        }
+
+        const abs = Math.abs(value);
+        let body = abs.toString(settings.base);
+        if (settings.base === 16) {
+          body = body.toUpperCase();
+        }
+        const sign = value < 0 ? "-" : "";
+        return `${sign}${settings.prefix}${body}`;
+      };
+
+      const computeResult = ({ a, b, op }) => {
+        switch (op) {
+          case "+":
+            return a + b;
+          case "-":
+            return a - b;
+          case "*":
+            return a * b;
+          case "/":
+            return b === 0 ? 0 : a / b;
+          default:
+            return 0;
+        }
+      };
+
+      const formatProblem = (problem, config) => {
+        const { numberBase, decimalPlaces, hiddenPart, layoutStyle } = config;
+        const { a, b, op } = problem;
+        const symbol = op === "*" ? "×" : op === "/" ? "÷" : op;
+        const formattedA = formatValue(a, numberBase, decimalPlaces);
+        const formattedB = formatValue(b, numberBase, decimalPlaces);
+        const formattedRes = formatValue(computeResult(problem), numberBase, decimalPlaces);
+
+        const inlineParts = {
+          a: hiddenPart === "a" ? BLANK : formattedA,
+          b: hiddenPart === "b" ? BLANK : formattedB,
+          op: hiddenPart === "op" ? BLANK : symbol,
+          res: hiddenPart === "res" ? BLANK : formattedRes,
+        };
+        const inline = `${inlineParts.a} ${inlineParts.op} ${inlineParts.b} = ${inlineParts.res}`;
+
+        if (layoutStyle === "stacked") {
+          const opSymbol = hiddenPart === "op" ? BLANK : symbol;
+          const bValue = hiddenPart === "b" ? BLANK : formattedB;
+          const topLineRaw = inlineParts.a;
+          const bottomLineRaw = `${opSymbol} ${bValue}`;
+          const resultLineRaw = inlineParts.res;
+          const width = Math.max(topLineRaw.length, bottomLineRaw.length, resultLineRaw.length);
+          const pad = (value) => value.padStart(width, " ");
+
+          return {
+            layout: "stacked",
+            inline,
+            lines: {
+              top: pad(topLineRaw),
+              bottom: pad(bottomLineRaw),
+              result: pad(resultLineRaw),
+            },
+          };
+        }
+
+        return {
+          layout: "inline",
+          inline,
+        };
+      };
+
+      const buildProblemPool = ({ operations, aMin, aMax, bMin, bMax }) => {
+        const pool = [];
         const uniqueOps = Array.from(new Set(operations));
 
-        uniqueOps.forEach((op) => {
-          const problems = [];
+        const pushProblem = (a, b, op) => {
+          pool.push({ a, b, op });
+        };
 
+        uniqueOps.forEach((op) => {
           if (op === "+") {
-            for (let a = minValue; a <= maxValue; a += 1) {
-              for (let b = minValue; b <= maxValue; b += 1) {
-                problems.push(formatProblem(a, b, op));
+            for (let a = aMin; a <= aMax; a += 1) {
+              for (let b = bMin; b <= bMax; b += 1) {
+                pushProblem(a, b, op);
               }
             }
           } else if (op === "-") {
-            for (let a = minValue; a <= maxValue; a += 1) {
-              for (let b = minValue; b <= maxValue; b += 1) {
-                if (!allowNegative && a < b) {
-                  continue;
-                }
-                problems.push(formatProblem(a, b, op));
+            for (let a = aMin; a <= aMax; a += 1) {
+              for (let b = bMin; b <= bMax; b += 1) {
+                pushProblem(a, b, op);
               }
             }
           } else if (op === "*") {
-            for (let a = multMin; a <= multMax; a += 1) {
-              for (let b = multMin; b <= multMax; b += 1) {
-                problems.push(formatProblem(a, b, op));
+            for (let a = aMin; a <= aMax; a += 1) {
+              for (let b = bMin; b <= bMax; b += 1) {
+                pushProblem(a, b, op);
+              }
+            }
+          } else if (op === "/") {
+            for (let a = aMin; a <= aMax; a += 1) {
+              for (let b = bMin; b <= bMax; b += 1) {
+                if (b === 0) {
+                  continue;
+                }
+                if (a % b !== 0) {
+                  continue;
+                }
+                pushProblem(a, b, op);
               }
             }
           }
-
-          shuffleInPlace(problems);
-          buckets[op] = problems;
         });
 
-        return { buckets, opOrder: uniqueOps };
+        return pool;
+      };
+
+      const applyDslFilter = (pool, dslRules) => {
+        if (!dslRules || !dslRules.length) {
+          return pool;
+        }
+        return pool.filter((problem) => evaluateRules(dslRules, problem));
       };
 
       const shuffleInPlace = (array) => {
@@ -425,19 +921,43 @@
         problems.forEach((problem) => {
           const cell = document.createElement("div");
           cell.className = "problem-cell";
-          cell.textContent = problem;
+          if (problem.layout === "stacked") {
+            cell.classList.add("stacked");
+            const top = document.createElement("div");
+            top.className = "stacked-line";
+            top.textContent = problem.lines.top;
+
+            const bottom = document.createElement("div");
+            bottom.className = "stacked-line";
+            bottom.textContent = problem.lines.bottom;
+
+            const separator = document.createElement("div");
+            separator.className = "stacked-separator";
+
+            const result = document.createElement("div");
+            result.className = "stacked-line result";
+            result.textContent = problem.lines.result;
+
+            cell.append(top, bottom, separator, result);
+          } else {
+            cell.textContent = problem.inline;
+          }
           problemsGrid.appendChild(cell);
         });
       };
 
       const updateWorksheetMeta = ({
         title,
-        minValue,
-        maxValue,
+        aMin,
+        aMax,
+        bMin,
+        bMax,
         operations,
         instructions,
-        multMin,
-        multMax,
+        dslText,
+        numberBase,
+        decimalPlaces,
+        hiddenPart,
       }) => {
         worksheetTitle.textContent = title;
         worksheetDate.textContent = new Date().toLocaleDateString("sv-SE", {
@@ -445,16 +965,26 @@
           month: "short",
           day: "numeric",
         });
-        const rangeBits = [];
-        if (operations.some((op) => op === "+" || op === "-")) {
-          rangeBits.push(`Plus/Minus: ${minValue}–${maxValue}`);
-        }
-        if (operations.includes("*")) {
-          rangeBits.push(`Multiplikation: ${multMin}–${multMax}`);
-        }
+        const uniqueOps = Array.from(new Set(operations));
+        const rangeBits = [`A: ${aMin}–${aMax}`, `B: ${bMin}–${bMax}`];
         worksheetRange.textContent = rangeBits.join(" • ");
-        const operationSymbols = operations.map((op) => (op === "*" ? "×" : op));
+        const operationSymbols = uniqueOps.map((op) => {
+          if (op === "*") {
+            return "×";
+          }
+          if (op === "/") {
+            return "÷";
+          }
+          return op;
+        });
         worksheetOperations.textContent = `Räknesätt: ${operationSymbols.join(" ")}`;
+
+        const baseInfo = NUMBER_BASES[numberBase] || NUMBER_BASES[10];
+        const decimals = Number(decimalPlaces) || 0;
+        const decimalsPart = decimals > 0 && baseInfo.base === 10 ? `, ${decimals} decimal${decimals > 1 ? "er" : ""}` : "";
+        worksheetFormat.textContent = `Talformat: ${baseInfo.label}${decimalsPart}`;
+        const hiddenLabel = HIDDEN_LABELS[hiddenPart] || HIDDEN_LABELS.res;
+        worksheetHidden.textContent = `Dolt: ${hiddenLabel}`;
 
         if (instructions.trim()) {
           worksheetInstructions.style.display = "block";
@@ -462,6 +992,14 @@
         } else {
           worksheetInstructions.style.display = "none";
           worksheetInstructions.textContent = "";
+        }
+
+        if (dslText) {
+          worksheetDsl.style.display = "block";
+          worksheetDsl.textContent = `Regler:\n${dslText}`;
+        } else {
+          worksheetDsl.style.display = "none";
+          worksheetDsl.textContent = "";
         }
       };
 
@@ -476,23 +1014,26 @@
       };
 
       const generateProblems = (config) => {
-        const { buckets, opOrder } = buildProblemBuckets(config);
-        const totalAvailable = Object.values(buckets).reduce((sum, list) => sum + list.length, 0);
-
-        if (config.count > totalAvailable) {
+        const pool = buildProblemPool(config);
+        const filtered = applyDslFilter(pool, config.dslRules);
+        if (!filtered.length) {
           return {
-            error: `Det finns bara ${totalAvailable} unika uppgifter med nuvarande inställningar. Minska antalet eller öka spannet.`,
+            error: "Inga uppgifter matchar reglerna. Justera inställningarna.",
           };
         }
 
-        const problems = [];
-        while (problems.length < config.count) {
-          const availableOps = opOrder.filter((op) => buckets[op] && buckets[op].length);
-          const op = availableOps[Math.floor(Math.random() * availableOps.length)];
-          problems.push(buckets[op].pop());
-        }
+        const selectable = [...filtered];
+        shuffleInPlace(selectable);
+        const sliceCount = Math.min(config.count, selectable.length);
+        const formatted = selectable
+          .slice(0, sliceCount)
+          .map((problem) => formatProblem(problem, config));
 
-        return { problems };
+        const warning = config.count > selectable.length
+          ? `Det finns bara ${selectable.length} uppgifter som matchar reglerna. Visar alla som finns.`
+          : null;
+
+        return { problems: formatted, warning };
       };
 
       form.addEventListener("submit", (event) => {
@@ -504,12 +1045,31 @@
         const instructions = formData.get("instructions") || "";
         const count = Number(formData.get("problemCount"));
         const perRow = Math.min(Math.max(Number(formData.get("perRow")), 1), 8) || 4;
-        const minValue = Number(formData.get("minValue"));
-        const maxValue = Number(formData.get("maxValue"));
-        const allowNegative = document.getElementById("allowNegative").checked;
-        const multMin = Number(formData.get("multMin"));
-        const multMax = Number(formData.get("multMax"));
+        const aMin = Number(formData.get("aMin"));
+        const aMax = Number(formData.get("aMax"));
+        const bMin = Number(formData.get("bMin"));
+        const bMax = Number(formData.get("bMax"));
         const operations = formData.getAll("operation");
+        const numberBase = formData.get("numberBase") || "10";
+        const decimalPlaces = Math.max(0, Math.min(3, Number(formData.get("decimalPlaces")) || 0));
+        const hiddenPart = formData.get("hiddenPart") || "res";
+        const layoutStyle = formData.get("layoutStyle") || "inline";
+        const dslText = (formData.get("dslRules") || "").trim();
+
+        let dslRules = null;
+        if (dslText) {
+          try {
+            dslRules = parseDSL(dslText);
+            setDslFeedback(null, "");
+          } catch (error) {
+            const lineInfo = error.line ? ` (rad ${error.line})` : "";
+            setDslFeedback("error", `Regelfel${lineInfo}: ${error.message}`);
+            ensureFeedbackVisible();
+            return;
+          }
+        } else {
+          setDslFeedback(null, "");
+        }
 
         if (!operations.length) {
           showAlert("Välj minst ett räknesätt.");
@@ -521,13 +1081,13 @@
           return;
         }
 
-        if (maxValue < minValue) {
-          showAlert("Talspannet är fel. Största talet måste vara större än minsta.");
+        if (aMax < aMin) {
+          showAlert("Talspannet för A är fel. Största talet måste vara större än minsta.");
           return;
         }
 
-        if (operations.includes("*") && multMax < multMin) {
-          showAlert("Multiplikationstalen måste ha ett korrekt spann.");
+        if (bMax < bMin) {
+          showAlert("Talspannet för B är fel. Största talet måste vara större än minsta.");
           return;
         }
 
@@ -536,26 +1096,49 @@
           instructions,
           count,
           perRow,
-          minValue,
-          maxValue,
+          aMin,
+          aMax,
+          bMin,
+          bMax,
           operations,
-          allowNegative,
-          multMin,
-          multMax,
+          numberBase,
+          decimalPlaces,
+          hiddenPart,
+          layoutStyle,
+          dslRules,
+          dslText,
         };
 
-        const { problems, error } = generateProblems(config);
+        const { problems, error, warning } = generateProblems(config);
         if (error) {
           showAlert(error);
+          setDslFeedback("error", error);
           return;
         }
 
+        if (warning) {
+          hideAlert();
+          setDslFeedback("warning", warning);
+          ensureFeedbackVisible();
+        } else {
+          hideAlert();
+          if (dslText) {
+            setDslFeedback("success", "Reglerna är giltiga.");
+          } else {
+            setDslFeedback(null, "");
+          }
+        }
+
         renderProblems(problems, perRow);
-        updateWorksheetMeta(config);
+        updateWorksheetMeta({ ...config, dslText });
       });
 
       printButton.addEventListener("click", () => {
         window.print();
+      });
+
+      document.querySelectorAll('[data-preset]').forEach((button) => {
+        button.addEventListener("click", () => applyPreset(button.dataset.preset));
       });
 
       // Generate default worksheet on load
