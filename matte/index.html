@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Matteverkstan – arbetsblad för åk 1–4</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="core.js"></script>
+    <script defer src="numbers.js"></script>
+    <script defer src="patterns.js"></script>
+    <script defer src="everyday.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <svg width="43" height="40" viewBox="0 0 43 40" aria-hidden="true">
+          <path fill="#5854d9" d="M1 14 9 2Q11 -1 13 2l8 13q1 3-2 3H3q-4 0-2-4" />
+          <circle cx="32" cy="10" r="9" fill="#ffb747" />
+          <rect x="2" y="21" width="17" height="17" rx="5" fill="#40baa3" transform="rotate(-8 10 29)" />
+          <path
+            d="M32 23v13m-7-6.5h14"
+            stroke="#f27c68"
+            stroke-width="6"
+            stroke-linecap="round"
+            transform="rotate(10 32 30)"
+          /></svg
+        >Matteverkstan
+      </div>
+      <div class="topActions">
+        <button id="help" class="quiet" aria-label="Så funkar det">
+          <i data-icon="help"></i><span>Så funkar det</span>
+        </button>
+        <button id="print" class="primary"><i data-icon="print"></i>Skriv ut</button>
+      </div>
+    </header>
+    <main>
+      <aside>
+        <h1>Skapa arbetsblad</h1>
+        <div class="mode choices" id="mode" role="group" aria-label="Arbetssätt">
+          <button data-mode="trial"><i data-icon="spark"></i>Prova på</button>
+          <button data-mode="practice"><i data-icon="pencil"></i>Öva mer</button>
+        </div>
+        <p class="hint" id="intro"></p>
+        <section>
+          <h2>Årskurs</h2>
+          <div class="choices" id="grades" role="group" aria-label="Årskurs"></div>
+        </section>
+        <div id="trial">
+          <section>
+            <h2>Urval</h2>
+            <div class="choices" id="range" role="group" aria-label="Urval">
+              <button data-all="0">Kort mix <span>6 sorter</span></button>
+              <button data-all="1">Alla <span id="numTypes"></span></button>
+            </div>
+          </section>
+          <section class="between">
+            <h2>Uppgifter per sort</h2>
+            <div class="choices" id="per" role="group" aria-label="Uppgifter per sort">
+              <button data-count="1">1</button><button data-count="2">2</button>
+            </div>
+          </section>
+        </div>
+        <div id="practice" hidden>
+          <section>
+            <h2>Nivå</h2>
+            <div class="choices" id="levels" role="group" aria-label="Nivå">
+              <button data-level="0">Lugn</button><button data-level="1">Lagom</button
+              ><button data-level="2">Knepig</button>
+            </div>
+          </section>
+          <section>
+            <button id="choose" class="outline full"><i data-icon="grid"></i>Välj uppgiftssorter</button>
+            <button id="resetSelection" class="quiet full">Börja om med ett tomt urval</button>
+          </section>
+        </div>
+        <section class="listHeading">
+          <div class="between">
+            <h2 id="listTitle">I din mix</h2>
+            <button id="shuffle" class="link"><i data-icon="shuffle"></i>Byt mix</button>
+          </div>
+          <p id="listInfo" class="hint"></p>
+          <div id="list"></div>
+          <button class="primary full" id="start" hidden>Öva på markerade</button>
+        </section>
+        <a class="outline full mobile" href="#preview">Visa arbetsblad ↓</a>
+      </aside>
+      <article id="preview" aria-label="Förhandsvisning">
+        <div class="toolbar">
+          <div class="switch" id="view" role="group" aria-label="Förhandsvisning">
+            <button data-view="sheet"><i data-icon="paper"></i>Arbetsblad</button>
+            <button data-view="answers"><i data-icon="check"></i>Facit</button>
+          </div>
+          <button id="again" class="outline"><i data-icon="refresh"></i>Nya uppgifter</button>
+        </div>
+        <div id="summary" class="between">
+          <span id="total" role="status"></span>
+          <div class="pager">
+            <button id="prev" class="quiet" aria-label="Föregående sida"><i data-icon="left"></i></button>
+            <span id="pageCount"></span>
+            <button id="next" class="quiet" aria-label="Nästa sida"><i data-icon="right"></i></button>
+          </div>
+        </div>
+        <div role="status" id="warning" hidden></div>
+        <div id="paperWrap"></div>
+        <div id="empty" hidden>
+          <h2>Vad vill ni öva på?</h2>
+          <p>Välj en eller flera sorter ur biblioteket.</p>
+          <button class="primary" id="emptyChoose">Öppna biblioteket</button>
+        </div>
+      </article>
+    </main>
+
+    <dialog id="library" aria-labelledby="libTitle">
+      <div class="modalTop between">
+        <h2 id="libTitle">Välj uppgiftssorter</h2>
+        <button class="quiet" data-close aria-label="Stäng"><i data-icon="x"></i></button>
+      </div>
+      <div class="filters">
+        <input id="search" type="search" placeholder="Sök t.ex. klockan, bråk …" aria-label="Sök uppgift" />
+        <select id="group" aria-label="Område">
+          <option value="">Alla områden</option>
+        </select>
+      </div>
+      <div id="catalog"></div>
+      <div class="modalEnd between">
+        <button id="clear" class="quiet">Rensa val</button><button class="primary" id="save"></button>
+      </div>
+    </dialog>
+    <dialog id="how" aria-labelledby="howTitle">
+      <div class="modalTop between">
+        <h2 id="howTitle">Så funkar det</h2>
+        <button class="quiet" data-close aria-label="Stäng"><i data-icon="x"></i></button>
+      </div>
+      <div class="explain">
+        <h3>Prova på tillsammans</h3>
+        <p>
+          Börja med en kort mix. Läs gärna högt och använd mynt eller klossar. Låt barnet välja ordning och
+          hoppa över sådant som känns svårt. Fråga ”Vilken vill du göra igen?”
+        </p>
+        <p>
+          Med Alla får ni en eller två av varje sort för årskursen, fördelade på flera blad. Ta ett i taget.
+          På facit kan du anteckna vad barnet klarar själv, vad ni gjorde tillsammans och vad ni sparar till
+          en annan dag. Årskurserna är vägledning, inte ett kunskapsprov.
+        </p>
+        <h3>Öva på favoriterna</h3>
+        <p>
+          Markera intressanta sorter i mixen eller öppna biblioteket under Öva mer. Välj antal för varje sort.
+          Lugn har samma nivå som Prova på. Om det går lätt kan ni testa Lagom eller Knepig. Vissa
+          bildövningar har samma nivå hela tiden.
+        </p>
+        <h3>Skriv ut</h3>
+        <p>
+          Välj ett blad eller hela häftet, med eller utan separat facit. Använd A4, stående, 100 % och stäng
+          av webbläsarens sidhuvud och sidfot. För dubbelsidig utskrift med facit, skriv gärna ut facit i en
+          egen omgång.
+        </p>
+      </div>
+    </dialog>
+    <dialog id="printOptions" aria-labelledby="printTitle">
+      <div class="modalTop between">
+        <h2 id="printTitle">Skriv ut</h2>
+        <button class="quiet" data-close aria-label="Stäng"><i data-icon="x"></i></button>
+      </div>
+      <div class="explain">
+        <label
+          >Sidor<select id="scope">
+            <option value="this">Det här bladet</option>
+            <option value="all">Alla blad</option>
+          </select></label
+        >
+        <label
+          >Innehåll<select id="include">
+            <option value="sheet">Bara arbetsblad</option>
+            <option value="both">Arbetsblad och separat facit</option>
+            <option value="answers">Bara facit</option>
+          </select></label
+        >
+        <p>Välj stående A4 och stäng av webbläsarens sidhuvud och sidfot.</p>
+        <button class="primary full" id="doPrint"></button>
+      </div>
+    </dialog>
+    <div id="printing"></div>
+  </body>
+</html>
