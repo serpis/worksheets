@@ -300,7 +300,7 @@ async function auditWorkshop(page, engine) {
     .evaluateAll((inputs) => inputs.map((i) => Matte.lookup(i.value).first));
   assert.ok(introduced.length > 0 && introduced.every((g) => g === 6));
   await page.selectOption('#group', 'tool');
-  assert.equal(await page.locator('#catalog .card').count(), 9);
+  assert.equal(await page.locator('#catalog .card').count(), 14);
   const items = ['program', 'survey', 'risk', 'checkCalc', 'decimalCheck', 'debugProgram'];
   for (const id of items) await page.check('#catalog input[value=' + id + ']');
   await page.click('#save');
@@ -377,6 +377,27 @@ async function auditWorkshop(page, engine) {
   await page.click('#again');
   await open(0);
   assert.equal(await dialog.locator('.program span').count(), 0);
+  await close();
+  await page.click('#choose');
+  await page.click('#clear');
+  await page.check('#catalog input[value=codeArea]');
+  await page.click('#save');
+  await open(0);
+  const clue = await dialog.locator('strong').innerText();
+  assert.match(clue, /arean/);
+  assert.doesNotMatch(clue, /hög/);
+  const [width, area] = clue.match(/\d+/g).map(Number);
+  for (const [arrow, distance] of [
+    ['→', width],
+    ['↑', area / width],
+    ['←', width],
+    ['↓', area / width],
+  ]) {
+    await dialog.locator('select').selectOption(String(distance));
+    await dialog.locator('[data-arrow="' + arrow + '"]').click();
+  }
+  await dialog.locator('[data-run]').click();
+  assert.match(await status.textContent(), /Rätt/);
   await close();
   await page.click('#choose');
   await page.click('#clear');

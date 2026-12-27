@@ -44,8 +44,10 @@ globalThis.Workshop = (() => {
   }
   function program(root, task) {
     const blocks = task.tool.blocks?.slice() || [];
-    const { w, h, limit } = task.tool;
-    const size = `${w} rutor bred och ${h === 1 ? 'en ruta' : h + ' rutor'} hög`;
+    const { w, h, limit, area } = task.tool;
+    const size = area
+      ? `med bredden ${w} rutor och arean ${area} rutor`
+      : `${w} rutor bred och ${h === 1 ? 'en ruta' : h + ' rutor'} hög`;
     const names = ['höger', 'upp', 'vänster', 'ned'];
     root.innerHTML = `<p>Rita en rektangel <strong>${size}</strong>. Börja och sluta på den blå punkten.${limit ? ' Använd högst fyra block.' : ''}</p>
       <div class="toolGrid"></div>

@@ -9,6 +9,7 @@ for (const name of [
   'everyday',
   'investigations',
   'practice',
+  'variations',
   'adventures',
   'adventure-view',
 ])
