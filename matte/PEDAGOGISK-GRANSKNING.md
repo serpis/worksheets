@@ -1,8 +1,10 @@
 # Pedagogisk granskning av Matteverkstan, åk 1–4
 
+Granskningen nedan avser den tidigare versionen för åk 1–4. För den utökade versionen för åk 1–6 finns [kartläggningen mot kursplanen](KURSPLAN.md) och [praktiska och digitala uppgifter](README.md#praktiska-och-digitala-uppgifter). De nya övningarna har tekniska kontroller och behöver också prövas med barn.
+
 ## Uppföljning efter ändringarna
 
-**Den här delen gäller den uppdaterade generatorn.** Resten av granskningen och första sidan i [PDF-versionen](output/pdf/matteverkstan-granskning.pdf) dokumenterar utgångsläget. Anteckningsbladet på andra sidan går fortfarande att använda.
+Resten av granskningen och första sidan i [PDF-versionen](output/pdf/matteverkstan-granskning.pdf) dokumenterar utgångsläget. Anteckningsbladet på andra sidan går fortfarande att använda.
 
 Jag har ändrat de fem prioriterade uppgiftssorterna och gjort justeringar för de övriga 37 som fick omdömet Justera. Mätningarna nedan använder samma startvärden som i den första genomgången. De beskriver de genererade uppgifterna. Hur ändringarna fungerar för barnet återstår att prova.
 

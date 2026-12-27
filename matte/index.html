@@ -18,6 +18,9 @@
     <link rel="stylesheet" href="adventures.css" />
     <script defer src="adventures.js"></script>
     <script defer src="adventure-view.js"></script>
+    <link rel="stylesheet" href="curriculum.css" />
+    <script defer src="curriculum.js"></script>
+    <script defer src="curriculum-view.js"></script>
     <script defer src="app.js"></script>
   </head>
   <body>
@@ -37,6 +40,9 @@
         >Matteverkstan
       </div>
       <div class="topActions">
+        <button id="courseOpen" class="quiet" aria-label="Kursplan" title="Kursplan">
+          <i data-icon="book"></i><span>Kursplan</span>
+        </button>
         <button id="help" class="quiet" aria-label="Så funkar det">
           <i data-icon="help"></i><span>Så funkar det</span>
         </button>
@@ -177,6 +183,7 @@
         </div>
         <div id="summary" class="between">
           <span id="total" role="status"></span>
+          <button id="coursePage" class="link">Vad tränas?</button>
           <div class="pager">
             <button id="prev" class="quiet" aria-label="Föregående sida"><i data-icon="left"></i></button>
             <span id="pageCount"></span>
@@ -200,6 +207,27 @@
         <button class="quiet" data-close aria-label="Stäng"><i data-icon="x"></i></button>
       </div>
       <div id="workbench"></div>
+    </dialog>
+    <dialog id="course" aria-labelledby="courseTitle">
+      <div class="modalTop between">
+        <h2 id="courseTitle">Kursplan i matematik</h2>
+        <button class="quiet" data-close aria-label="Stäng kursplanen"><i data-icon="x"></i></button>
+      </div>
+      <div id="courseNav">
+        <div class="switch" role="group" aria-label="Riktning">
+          <button data-index="points">Kursplan</button>
+          <button data-index="items">Material</button>
+        </div>
+        <select id="courseScope" aria-label="Material att granska"></select>
+      </div>
+      <div id="courseBody" tabindex="-1"></div>
+      <div class="courseFoot">
+        <span id="courseVersion"></span>
+        <button id="courseExport" class="link" title="Båda stadierna och förmågorna i valt material">
+          Hämta CSV
+        </button>
+        <a id="courseSource" target="_blank" rel="noopener">Öppna hos Skolverket ↗</a>
+      </div>
     </dialog>
 
     <dialog id="library" aria-labelledby="libTitle">
@@ -260,6 +288,12 @@
         <p>Läs av skalorna på bilderna och använd kasten som står på bladet. För pilprogram visar
           pilen riktningen och talet hur många rutor du går. Frivillig fördjupning ovanför bladet
           låter er också prova digitala verktyg och göra egna mätningar.</p>
+        <h3>Kursplan</h3>
+        <p>
+          Öppna Kursplan för att se kopplingarna till Lgr22 och luckor i materialet. Med Vad tränas? vid
+          förhandsvisningen ser du vilka uppgiftssorter som finns på det aktuella bladet. Välj en sort för att
+          följa den till kursplanen.
+        </p>
         <h3>Skriv ut</h3>
         <p>
           Välj ett blad eller hela häftet, med eller utan separat facit. Använd A4, stående, 100 % och stäng

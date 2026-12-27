@@ -52,6 +52,14 @@ Verktygen hör till numrerade uppgifter. Byt blad eller titta på facit och gå 
 
 Öppna frågor har exempel eller bedömningsstöd i facit. Andra välmotiverade svar kan vara lika bra.
 
+## Koppling till kursplanen
+
+Öppna **Kursplan** i sidhuvudet för att jämföra de sex områdena i [Skolverkets kursplan i matematik](https://www.skolverket.se/undervisning/grundskolan/kursplaner-for-grundskolan/subjects/GRGRMAT01?v=14#central-contents). Klicka på en punkt för att se övningar och luckor. Fliken **Material** visar vägen tillbaka från en uppgift, en aktivitet eller ett matematikmoment.
+
+Välj **Vad tränas?** vid förhandsvisningen för att utgå från uppgiftsnumren på just det bladet. Byt till **Alla blad** för att se hela häftet. **Hämta CSV** exporterar hela det valda underlaget, inklusive delarna som saknar övningar. Inget från översikten skrivs ut på elevbladet.
+
+I slutet av varje stadium har varje kartlagd del minst tre olika uppgiftssorter. Välj **Del med precis tre sorter** för att hitta de punkter där någon del har just tre. Prova till exempel att söka på **Visuell programmering** i åk 4–6 och jämför att rita en rektangel, felsöka ett program och utgå från en given area. [Så fungerar kartläggningen](KURSPLAN.md) visar fördelningen per område och årskurs.
+
 ## Äventyr
 
 I **Äventyr** ger varje årskurs ett nytt förslag med **Lugn** som start. Nivån styr även arbetsmängd, bildstöd och hur många ledtrådar barnet behöver hålla reda på. Exempelvis har den första detektivgåtan i årskurs 1 två namn och en ledtråd. I årskurs 4 på Knepig måste barnet kombinera tre ledtrådar, varav en säger vilket svar som ska strykas. Varken årskurs eller nivå skrivs ut.
@@ -98,6 +106,7 @@ Webbläsarens vanliga kortkommando för utskrift tar alla blad i den aktiva vyn.
 - `paper.js` innehåller skalor, rutnät, diagram och kastserier. `paper.test.cjs` kontrollerar bland annat att facit kan räknas fram från tryckta värden och figurer.
 - `workshop.js` och `workshop.css` hanterar verktygen. Uppgifter med `tool` eller `practical` får en knapp i förhandsvisningen. Alla nödvändiga instruktioner ska finnas i uppgiftens `prompt` och `body`.
 - `adventures.js` genererar aktiviteter med rättningsunderlag. `adventure-view.js` och `adventures.css` visar dem på skärm och papper.
+- `curriculum.js` innehåller kursplanens struktur, kopplingar i båda riktningarna och CSV-exporten. `curriculum-view.js` och `curriculum.css` visar dem. `node check-curriculum.cjs` jämför källan med Skolverkets API och kräver nätåtkomst.
 - `app.js` binder ihop inställningar, bibliotek, förhandsvisning och utskrift. `style.css` använder samma grundmått för papperet på skärm och i utskrift. Korta uppgifter i övningsläget tar en av sex rader, övriga tar två. Ändringar av rutnätet måste även återspeglas i `core.js`.
 
 Kör från den här mappen med Node 22 eller senare.

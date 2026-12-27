@@ -288,10 +288,122 @@ async function auditAdventures(page, engine) {
     );
   }
 }
+async function auditCurriculum(page, engine) {
+  const c = page.locator('#course');
+  await page.click('#courseOpen');
+  assert.equal(await c.locator('[data-point]').count(), 22);
+  assert.equal(await c.locator('[data-area]').count(), 6);
+  assert.match(await c.locator('.courseDepth').innerText(), /62 av 62/);
+  assert.equal(await c.locator('[data-status="thin"]').count(), 0);
+  assert.equal(await c.locator('[data-status="two"]').count(), 0);
+  await c.locator('[data-status="three"]').click();
+  assert.ok(await c.locator('[data-point="13P2"]').count());
+  await c.locator('[data-status="three"]').click();
+  await c.locator('[data-status="none"]').click();
+  assert.equal(await c.locator('[data-point]').count(), 0);
+  await page.selectOption('#courseScope', 'year');
+  await c.locator('[data-status="two"]').click();
+  assert.ok(await c.locator('[data-point]').count());
+  await c.locator('[data-status="two"]').click();
+  await c.locator('[data-status="thin"]').click();
+  assert.ok((await c.locator('[data-point]').count()) > 0);
+  assert.equal(await c.locator('[data-point="13T3"]').count(), 0);
+  await c.locator('[data-status="none"]').click();
+  assert.ok(await c.locator('[data-point="13T3"]').count());
+  await page.selectOption('#courseScope', 'full');
+  await c.locator('[data-band="46"]').click();
+  assert.match(await c.locator('.courseDepth').innerText(), /82 av 82/);
+  assert.equal(await c.locator('[data-point]').count(), 27);
+  await c.locator('[data-area="S"]').click();
+  assert.equal(await c.locator('[data-point]').count(), 4);
+  await page.fill('#courseQuery', 'typvärde');
+  assert.equal(await c.locator('[data-point]').count(), 1);
+  await c.locator('[data-point="46S4"]').click();
+  assert.equal(await c.locator('.missingText').count(), 0);
+  assert.ok(await c.locator('[data-item="mode"]').count());
+  assert.equal(await c.locator('[data-item="scoreBoard"]').count(), 2);
+  assert.equal(await c.locator('[data-item="missingScore"]').count(), 1);
+  assert.deepEqual(await c.locator('.coursePartCount').allTextContents(), Array(5).fill('3 uppgiftssorter'));
+  await c.locator('[data-item="median"]').click();
+  assert.equal(await c.locator('[data-point="46S4"]').count(), 1);
+  await c.locator('[data-back]').click();
+  await c.locator('[data-back]').click();
+  assert.equal(await page.inputValue('#courseQuery'), 'typvärde');
+  await c.locator('[data-band="F"]').click();
+  assert.equal(await c.locator('[data-point]').count(), 5);
+  assert.ok((await page.getAttribute('#courseSource', 'href')).endsWith('#subject-purpose'));
+  if (engine === chromium) {
+    const [download] = await Promise.all([page.waitForEvent('download'), page.click('#courseExport')]);
+    assert.equal(download.suggestedFilename(), 'matteverkstan-lgr22-full.csv');
+    assert.equal(await download.failure(), null);
+    await download.delete();
+  }
+  for (const width of [320, 375, 570, 620, 780, 800, 1024]) {
+    await page.setViewportSize({ width, height: 795 });
+    for (const index of ['points', 'items']) {
+      await c.locator('[data-index="' + index + '"]').click();
+      if (index === 'points') await c.locator('[data-band="13"]').click();
+      assert.ok(
+        await c.evaluate((d) =>
+          [d, d.querySelector('#courseBody'), d.querySelector('#courseNav')].every(
+            (e) => e.scrollWidth <= e.clientWidth + 1,
+          ),
+        ),
+        'Kursplan ' + width + ' ' + index,
+      );
+    }
+    assert.ok(
+      await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
+      'Huvudmeny ' + width,
+    );
+  }
+  await page.setViewportSize({ width: 1300, height: 920 });
+  await c.locator('[data-item="median"]').click();
+  await c.locator('[data-practice]').click();
+  assert.equal(await page.getAttribute('[data-grade="4"]', 'aria-pressed'), 'true');
+  assert.ok(await page.locator('#paperWrap [data-type="median"]').count());
+  await page.click('#coursePage');
+  assert.equal(await c.locator('[data-item]').count(), 1);
+  assert.match(await c.innerText(), /Nr 1/);
+  await c.locator('[data-item="median"]').click();
+  await c.locator('[data-point="46S4"]').click();
+  assert.equal(await c.locator('[data-item="facts"]').count(), 0);
+  await page.selectOption('#courseScope', 'full');
+  assert.equal(await c.locator('[data-item="facts"]').count(), 1);
+  await page.selectOption('#courseScope', 'book');
+  assert.equal(await c.locator('[data-item="facts"]').count(), 0);
+  assert.equal(await c.locator('[data-item="median"]').count(), 1);
+  await page.keyboard.press('Escape');
+  await page.click('#choose');
+  await page.click('#catalog [data-trace="median"]');
+  assert.ok(await c.isVisible());
+  await page.keyboard.press('Escape');
+  assert.ok(await page.isChecked('#catalog input[value="median"]'));
+  await page.keyboard.press('Escape');
+  await page.click('#courseOpen');
+  await c.locator('[data-index="items"]').click();
+  await c.locator('[data-item="m:half"]').click();
+  await c.locator('[data-item="a:maze"]').click();
+  assert.equal(await page.inputValue('#courseTopic'), 'half');
+  await page.selectOption('#courseTopic', 'times2');
+  await c.locator('[data-practice]').click();
+  assert.equal(await page.inputValue('#topic'), 'times2');
+  await page.click('#coursePage');
+  assert.equal(await c.locator('[data-item="m:times2"]').count(), 1);
+  await c.locator('[data-item="a:maze"]').click();
+  assert.equal(await c.locator('[data-point="13T7"]').count(), 1);
+  await page.reload();
+}
 async function auditWorkshop(page, engine) {
   for (const grade of [5, 6]) {
     await page.click('[data-grade="' + grade + '"]');
     assert.equal(await page.locator('#paperWrap .exercise').count(), 6);
+    await page.click('#courseOpen');
+    assert.equal(await page.locator('#course [data-point]').count(), 27);
+    await page.selectOption('#courseScope', 'year');
+    const complete = await page.locator('#course [data-status="all"] strong').textContent();
+    assert.equal(+complete === 27, grade === 6);
+    await page.keyboard.press('Escape');
   }
   await page.click('[data-mode=practice]');
   await page.selectOption('#group', 'new');
@@ -428,6 +540,7 @@ async function run(engine) {
     const page = await b.newPage({ viewport: { width: 1300, height: 920 } });
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(pathToFileURL(path.resolve(__dirname, 'index.html')).href);
+    await auditCurriculum(page, engine);
     await auditWorkshop(page, engine);
     if (engine === chromium) {
       await page.click('[data-all="1"]');

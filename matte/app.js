@@ -3,6 +3,7 @@
   const { groups, available, sample, lookup, build } = Matte;
   const $ = (id) => document.getElementById(id);
   const icons = {
+    book: 'M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15',
     help: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M9 9a3 3 0 1 1 5 2.2Q12 12 12 14m0 3h.01',
     print: 'M6 8V3h12v5M6 18H3V8h18v10h-3M6 14h12v7H6zM17 11h1',
     paper: 'M5 3h9l5 5v13H5zM14 3v6h5M9 13h6m-6 4h6',
@@ -226,6 +227,7 @@
       ? `${n} blad · Åk ${grade}`
       : `${result.tasks.length} ${result.tasks.length === 1 ? 'uppgift' : 'uppgifter'} · Åk ${grade}`;
     $('paperWrap').hidden = !n;
+    $('coursePage').hidden = !n;
     $('empty').hidden = !!n || adventure;
     $('print').disabled = $('again').disabled = !n;
     $('paperWrap').innerHTML = n ? sheet(page, answers) : '';
@@ -505,8 +507,9 @@
                   .includes(filter)
               )
                 return '';
-              return `<label class="card g${i}"><div><input type="checkbox" value="${t.id}" ${draft.has(t.id) ? 'checked' : ''}>${t.name}${['ten', 'pos'].includes(t.id) ? ' · fast nivå' : ''}</div>
-          <div class="example ${t.investigation ? 'investigation' : ''}"><strong>${task.prompt}</strong><div class="response">${task.body}</div></div></label>`;
+              return `<div class="catalogItem"><label class="card g${i}"><div><input type="checkbox" value="${t.id}" ${draft.has(t.id) ? 'checked' : ''}>${t.name}${['ten', 'pos'].includes(t.id) ? ' · fast nivå' : ''}</div>
+          <div class="example ${t.investigation ? 'investigation' : ''}"><strong>${task.prompt}</strong><div class="response">${task.body}</div></div></label>
+          <button class="link" data-trace="${t.id}" aria-label="Kursplan för ${t.name}">${icon('book')} Kursplan</button></div>`;
             })
             .join('');
           return cards ? `<h3>${name}</h3><div class="cards">${cards}</div>` : '';
@@ -538,6 +541,42 @@
     render();
   };
   $('choose').onclick = $('emptyChoose').onclick = openLibrary;
+  const openCourse = CurriculumView.create({
+    context: () => ({
+      grade,
+      pages: result.pages,
+      page,
+      library: $('library').open,
+      topic: chosenTopic || Adventures.profile(grade, questLevel).topic,
+    }),
+    practice(material, topic) {
+      answers = false;
+      if (material.kind === 'task') {
+        if (grade < material.first) {
+          grade = material.first;
+          level = questLevel = round = 0;
+          chosenTopic = null;
+        }
+        selected.set(material.id, selected.get(material.id) || 4);
+        changeMode('practice');
+        render();
+        page = result.pages.findIndex((tasks) => tasks.some((task) => task.type.id === material.id));
+        showPage();
+      } else {
+        changeMode('adventure');
+        $('activity').value = material.kind === 'topic' ? 'drill' : material.id.slice(2);
+        if (topic) chosenTopic = topic;
+        render();
+      }
+      $('preview').scrollIntoView({ block: 'start' });
+    },
+  });
+  $('courseOpen').onclick = () => openCourse();
+  $('coursePage').onclick = () => openCourse({ scope: 'page', index: 'items' });
+  $('catalog').onclick = (event) => {
+    const btn = event.target.closest('[data-trace]');
+    if (btn) openCourse({ index: 'items', item: btn.dataset.trace });
+  };
   const includeGrid = () => $('include').value !== 'answers' && $('extraGrid').checked;
   function updatePrintCount() {
     $('gridOption').hidden = $('include').value === 'answers';
