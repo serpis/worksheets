@@ -882,3 +882,25 @@ input[type='search'] {
     border: 1px solid currentColor;
   }
 }
+
+/* Tusental behöver plats även i de korta övningskorten. */
+.eq.longSum,
+.exercise[data-type='order'] .eq,
+.exercise[data-type='odd'] .eq {
+  font-size: 20px;
+}
+.eq.longSum .gap {
+  width: 42px;
+}
+.exercise .stack {
+  padding-top: 20px;
+}
+#practice .hint {
+  margin-top: 8px;
+  font-size: 13px;
+}
+#stackOptions select {
+  display: block;
+  width: 100%;
+  margin-top: 7px;
+}

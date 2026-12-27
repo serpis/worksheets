@@ -41,13 +41,31 @@ globalThis.Matte = (() => {
     ['line', 'times', 'sequence', 'perimeter', 'clock', 'bars'],
   ];
   // Börja med välbekanta uppgifter. Blandning väljer sedan en sort per område.
+  // Ett nytt kort provblad ska inte råka bli en introduktion till flera
+  // nya begrepp. De här sorterna finns alltid kvar i Alla och Öva mer.
+  const introductions = new Set([
+    'binary',
+    'percent',
+    'median',
+    'combos',
+    'equation',
+    'equivalent',
+    'roman',
+    'priority',
+    'decimalPlus',
+    'rest',
+    'stack',
+    'units',
+    'angle',
+    'larger',
+  ]);
   function sample(grade, all, round) {
     const pool = available(grade);
     const { shuffle } = random(round);
     const ids =
       round === 0
         ? [...starters[grade - 1]]
-        : groups.map((_, g) => shuffle(pool.filter((t) => t.group === g))[0].id);
+        : groups.map((_, g) => shuffle(pool.filter((t) => t.group === g && !introductions.has(t.id)))[0].id);
     if (!all) return ids;
     const rest = pool.filter((t) => !ids.includes(t.id));
     const buckets = groups.map((_, g) => shuffle(rest.filter((t) => t.group === g)));
@@ -57,7 +75,7 @@ globalThis.Matte = (() => {
     return ids;
   }
 
-  function build({ grade, level = 0, seed, counts, trial = false, avoid = new Set() }) {
+  function build({ grade, level = 0, seed, counts, trial = false, avoid = new Set(), stackSign = 'auto' }) {
     const seen = new Set(),
       warnings = [],
       batches = [];
@@ -65,7 +83,8 @@ globalThis.Matte = (() => {
       const type = lookup(id);
       if (!type || type.first > grade || count < 1) continue;
       const p = grade - 1 + (trial ? 0 : level);
-      const ctx = { grade, p, ...random(`${seed}:${id}`) };
+      const ctx = { grade, p, level: trial ? 0 : level, trial, ...random(`${seed}:${id}`) };
+      if (id === 'stack') ctx.stackSign = stackSign === 'auto' ? ctx.pick(['+', '−']) : stackSign;
       const batch = [],
         repeats = [];
       // Ett ändligt urval får aldrig leda till dubbletter eller svårare tal.
@@ -76,10 +95,15 @@ globalThis.Matte = (() => {
         seen.add(key);
         // Spara bekanta exempel sist om sorten har få varianter.
         const target = !trial && avoid.has(key) ? repeats : batch;
-        const support = trial && !batch.length ? q.support || '' : '';
-        target.push({ ...q, key, body: support + q.body, type, small: !trial && type.compact });
+        target.push({ ...q, key, type, small: !trial && type.compact });
       }
       batch.push(...repeats.slice(0, count - batch.length));
+      // När bekanta exempel flyttas sist ska bilden följa den första
+      // uppgift barnet faktiskt ser, även vid övergång till Öva mer.
+      if ((trial || level === 0) && batch[0]?.support) {
+        batch[0].body = batch[0].support + batch[0].body;
+        batch[0].small = false;
+      }
       if (batch.length < count) warnings.push(`${type.name} – ${batch.length} av ${count} unika uppgifter.`);
       batches.push(batch);
     }

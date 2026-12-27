@@ -102,6 +102,168 @@ async function audit(page) {
     return [...problems];
   });
 }
+async function auditAdventures(page, engine) {
+  await page.click('[data-mode="adventure"]');
+  assert.equal(await page.locator('#pageCount').textContent(), 'Sida 1 av 6');
+  if (engine === chromium) {
+    const pdf = await page.pdf({ preferCSSPageSize: true });
+    assert.equal(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g).length, 6);
+  }
+  const levelButton = (n) => page.locator(`[data-quest-level="${n}"]`);
+  assert.equal(await levelButton(0).getAttribute('aria-pressed'), 'true');
+  assert.equal(await page.inputValue('#topic'), 'plus6');
+  assert.equal(await page.locator('#paperWrap .mazeCell').count(), 9);
+  assert.equal(await page.locator('#paperWrap .mazeCell svg').count(), 9);
+  await page.click('#next');
+  assert.equal(await page.locator('#paperWrap .pixels > div').count(), 25);
+  await levelButton(1).click();
+  assert.equal(await page.inputValue('#topic'), 'plus10');
+  assert.equal(await page.locator('#paperWrap .pixels > div').count(), 49);
+  await page.check('#smallPixel');
+  assert.equal(await page.locator('#paperWrap .pixels > div').count(), 25);
+  await page.uncheck('#smallPixel');
+  assert.equal(await page.locator('#paperWrap .pixels > div').count(), 49);
+  await page.click('#prev');
+  assert.equal(await page.locator('#paperWrap .mazeCell').count(), 9);
+  assert.equal(await page.locator('#paperWrap .mazeCell svg').count(), 0);
+  await levelButton(2).click();
+  assert.equal(await page.inputValue('#topic'), 'friends');
+  assert.ok(await page.isChecked('#suggestTopic'));
+  await page.uncheck('#suggestTopic');
+  await levelButton(1).click();
+  assert.equal(await page.inputValue('#topic'), 'friends');
+  await page.check('#suggestTopic');
+  assert.equal(await page.inputValue('#topic'), 'plus10');
+  await page.selectOption('#topic', 'times6');
+  await levelButton(0).click();
+  assert.equal(await page.inputValue('#topic'), 'times6');
+  assert.ok(!(await page.isChecked('#suggestTopic')));
+  await page.click('#suggestTopic');
+  assert.equal(await page.inputValue('#topic'), 'plus6');
+  assert.ok(await page.isChecked('#suggestTopic'));
+  await levelButton(2).click();
+  await page.selectOption('#topic', 'minus6');
+  await page.click('[data-theme="pirate"]');
+  await page.click('[data-grade="4"]');
+  assert.equal(await page.inputValue('#topic'), 'times6');
+  assert.equal(await levelButton(0).getAttribute('aria-pressed'), 'true');
+  assert.ok(await page.isChecked('#suggestTopic'));
+  await levelButton(2).click();
+  assert.equal(await page.inputValue('#topic'), 'quarter');
+  await page.click('#route button[data-page="2"]');
+  assert.equal(await page.locator('#paperWrap section').getAttribute('data-activity'), 'mystery');
+  const before = await page.locator('#paperWrap').innerHTML();
+  await page.click('[data-view="answers"]');
+  await page.click('[data-view="sheet"]');
+  assert.equal(await page.locator('#paperWrap').innerHTML(), before);
+  await page.click('#next');
+  assert.equal(await page.locator('#paperWrap section').getAttribute('data-activity'), 'machine');
+  assert.ok(await page.isHidden('#topic'));
+  assert.ok(await page.isHidden('#suggestLabel'));
+  assert.doesNotMatch(await page.innerText('#paperWrap'), /fjärdedel|÷|×|Ut =/);
+  await page.click('[data-view="answers"]');
+  assert.match(await page.innerText('#paperWrap'), /Ut = \(in ÷ 4\) \+/);
+  await page.click('[data-view="sheet"]');
+  assert.ok(await page.isHidden('#topic'));
+  await page.click('#topicSummary');
+  await page.selectOption('#topic', 'times2');
+  assert.ok(await page.isHidden('#topic'));
+  assert.doesNotMatch(await page.innerText('#paperWrap'), /tabell|×/);
+  await page.click('#prev');
+  assert.ok(await page.isVisible('#topic'));
+  assert.equal(await page.inputValue('#topic'), 'times2');
+  await page.check('#suggestTopic');
+  await levelButton(0).click();
+  await page.click('#customize');
+  await page.check('#route input[value="code"]');
+  await page.click('#letterSettings summary');
+  await page.fill('#message', '?');
+  assert.ok(await page.isDisabled('#print'));
+  await page.check('#route input[value="drill"]');
+  await page.fill('#message', 'KOM TILL MITT RUM');
+  await page.evaluate(() => {
+    for (let i = 0; i < 8; i++) document.getElementById('next').click();
+  });
+  assert.equal(await page.textContent('#pageCount'), 'Sida 9 av 9');
+  await levelButton(1).click();
+  assert.equal(await page.textContent('#pageCount'), 'Sida 8 av 8');
+  assert.equal(await page.locator('#paperWrap section').getAttribute('data-activity'), 'drill');
+  await levelButton(0).click();
+  assert.equal(await page.textContent('#pageCount'), 'Sida 9 av 9');
+  assert.ok(await page.isHidden('#message'));
+  await page.click('#letterSettings summary');
+  await page.fill('#message', 'TITTA UNDER SOFFAN');
+  assert.ok(await page.isEnabled('#print'));
+  await page.click('#next');
+  await levelButton(2).click();
+  assert.equal(await page.locator('#paperWrap section').getAttribute('data-activity'), 'pixel');
+  await levelButton(0).click();
+  await page.selectOption('#activity', 'code');
+  assert.ok(await page.isHidden('#message'));
+  assert.doesNotMatch(await page.innerText('#adventure'), /TITTA UNDER SOFFAN/);
+  await page.click('[data-view="answers"]');
+  assert.ok((await page.textContent('#paperWrap')).includes('TITTA'));
+  await page.selectOption('#activity', 'dice');
+  assert.ok(await page.isHidden('#pixelOption'));
+  assert.ok(await page.isVisible('#diceOption'));
+  assert.match(await page.textContent('#paperWrap'), /Hundratal/);
+  await page.check('#twoDigits');
+  assert.doesNotMatch(await page.textContent('#paperWrap'), /Hundratal/);
+  await page.selectOption('#activity', 'design');
+  assert.ok(!(await page.isVisible('#topic')));
+  await page.selectOption('#activity', 'machine');
+  assert.ok(await page.isHidden('#topic'));
+  assert.equal(await page.locator('#paperWrap .machineIcon').count(), 6);
+  await page.click('#again');
+  assert.ok(await page.isHidden('#topic'));
+  await page.selectOption('#activity', 'mix');
+  const errors = await page.evaluate(() => {
+    const problems = new Set(),
+      container = document.createElement('div');
+    document.body.appendChild(container);
+    container.style.cssText = 'position:absolute;top:0;left:0;';
+    for (const grade of [1, 2, 3, 4])
+      for (const level of [0, 1, 2])
+        for (const topic of [undefined, 'hundred', 'plus100', 'divide10', 'quarter']) {
+          const { pages } = Adventures.book({
+            grade,
+            level,
+            topic,
+            theme: 'dino',
+            seed: 80,
+            activity: 'custom',
+            selected: Object.keys(Adventures.activities),
+            message: 'ABCDEFGHIJABCDEFGHIJABCD',
+          });
+          container.innerHTML = pages
+            .flatMap((p, i) => [false, true].map((key) => Adventures.sheet(p, i, pages.length, key)))
+            .join('');
+          for (const paper of container.children) {
+            const id = `${paper.dataset.activity} ${grade}/${level}${paper.classList.contains('key') ? ' key' : ''}`;
+            if (
+              paper.querySelector('.paperFoot').getBoundingClientRect().bottom >
+              paper.getBoundingClientRect().bottom - 34
+            )
+              problems.add('Vertical overflow: ' + id + ' ' + topic);
+            for (const el of paper.querySelectorAll('div,td,b,span')) {
+              if (el.clientWidth && el.scrollWidth - el.clientWidth > 3)
+                problems.add('Horizontal overflow: ' + id + ' ' + topic);
+            }
+          }
+        }
+    container.remove();
+    return [...problems];
+  });
+  assert.deepEqual(errors, []);
+  for (const width of [320, 390, 800, 1024]) {
+    await page.setViewportSize({ width, height: 840 });
+    await page.waitForTimeout(70);
+    assert.ok(
+      await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
+      'Screen overflow: ' + width,
+    );
+  }
+}
 async function run(engine) {
   const b = await engine.launch();
   const errors = [];
@@ -135,6 +297,21 @@ async function run(engine) {
       const phone = await page.locator('a.mobile').isVisible();
       if (phone !== width <= 780) errors.push('Missing preview shortcut at ' + width);
     }
+    await page.reload();
+    await page.check('#list input[value="plus"]');
+    await page.click('#start');
+    assert.equal(await page.locator('#paperWrap [data-type=plus] svg').count(), 1);
+    await page.click('[data-grade="2"]');
+    await page.click('#choose');
+    await page.check('#catalog input[value="stack"]');
+    await page.click('#save');
+    await page.click('#list [data-remove="plus"]');
+    for (const sign of ['+', '−']) {
+      await page.selectOption('#stackSign', sign);
+      assert.deepEqual(await page.locator('#paperWrap .stack span').allTextContents(), Array(4).fill(sign));
+    }
+    await page.reload();
+    await auditAdventures(page, engine);
     console.log(engine.name(), errors.length ? errors : 'OK');
     return errors;
   } finally {

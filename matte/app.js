@@ -15,8 +15,7 @@
     left: 'M15 6l-6 6 6 6',
     right: 'M9 6l6 6-6 6',
     x: 'M6 6l12 12M6 18 18 6',
-    plus: 'M4 12h16M12 4v16',
-    minus: 'M4 12h16',
+    compass: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M16 8l-2.5 5.5L8 16l2.5-5.5z',
     tal: 'M5 8l3-3v14m6-11a3 3 0 1 1 6 1l-6 10h7',
     calc: 'M3 7h8M7 3v8m8-4h6M4 15l6 6m-6 0 6-6m5 1h6m-6 4h6',
     pattern: 'M8 3l5 8H3zM13 18a4 4 0 1 1 8 0 4 4 0 0 1-8 0M3 15h6v6H3z',
@@ -48,6 +47,7 @@
   </svg>`;
   let grade = 1,
     trial = true,
+    adventure = false,
     all = false,
     per = 1,
     level = 0,
@@ -60,9 +60,128 @@
     printing = false,
     avoid = new Set();
   const selected = new Map();
+  let theme = 'space';
+  const custom = new Set(Adventures.sampler);
+  const options = (entries) =>
+    entries.map(([value, name]) => `<option value="${value}">${name}</option>`).join('');
+  const activityEntries = Object.entries(Adventures.activities);
+  const general = activityEntries.filter(([id]) => !Adventures.independent[id]);
+  $('activity').innerHTML += `<optgroup label="En aktivitet">${options(general)}</optgroup>
+    <optgroup label="Egna matematikmoment">${options(activityEntries.filter(([id]) => Adventures.independent[id]))}</optgroup>`;
+  let questLevel = 0,
+    chosenTopic = null;
+  function showTopics() {
+    const suggested = Adventures.profile(grade, questLevel).topic;
+    const recommended = Adventures.gradeTopics[grade - 1];
+    const rest = Object.entries(Adventures.topics).filter(([id]) => !recommended.includes(id));
+    $('topic').innerHTML =
+      `<optgroup label="Passar åk ${grade}">${options(recommended.map((id) => [id, Adventures.topics[id]]))}</optgroup>
+      <optgroup label="Alla övriga moment">${options(rest)}</optgroup>`;
+    $('topic').value = chosenTopic || suggested;
+    $('suggestTopic').checked = chosenTopic === null;
+    $('suggestLabel').textContent = chosenTopic
+      ? `Följ nivåns förslag (${Adventures.topics[suggested]})`
+      : 'Följ nivåns förslag';
+    pressed('questLevels', 'questLevel', questLevel);
+    $('levelHint').textContent = [
+      'Börja tillsammans med exempel och korta steg.',
+      'Lite mer att lösa själv, med färre ledtrådar.',
+      'Flera steg och egna förklaringar. Prova när det känns lätt.',
+    ][questLevel];
+  }
+  $('themes').innerHTML = Object.entries(Adventures.themes)
+    .map(([id, t]) => `<button data-theme="${id}">${Adventures.picture(id)}${t.name}</button>`)
+    .join('');
+  function adventureBook() {
+    const activity = $('activity').value;
+    showTopics();
+    $('pixelOption').hidden = !(
+      activity === 'pixel' ||
+      activity === 'mix' ||
+      (activity === 'custom' && custom.has('pixel'))
+    );
+    $('diceOption').hidden = activity !== 'dice' || grade === 1;
+    $('topicBox').hidden = !!Adventures.independent[activity];
+    $('letterBox').hidden = activity !== 'code' && !(activity === 'custom' && custom.has('code'));
+    $('itinerary').hidden = !['mix', 'custom'].includes(activity);
+    pressed('themes', 'theme', theme);
+    return Adventures.book({
+      grade,
+      level: questLevel,
+      smallPixel: $('smallPixel').checked,
+      twoDigits: $('twoDigits').checked,
+      topic: $('topic').value,
+      theme,
+      activity,
+      seed,
+      message: $('message').value,
+      selected: [...custom],
+    });
+  }
+  function itinerary() {
+    if ($('itinerary').hidden) return;
+    const editing = $('activity').value === 'custom';
+    $('routeTitle').textContent = editing ? 'Välj blad' : 'I häftet';
+    $('customize').textContent = editing ? 'Prova sex sätt' : 'Ändra urval';
+    $('route').innerHTML = editing
+      ? general
+          .map(
+            ([id, label]) =>
+              `<label class="type"><input type="checkbox" value="${id}" ${custom.has(id) ? 'checked' : ''} />${label}</label>`,
+          )
+          .join('')
+      : result.pages
+          .map(
+            ({ id }, i) =>
+              `<button data-page="${i}" aria-pressed="${i === page}"><span>${i + 1}</span>${Adventures.activities[id]}</button>`,
+          )
+          .join('');
+  }
+  function restart() {
+    answers = false;
+    render();
+  }
+  function updateOptions() {
+    answers = false;
+    render(false);
+  }
+  $('smallPixel').onchange = $('twoDigits').onchange = $('stackSign').onchange = updateOptions;
+  $('activity').onchange = $('message').oninput = restart;
+  $('topic').onchange = () => {
+    chosenTopic = $('topic').value;
+    answers = false;
+    render(false);
+  };
+  $('suggestTopic').onchange = () => {
+    chosenTopic = $('suggestTopic').checked ? null : $('topic').value;
+    if (chosenTopic === null && $('topic').value !== Adventures.profile(grade, questLevel).topic) {
+      answers = false;
+      render(false);
+    } else showTopics();
+  };
+  $('customize').onclick = () => {
+    $('activity').value = $('activity').value === 'mix' ? 'custom' : 'mix';
+    restart();
+  };
+  $('route').onclick = (e) => {
+    const btn = e.target.closest('button');
+    if (btn) {
+      page = +btn.dataset.page;
+      showPage();
+      $('route').querySelector('[aria-pressed=true]').focus({ preventScroll: true });
+    }
+  };
+  $('route').onchange = (e) => {
+    const { value, checked } = e.target;
+    if (checked) custom.add(value);
+    else custom.delete(value);
+    restart();
+    $('route').querySelector(`[value="${value}"]`).focus({ preventScroll: true });
+  };
   const selection = () => [...selected].filter(([id]) => lookup(id).first <= grade);
   const mix = () => sample(grade, all, round);
   function sheet(i, key) {
+    if (adventure) return Adventures.sheet(result.pages[i], i, result.pages.length, key);
     const tasks = result.pages[i];
     const title = trial ? 'Mattemix' : selection().length === 1 ? lookup(selection()[0][0]).name : 'Öva mer';
     const name = key ? 'Facit' : title;
@@ -101,42 +220,89 @@
     $('prev').disabled = page === 0;
     $('next').disabled = page >= n - 1;
     $('pageCount').textContent = `Sida ${n ? page + 1 : 0} av ${n}`;
-    $('total').textContent =
-      `${result.tasks.length} ${result.tasks.length === 1 ? 'uppgift' : 'uppgifter'} · Åk ${grade}`;
+    $('total').textContent = adventure
+      ? `${n} blad · Åk ${grade}`
+      : `${result.tasks.length} ${result.tasks.length === 1 ? 'uppgift' : 'uppgifter'} · Åk ${grade}`;
     $('paperWrap').hidden = !n;
-    $('empty').hidden = !!n;
+    $('empty').hidden = !!n || adventure;
     $('print').disabled = $('again').disabled = !n;
     $('paperWrap').innerHTML = n ? sheet(page, answers) : '';
+    if (adventure) {
+      // Fäll ihop även det föreslagna momentet när ett maskinblad visas i ett häfte.
+      const hideTopic = !answers && result.pages[page]?.id === 'machine';
+      $('topicSummary').hidden = !hideTopic;
+      $('topicSettings').open = !hideTopic;
+      if (document.activeElement !== $('message') && n) $('letterSettings').open = false;
+    }
     fit();
     pressed('view', 'view', answers ? 'answers' : 'sheet');
     if (trial) renderList();
+    if (adventure) itinerary();
   }
   const pressed = (id, k, val) =>
     $(id)
       .querySelectorAll('button')
       .forEach((el) => el.setAttribute('aria-pressed', el.dataset[k] === String(val)));
   function render(reset = true, keepInputs = false) {
+    const previous = adventure && !reset && result.pages[page];
     if (reset) page = 0;
     const counts = Object.fromEntries(trial ? mix().map((id) => [id, per]) : selection());
-    result = build({ grade, level, trial, counts, seed, avoid });
+    result = adventure
+      ? adventureBook()
+      : build({ grade, level, trial, counts, seed, avoid, stackSign: trial ? 'auto' : $('stackSign').value });
+    // Ett eget kodord kan få fler eller färre sidor när nivån ändras.
+    if (previous) {
+      const first = result.pages.findIndex((p) => p.id === previous.id);
+      if (first >= 0) {
+        const parts = result.pages[first].model.total || 1;
+        page = first + Math.min(previous.model.index || 1, parts) - 1;
+      }
+    }
     if (trial) avoid = new Set(result.tasks.map((t) => t.key));
-    pressed('mode', 'mode', trial ? 'trial' : 'practice');
+    pressed('mode', 'mode', adventure ? 'adventure' : trial ? 'trial' : 'practice');
     pressed('grades', 'grade', grade);
     pressed('range', 'all', +all);
     pressed('per', 'count', per);
     pressed('levels', 'level', level);
     $('trial').hidden = !trial;
-    $('practice').hidden = trial;
+    $('practice').hidden = trial || adventure;
+    if (!trial && !adventure) {
+      $('stackOptions').hidden = !counts.stack;
+      const fixed = Object.keys(counts).filter((id) => id === 'ten' || id === 'pos');
+      const info = [
+        'Börja med mindre tal och bildstöd där det finns.',
+        'Pröva fler steg eller mindre stöd.',
+        'Större tal eller fler saker att hålla reda på.',
+      ][level];
+      $('practiceHint').textContent =
+        (fixed.length === Object.keys(counts).length ? '' : info + ' ') +
+        (fixed.length ? 'Fast nivå för ' + fixed.map((id) => lookup(id).name).join(', ') + '.' : '');
+      $('practiceHint').hidden = !$('practiceHint').textContent;
+    }
+    $('adventure').hidden = !adventure;
+    $('standardList').hidden = adventure;
     $('shuffle').hidden = !trial;
     $('shuffle').lastChild.textContent = all ? 'Blanda' : 'Byt mix';
     $('numTypes').textContent = available(grade).length + ' sorter';
-    $('intro').textContent = trial
-      ? 'En lugn start för att upptäcka vad som är roligt. Ta ett blad i taget.'
-      : 'Välj favoriter och ställ in hur många uppgifter ni vill ha av varje sort.';
+    $('intro').textContent = adventure
+      ? Adventures.independent[$('activity').value] ||
+        'Prova samma matematik på olika sätt eller välj en aktivitet i listan.'
+      : trial
+        ? 'En lugn start för att upptäcka vad som är roligt. Ta ett blad i taget.'
+        : 'Välj favoriter och ställ in hur många uppgifter ni vill ha av varje sort.';
+    if (adventure && !result.pages.length && !result.warnings.length)
+      result.warnings.push('Välj minst en aktivitet i häftet.');
     $('warning').hidden = !result.warnings.length;
-    $('warning').textContent = `Begränsat urval på den här nivån. ${result.warnings.join(' ')}`;
+    const invalid = adventure && !$('letterBox').hidden && !result.pages.length;
+    $('message').setAttribute('aria-invalid', String(invalid));
+    $('messageHint').textContent = invalid
+      ? result.warnings[0]
+      : 'Upp till 60 tecken, A–Ö och mellanslag. Långa meddelanden delas på flera blad.';
+    $('warning').textContent = adventure
+      ? result.warnings.join(' ')
+      : `Begränsat urval på den här nivån. ${result.warnings.join(' ')}`;
     showPage();
-    if (!trial && !keepInputs) renderList();
+    if (!trial && !adventure && !keepInputs) renderList();
   }
   function renderList() {
     const types = trial ? result.pages[page].map((t) => t.type) : selection().map(([id]) => lookup(id));
@@ -168,16 +334,25 @@
       if (!btn || btn.getAttribute('aria-pressed') === 'true') return;
       fn(btn.dataset[key]);
       answers = false;
-      render();
+      render(!adventure || id === 'mode');
     };
   }
   function changeMode(mode) {
     trial = mode === 'trial';
-    if (!trial && selection().length === 0) openLibrary();
+    adventure = mode === 'adventure';
+    if (mode === 'practice' && selection().length === 0) openLibrary();
   }
   choose('mode', 'mode', changeMode);
+  choose('themes', 'theme', (v) => {
+    theme = v;
+  });
+  choose('questLevels', 'questLevel', (value) => {
+    questLevel = +value;
+  });
   choose('grades', 'grade', (v) => {
     grade = +v;
+    questLevel = 0;
+    chosenTopic = null;
     round = 0;
     level = 0;
   });
@@ -304,10 +479,17 @@
           const types = available(grade).filter((t) => t.group === i);
           const cards = types
             .map((t) => {
-              const task = build({ grade, level, seed, counts: { [t.id]: 1 }, avoid }).tasks[0];
+              const task = build({
+                grade,
+                level,
+                seed,
+                counts: { [t.id]: 1 },
+                avoid,
+                stackSign: $('stackSign').value,
+              }).tasks[0];
               if (![t.name, name, task.prompt, terms[t.id] || ''].join(' ').toLowerCase().includes(filter))
                 return '';
-              return `<label class="card g${i}"><div><input type="checkbox" value="${t.id}" ${draft.has(t.id) ? 'checked' : ''}>${t.name}</div>
+              return `<label class="card g${i}"><div><input type="checkbox" value="${t.id}" ${draft.has(t.id) ? 'checked' : ''}>${t.name}${['ten', 'pos'].includes(t.id) ? ' · fast nivå' : ''}</div>
           <div class="example"><strong>${task.prompt}</strong><div class="response">${task.body}</div></div></label>`;
             })
             .join('');

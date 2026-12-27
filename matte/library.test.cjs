@@ -155,7 +155,9 @@ function validate(t, q, p) {
       break;
     case 'fraction':
       same(x, fills(body, '#426a82'));
-      same(y, a);
+      same(y, (body.match(/<rect /g) || []).length);
+      assert.ok(x > 0 && x < y);
+      if (ns.length) same(a, expr.startsWith('?') ? y : x);
       break;
     case 'part': {
       const [k, n, total] = numbers(prompt);
@@ -210,15 +212,17 @@ function validate(t, q, p) {
       break;
     case 'family':
       same(x, expr.includes('×') ? a * b : a + b);
-      same(c, x);
-      same(y, b);
+      same(y, x);
+      same(z, b);
+      same(c, a);
       break;
     case 'stack':
       same(x, expr.includes('+') ? a + b : a - b);
       if (p < 3) same((a % 10) + (expr.includes('+') ? b % 10 : -b % 10), x % 10);
       break;
     case 'rest': {
-      const [n, d] = ns.slice(-2);
+      const [n, d] = numbers(prompt);
+      if (ns.length) assert.notDeepEqual(ns.slice(0, 2), [n, d]);
       same(n, x * d + y);
       assert.ok(y > 0 && y < d);
       break;
@@ -233,7 +237,7 @@ function validate(t, q, p) {
       same(y, x - c);
       break;
     case 'priority':
-      same(x, a + b * c);
+      same(x, expr.indexOf('+') < expr.indexOf('×') ? a + b * c : a * b + c);
       break;
     case 'larger':
       same(x, expr.includes('×') ? a * b : a / b);
@@ -251,8 +255,12 @@ function validate(t, q, p) {
       break;
     }
     case 'pattern': {
-      const first = body.match(/<(circle|path|rect) /)[1];
-      same(ans, { circle: 'cirkel', path: 'triangel', rect: 'kvadrat' }[first]);
+      const cells = [...body.matchAll(/<(circle|path|rect|text) /g)].map((m) => m[1]);
+      const hole = cells.indexOf('text');
+      const periods = [2, 3].filter((n) => cells.every((v, i) => i === hole || v === cells[i % n]));
+      assert.equal(periods.length, 1);
+      const missing = cells[hole % periods[0]];
+      same(ans, { circle: 'cirkel', path: 'triangel', rect: 'kvadrat' }[missing]);
       break;
     }
     case 'sequence':
@@ -292,7 +300,7 @@ function validate(t, q, p) {
       break;
     case 'mirror': {
       const cells = (s) => [...s.matchAll(/<rect .*?fill="(.*?)"/g)].map((m) => m[1]);
-      const w = cells(body).length === 32 ? 8 : 6;
+      const w = cells(body).length === 40 ? 10 : cells(body).length === 32 ? 8 : 6;
       const result = cells(ans);
       result.forEach((v, i) => same(v, cells(body)[i % w < w / 2 ? i : i + w - 1 - 2 * (i % w)]));
       break;
@@ -306,7 +314,10 @@ function validate(t, q, p) {
         .map(Number);
       let i = Math.round((cx - 15) / size - 0.5),
         j = Math.round((cy - 5) / size - 0.5);
-      for (const step of tags.join('').replaceAll(' ', '')) {
+      for (const step of tags
+        .map((s) => s.replace(/^\d+\. /, ''))
+        .join('')
+        .replaceAll(' ', '')) {
         i += Number(step === '→') - Number(step === '←');
         j += Number(step === '↓') - Number(step === '↑');
         assert.ok(i >= 0 && i < n && j >= 0 && j < n);
@@ -336,8 +347,8 @@ function validate(t, q, p) {
       break;
     }
     case 'coords': {
-      const [u, v] = numbers(prompt);
-      assert.ok(ans.includes(`cx="${80 + 20 * u}" cy="${110 - 20 * v}"`));
+      const [u, v] = numbers(p === 5 ? ans : prompt);
+      assert.ok((p === 5 ? body : ans).includes(`cx="${80 + 20 * u}" cy="${110 - 20 * v}"`));
       break;
     }
     case 'clock':
@@ -367,7 +378,11 @@ function validate(t, q, p) {
       break;
     }
     case 'temperature':
-      same(x, a + b);
+      {
+        const [m, n] = expr.match(/[−+]?\d+/g).map((s) => Number(s.replace('−', '-')));
+        same(x, Math.abs(n - m));
+        same(prompt.includes('varmare'), n > m);
+      }
       break;
     case 'ratio':
       same(a * x, b * c);
@@ -375,15 +390,24 @@ function validate(t, q, p) {
     case 'bars': {
       const vals = [...body.matchAll(/<rect .*?height="(\d+)"/g)].map((m) => +m[1] / 17);
       const names = tags.slice(-3);
+      vals.forEach((v, i) => (vals[i] = v * fig[1]));
       if (p === 0) same(ans, names[vals.indexOf(Math.max(...vals))]);
+      else if (p === 2) same(ans, names[vals.indexOf(Math.min(...vals))]);
+      else if (p === 5)
+        same(
+          x,
+          vals.reduce((a, b) => a + b),
+        );
       else if (p >= 4) same(x, Math.max(...vals) - Math.min(...vals));
       else same(x, vals[names.findIndex((n) => prompt.includes(n))]);
       break;
     }
     case 'table':
       same(
-        fills(ans, '#547592'),
-        numbers(prompt).reduce((a, b) => a + b),
+        fills(ans, '#547592') * (numbers(prompt)[3] || 1),
+        numbers(prompt)
+          .slice(0, 3)
+          .reduce((a, b) => a + b),
       );
       break;
     case 'chance': {
@@ -443,14 +467,14 @@ function validate(t, q, p) {
       same(x, ns[4] + ns[5]);
       break;
     case 'coins':
-      same(
-        x,
-        fig.reduce((a, b) => a + b),
-      );
+      same(x, p === 5 ? 50 - fig.reduce((a, b) => a + b) : fig.reduce((a, b) => a + b));
       break;
     case 'data': {
       const day = ['måndag', 'tisdag', 'onsdag'].findIndex((d) => prompt.includes(d));
-      same(x, day < 0 ? fig[1] + fig[3] + fig[5] : fig[day * 2 + 1]);
+      same(
+        x,
+        p === 5 ? 30 - fig[1] - fig[3] - fig[5] : day < 0 ? fig[1] + fig[3] + fig[5] : fig[day * 2 + 1],
+      );
       break;
     }
     case 'median':
@@ -478,3 +502,91 @@ for (const t of library) {
     }
   });
 }
+
+test('Svarsmönster ger inte lösningen genom hela serien', () => {
+  const results = {};
+  for (let seed = 1; seed <= 100; seed++) {
+    const get = (grade, id) => build({ grade, seed, counts: { [id]: 1 } }).tasks[0];
+    const pattern = get(1, 'pattern');
+    const first = { circle: 'cirkel', rect: 'kvadrat', path: 'triangel' }[
+      pattern.body.match(/<(circle|rect|path) /)[1]
+    ];
+    const mean = get(4, 'facts'),
+      amounts = numbers(plain(mean.body));
+    const secret = get(2, 'secret'),
+      [lo, hi] = numbers(plain(secret.body));
+    const error = get(3, 'error');
+    const seen = {
+      pattern: first === pattern.answer,
+      mean: amounts.includes(+mean.answer),
+      fraction: get(2, 'fraction').answer.startsWith('1/'),
+      secret: (lo + hi) / 2 === +secret.answer,
+      subtraction: error.body.includes('−') ? !error.answer.endsWith('9') : undefined,
+    };
+    for (const [id, value] of Object.entries(seen))
+      if (value !== undefined) (results[id] ??= new Set()).add(value);
+  }
+  for (const [id, values] of Object.entries(results)) equal(values, new Set([true, false]), id);
+});
+
+test('Kort mix behåller en försiktig start även efter omblandning', () => {
+  for (const grade of [1, 2, 3, 4])
+    for (let i = 1; i <= 100; i++) {
+      const short = sample(grade, false, i);
+      same(new Set(short.map((id) => lookup(id).group)).size, 6);
+      for (const id of ['stack', 'units', 'percent', 'median', 'equivalent', 'combos', 'equation', 'binary'])
+        assert.ok(!short.includes(id));
+    }
+});
+
+test('Bildstöd följer med till första övningen efter byte från Prova på', () => {
+  for (const [grade, id] of [
+    [1, 'plus'],
+    [1, 'minus'],
+    [2, 'divide'],
+    [4, 'equivalent'],
+  ]) {
+    const counts = { [id]: 3 };
+    const args = { grade, seed: 87, counts };
+    const avoid = new Set(build({ ...args, trial: true }).tasks.map((q) => q.key));
+    const { tasks } = build({ ...args, avoid });
+    same(tasks.length, 3);
+    equal(
+      tasks.map((t) => t.body.includes('<svg')),
+      [true, false, false],
+    );
+    assert.ok(!tasks[0].small);
+    assert.ok(tasks.slice(1).every((t) => t.small));
+  }
+});
+
+test('En sammanhängande serie uppställningar använder ett räknesätt', () => {
+  for (const stackSign of ['auto', '+', '−']) {
+    const { tasks } = build({ grade: 2, seed: 42, counts: { stack: 8 }, stackSign });
+    const signs = tasks.map((t) => plain(t.body).match(/[+−]/)[0]);
+    same(new Set(signs).size, 1);
+    if (stackSign !== 'auto') same(signs[0], stackSign);
+  }
+});
+
+test('Lugn, Lagom och Knepig ger progression utom i kända grundövningar', () => {
+  for (const grade of [1, 2, 3, 4]) {
+    const ids = available(grade).map((t) => t.id);
+    const counts = Object.fromEntries(ids.map((id) => [id, 4]));
+    const fixed = [new Set(ids), new Set(ids)];
+    for (let seed = 1; seed <= 20; seed++) {
+      const versions = [0, 1, 2].map((level) => {
+        const groups = Object.groupBy(build({ grade, level, seed, counts }).tasks, (t) => t.type.id);
+        return Object.fromEntries(
+          ids.map((id) => [id, JSON.stringify(groups[id].map((t) => [t.prompt, t.body]))]),
+        );
+      });
+      fixed.forEach((set, i) => {
+        for (const id of set) if (versions[i][id] !== versions[i + 1][id]) set.delete(id);
+      });
+    }
+    for (const set of fixed)
+      for (const id of set)
+        assert.ok(['ten', 'pos'].includes(id), `Åk ${grade}, ${id}${JSON.stringify([...set])}`);
+  }
+});

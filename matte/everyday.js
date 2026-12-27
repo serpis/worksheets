@@ -34,20 +34,35 @@
       draw ? 2 : 1,
       ({ p, int, pick }) => {
         const h = int(1, 12),
-          m = p === 0 ? 0 : p === 1 ? pick([0, 30]) : p === 2 ? pick([0, 15, 30, 45]) : int(0, 11) * 5;
+          m =
+            p === 0
+              ? 0
+              : p === 1
+                ? pick([0, 30])
+                : p === 2
+                  ? pick([0, 15, 30, 45])
+                  : p === 3
+                    ? int(0, 11) * 5
+                    : p === 4
+                      ? int(0, 29) * 2
+                      : int(0, 59);
         const time = hhmm(h, m);
         return q(
           draw ? `Rita visarna. Klockan är ${time}.` : 'Hur mycket är klockan?',
-          clock(h, m, !draw),
+          clock(h, m, !draw) + (draw ? '' : line),
           draw ? clock(h, m, true) : time,
-          draw ? 'Den korta visaren visar timmar.' : `Även ${hhmm(h === 12 ? 0 : h + 12, m)} går bra.`,
+          draw
+            ? m === 30
+              ? `Timvisaren står mitt mellan ${h} och ${(h % 12) + 1}.`
+              : 'Den korta visaren visar timmar.'
+            : `Även ${hhmm(h === 12 ? 0 : h + 12, m)} går bra.`,
         );
       },
     );
   }
   life('duration', 'Tid som går', 3, ({ p, int, pick }) => {
     const h = int(8, 16),
-      m = p === 2 ? 0 : pick([0, 15, 30, 45]),
+      m = p === 2 ? 0 : p === 3 ? pick([0, 15, 30, 45]) : p === 4 ? int(0, 11) * 5 : int(0, 59),
       d = pick(p === 2 ? [15, 30, 45, 60] : [15, 30, 45, 60, 75, 90]);
     const end = hhmm(h + Math.floor((m + d) / 60), (m + d) % 60);
     return q(
@@ -79,7 +94,7 @@
     );
   });
   life('measure', 'Läs linjalen', 1, ({ p, int }) => {
-    const a = p <= 1 ? 0 : int(1, 4),
+    const a = p === 0 ? 0 : int(p === 1 ? 0 : 1, p + 1),
       c = int(a + 1, 10);
     const ruler = svg(
       260,
@@ -90,24 +105,27 @@
         label(226, 97, 'cm', 13),
       'En list ovanför en ritad linjal i centimeter',
     );
-    return q('Hur lång är den mörka biten?', ruler + eq(b + ' cm'), `${c - a} cm`, `Från ${a} till ${c} cm.`);
+    return q(
+      'Läs av linjalen på bilden. Hur lång är biten?',
+      ruler + eq(b + ' cm'),
+      `${c - a} cm`,
+      `Från ${a} till ${c} cm.`,
+    );
   });
   life('units', 'Byt enhet', 2, ({ p, int, pick }) => {
-    const [from, to, m] = pick(
-      p <= 1
-        ? [
-            ['m', 'cm', 100],
-            ['dm', 'cm', 10],
-          ]
-        : [
-            ['m', 'cm', 100],
-            ['kg', 'g', 1000],
-            ['l', 'dl', 10],
-            ['h', 'min', 60],
-          ],
-    );
-    const n = int(1, p <= 2 ? 5 : 9),
-      inv = p >= 3 && pick([true, false]);
+    const length = [
+      ['dm', 'cm', 10],
+      ['m', 'cm', 100],
+    ];
+    const choices =
+      p === 1
+        ? [length[0]]
+        : p === 2
+          ? [...length, ['l', 'dl', 10]]
+          : [...length, ['kg', 'g', 1000], ['l', 'dl', 10], ['h', 'min', 60]];
+    const [from, to, m] = pick(choices);
+    const n = int(1, p === 1 ? 5 : p === 2 ? 3 : p === 3 ? 5 : 9);
+    const inv = p === 5 || (p >= 3 && pick([true, false]));
     const head = inv ? `${n * m} ${to}` : `${n} ${from}`;
     return q(
       'Byt enhet.',
@@ -117,28 +135,44 @@
     );
   });
   life('temperature', 'Temperatur', 4, ({ p, int }) => {
-    const a = int(1, p === 3 ? 4 : 9),
-      c = int(1, p === 3 ? 4 : 9);
+    const first = p === 3 ? -int(1, 4) : int(-9, 6);
+    const next = int(p === 3 ? 1 : first + 1, p === 3 ? 4 : 9);
+    const start = p === 5 && int(0, 1) ? next : first;
+    const end = start === first ? next : first;
+    const mark = (n) => (n < 0 ? '−' : n > 0 ? '+' : '') + Math.abs(n);
+    const thermometer = svg(
+      260,
+      48,
+      path('M20 20H240') +
+        repeat(
+          21,
+          (i) => path(`M${20 + i * 11} 16v8`) + (i % 5 === 0 ? label(20 + i * 11, 42, mark(i - 10), 12) : ''),
+        ) +
+        dot(130 + start * 11, 20, 4) +
+        dot(130 + end * 11, 20, 4, 'white'),
+      'Temperaturer med nollstreck',
+    );
     return q(
-      'Hur många grader varmare?',
-      text(`På morgonen är det −${a} °C. Vid lunch är det +${c} °C.`) + eq(b + ' °C'),
-      `${a + c} °C`,
-      `Först ${a} ${a === 1 ? 'grad' : 'grader'} till noll, sedan ${c} till.`,
+      end > start ? 'Hur många grader varmare?' : 'Hur många grader kallare?',
+      text(`Morgon ${mark(start)} °C. Lunch ${mark(end)} °C.`) + (p < 5 ? thermometer : '') + eq(b + ' °C'),
+      `${next - first} °C`,
+      `Räkna stegen från ${mark(start)} till ${mark(end)}.`,
     );
   });
   life('ratio', 'Proportionalitet', 3, ({ p, int, pick }) => {
     const n = p === 2 ? 2 : pick([2, 3, 4, 5]),
-      v = int(2, p <= 3 ? 5 : 10),
+      v = int(2, p <= 3 ? 5 : p === 4 ? 8 : 12),
       k = p === 2 ? 4 : n + int(1, 3);
     return q(
       'Alla päron kostar lika mycket.',
       text(`${n} päron kostar ${n * v} kr. Hur mycket kostar ${k} päron?`) + eq(b + ' kr'),
       `${k * v} kr`,
-      `Ett päron kostar ${v} kr.`,
+      p === 2 ? `Dubbla ${n * v} kr. Ett päron kostar ${v} kr.` : `Ett päron kostar ${v} kr.`,
     );
   });
 
   puzzle('bars', 'Stapeldiagram', 1, ({ p, shuffle, pick }) => {
+    const unit = p >= 3 ? 2 : 1;
     const values = shuffle([1, 2, 3, 4, 5]).slice(0, 3),
       names = ['Bo', 'Liv', 'Sam'],
       idx = pick([0, 1, 2]);
@@ -148,7 +182,7 @@
       repeat(
         6,
         (i) =>
-          label(30, 98 - i * 17, i, 13) +
+          label(30, 98 - i * 17, i * unit, 13) +
           `<path d="M44 ${94 - i * 17}h184" stroke-width=".8" stroke="#8596a7"/>`,
       ) +
         repeat(
@@ -159,24 +193,33 @@
         ),
       'Antal mål för tre spelare',
     );
-    const diff = p >= 4;
+    const diff = p === 4;
     return q(
       p === 0
-        ? 'Vem gjorde flest mål?'
-        : diff
-          ? 'Hur många mål skiljer högsta och lägsta stapeln?'
-          : `Hur många mål gjorde ${names[idx]}?`,
-      pic,
+        ? 'Ringa in den som gjorde flest mål.'
+        : p === 2
+          ? 'Vem gjorde minst antal mål?'
+          : p === 5
+            ? 'Hur många mål gjorde de tillsammans?'
+            : diff
+              ? 'Hur många mål skiljer högsta och lägsta stapeln?'
+              : `Hur många mål gjorde ${names[idx]}?`,
+      pic + (p > 0 ? line : ''),
       p === 0
         ? names[values.indexOf(Math.max(...values))]
-        : diff
-          ? Math.max(...values) - Math.min(...values)
-          : values[idx],
+        : p === 2
+          ? names[values.indexOf(Math.min(...values))]
+          : p === 5
+            ? unit * values.reduce((a, b) => a + b)
+            : diff
+              ? unit * (Math.max(...values) - Math.min(...values))
+              : unit * values[idx],
       p === 0 ? 'Titta på den högsta stapeln.' : 'Läs av skalan till vänster.',
     );
   });
   puzzle('table', 'Rita staplar', 1, ({ p, int }) => {
-    const ns = [int(1, 5), int(1, 5), int(1, 5)];
+    const unit = [1, 1, 1, 2, 5, 10][p];
+    const ns = Array.from({ length: 3 }, (_, i) => int(p === 2 && i > 0 ? 0 : 1, p === 0 ? 4 : 5) * unit);
     const draw = (show) =>
       svg(
         260,
@@ -185,28 +228,31 @@
           3,
           (i) =>
             label(60 + 70 * i, 112, ['Katt', 'Hund', 'Fisk'][i], 15) +
-            repeat(5, (j) => rect(43 + 70 * i, 74 - j * 17, 34, 17, show && j < ns[i] ? '#547592' : 'none')),
+            repeat(5, (j) =>
+              rect(43 + 70 * i, 74 - j * 17, 34, 17, show && j * unit < ns[i] ? '#547592' : 'none'),
+            ),
         ),
         'En kolumn per djur',
       );
     return q(
-      `${ns[0]} ${ns[0] === 1 ? 'katt' : 'katter'}, ${ns[1]} ${ns[1] === 1 ? 'hund' : 'hundar'}, ${ns[2]} ${ns[2] === 1 ? 'fisk' : 'fiskar'}. Måla en ruta per djur.`,
+      `${ns[0]} ${ns[0] === 1 ? 'katt' : 'katter'}, ${ns[1]} ${ns[1] === 1 ? 'hund' : 'hundar'}, ${ns[2]} ${ns[2] === 1 ? 'fisk' : 'fiskar'}. ${unit === 1 ? 'Måla en ruta per djur nerifrån.' : `Börja nerifrån. En ruta är ${unit} djur.`} `,
       draw(false),
       draw(true),
     );
   });
-  puzzle('chance', 'Chans och slump', 1, ({ p, int, pick }) => {
-    const n = int(3, p <= 1 ? 6 : 9),
+  puzzle('chance', 'Chans och slump', 1, ({ p, int, shuffle }) => {
+    const n = int(3, [5, 6, 7, 8, 9, 10][p]),
       a = int(1, n - 1);
+    const contents = shuffle(Array.from({ length: n }, (_, i) => i < a));
     const pic = svg(
       260,
       64,
-      repeat(n, (i) => dot(130 + 23 * (i - (n - 1) / 2), 32, 9, i < a ? 'currentColor' : 'none')),
+      repeat(n, (i) => dot(130 + 23 * (i - (n - 1) / 2), 32, 9, contents[i] ? 'currentColor' : 'none')),
       'Mörka och vita kulor',
     );
     return q(
-      'Dra en kula utan att titta.',
-      pic + text('Vilken färg är troligast? Eller är det lika stor chans?') + line,
+      'Kulorna blandas i en påse.',
+      pic + text('Vilken färg är troligast att få? Eller är det lika stor chans?') + line,
       a === n - a ? 'Lika stor chans' : a > n - a ? 'Mörk' : 'Vit',
       `${a} ${a === 1 ? 'mörk' : 'mörka'} och ${n - a} ${n - a === 1 ? 'vit' : 'vita'}.`,
     );
@@ -237,27 +283,33 @@
   });
   puzzle('secret', 'Hemliga talet', 2, ({ p, int, pick }) => {
     const x = int(2, [6, 9, 19, 49, 99, 199][p]);
+    const [lo, hi] = pick([
+      [x - 1, x + 2],
+      [x - 2, x + 1],
+      [x - 2, x + 2],
+    ]);
     const even = x % 2 === 0;
     return q(
       'Vilket tal tänker jag på?',
-      text(`Det är större än ${x - 2} men mindre än ${x + 2}. Det är ${even ? 'jämnt' : 'udda'}.`) + line,
+      text(`Det är större än ${lo} men mindre än ${hi}. Det är ${even ? 'jämnt' : 'udda'}.`) + line,
       x,
-      `Välj bland ${x - 1}, ${x} och ${x + 1}.`,
+      `Välj bland ${Array.from({ length: hi - lo - 1 }, (_, i) => lo + i + 1).join(', ')}.`,
     );
   });
   puzzle('error', 'Hitta felet', 2, ({ p, int, pick }) => {
     const a = int(2, p === 1 ? 5 : 9),
       c = int(1, p === 1 ? 5 : 9);
     const swap = p >= 2 && pick([true, false]);
-    const tens = int(2, 6),
-      top = 10 * tens + c - 1,
+    const tens = int(2, Math.min(9, p + 3)),
+      diff = int(1, c),
+      top = 10 * tens + c - diff,
       low = 10 + c;
     return swap
       ? q(
           'Hitta felet. Rätta svaret.',
-          eq(`${top} − ${low} = ${(tens - 1) * 10 + 1}`) + line,
+          eq(`${top} − ${low} = ${(tens - 1) * 10 + diff}`) + line,
           top - low,
-          'Växla ett tiotal. Man kan inte byta plats på entalen.',
+          `Växla ett tiotal. ${10 + c - diff} − ${c} = ${10 - diff} ental.`,
         )
       : q(
           'Hitta felet. Rätta svaret.',
@@ -276,28 +328,48 @@
     );
   });
   puzzle('combos', 'Kombinatorik', 4, ({ p, int }) => {
-    const a = int(2, p === 3 ? 3 : 5),
+    const a = int(2, p === 3 ? 3 : p === 4 ? 4 : 5),
       c = int(2, p === 3 ? 4 : 6);
     return q(
-      'Hur många olika par kan du göra?',
-      text(`Du har ${a} olika tröjor och ${c} olika kepsar. Välj en av varje.`) + line,
+      'Rita streck. Hur många par finns?',
+      text(`${a} tröjor och ${c} kepsar. Välj en av varje.`) +
+        svg(
+          260,
+          80,
+          repeat(a, (i) => dot(42, 8 + i * 16, 5)) + repeat(c, (i) => rect(205, 3 + i * 13, 10, 10)),
+          'Tröjor till vänster och kepsar till höger',
+        ) +
+        line,
       a * c,
       `Varje tröja passar med ${c} kepsar. ${a} × ${c} = ${a * c}.`,
     );
   });
-  puzzle('facts', 'Medelvärde', 4, ({ p, int }) => {
-    const n = int(2, p === 3 ? 5 : 9),
-      d = int(1, n - 1);
+  puzzle('facts', 'Medelvärde', 4, ({ p, int, shuffle, pick }) => {
+    const n = int(3, [5, 7, 10][p - 3]);
+    // Välj omfördelningar med summan noll. Medelvärdet behöver inte
+    // vara ett av talen och ska kunna ligga på båda sidor om medianen.
+    const shifts = pick([
+      [1, 1, -2],
+      [-1, -1, 2],
+      [-2, 0, 2],
+      ...(n >= 4
+        ? [
+            [-3, 1, 2],
+            [3, -1, -2],
+          ]
+        : []),
+    ]);
+    const [a, c, d] = shuffle(shifts.map((x) => n + x));
     return q(
       'Hur många blir det var?',
-      text(`Tre barn har ${n - d}, ${n + d} och ${n} kulor. De lägger ihop alla och delar lika.`) + line,
+      text(`Tre barn har ${a}, ${c} och ${d} kulor. De lägger ihop alla och delar lika.`) + line,
       n,
       `Totalt ${n * 3} kulor delat på tre barn.`,
     );
   });
   life('coins', 'Räkna mynt', 1, ({ p, pick, int }) => {
-    const ns = Array.from({ length: int(2, p <= 1 ? 3 : 4) }, () =>
-      pick(p === 0 ? [1, 2] : p === 1 ? [1, 2, 5] : [1, 2, 5, 10]),
+    const ns = Array.from({ length: int(p >= 4 ? 3 : 2, p <= 1 ? 3 : 4) }, () =>
+      pick(p === 0 ? [1, 2] : p === 1 ? [1, 2, 5] : p === 2 ? [1, 2, 5] : [1, 2, 5, 10]),
     );
     const fig = svg(
       260,
@@ -312,7 +384,15 @@
         .join(''),
       'Mynt med värden i kronor',
     );
-    return q('Hur många kronor?', fig + eq(b + ' kr'), ns.reduce((s, n) => s + n, 0) + ' kr', ns.join(' + '));
+    const sum = ns.reduce((s, n) => s + n, 0);
+    return p === 5
+      ? q(
+          'Hur mycket fattas till 50 kr?',
+          fig + eq(b + ' kr'),
+          50 - sum + ' kr',
+          `Mynten är värda ${sum} kr.`,
+        )
+      : q('Hur många kronor?', fig + eq(b + ' kr'), sum + ' kr', ns.join(' + '));
   });
   puzzle('data', 'Läs en tabell', 2, ({ p, int, pick }) => {
     const ns = Array.from({ length: 3 }, () => int(2, p === 1 ? 5 : 10)),
@@ -332,7 +412,14 @@
       ),
       'Antal lästa sidor per dag',
     );
-    const sum = p >= 3 && pick([true, false]);
+    const sum = p >= 3 && (p === 4 || pick([true, false]));
+    if (p === 5)
+      return q(
+        'Hur många sidor har Lo kvar till 30?',
+        fig + line,
+        30 - ns.reduce((a, b) => a + b),
+        `Läs först av alla tre dagarna.`,
+      );
     return q(
       sum ? 'Hur många sidor läste Lo totalt?' : `Hur många sidor läste Lo i ${names[day]}s?`,
       fig + line,
@@ -341,7 +428,10 @@
     );
   });
   puzzle('median', 'Median', 4, ({ p, shuffle }) => {
-    const ns = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, p === 3 ? 3 : 5),
+    const ns = shuffle(Array.from({ length: 9 }, (_, i) => 1 + i * (p === 5 ? 3 : 1))).slice(
+        0,
+        p === 3 ? 3 : 5,
+      ),
       sorted = [...ns].sort((a, b) => a - b);
     return q(
       'Vilket tal är medianen?',

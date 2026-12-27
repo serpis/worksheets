@@ -1,0 +1,577 @@
+/* Kontroller för helsidesaktiviteter */
+#mode button {
+  flex-direction: column;
+  gap: 4px;
+  padding-block: 9px;
+  font-size: 13px;
+}
+#mode button svg {
+  width: 20px;
+  height: 20px;
+}
+#adventure label:not(.type) {
+  font-weight: 650;
+}
+#adventure select,
+#message {
+  display: block;
+  width: 100%;
+  margin-top: 7px;
+}
+#message {
+  font: inherit;
+  border: 1px solid #cdd4df;
+  border-radius: 9px;
+  padding: 10px;
+  resize: vertical;
+  min-height: 60px;
+}
+#themes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#themes button {
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  padding: 9px 0;
+}
+#themes svg {
+  width: 40px;
+  height: 40px;
+  color: var(--ink);
+}
+#route {
+  margin-top: 10px;
+  display: grid;
+  gap: 2px;
+}
+#route button {
+  justify-content: flex-start;
+  gap: 12px;
+  text-align: left;
+  padding: 5px 8px;
+  min-height: 37px;
+}
+#route button[aria-pressed='true'],
+#route button:hover {
+  background: #efefff;
+  color: var(--blue);
+}
+#route span {
+  color: var(--muted);
+  font-size: 13px;
+  width: 20px;
+}
+#route label {
+  min-height: 33px;
+}
+
+/* Samma yta som vanliga arbetsblad, med egen layout för varje aktivitet. */
+.adventurePaper {
+  --aqua: #dff5ef;
+  --sea: #126854;
+  --rule: #bccad7;
+  --lavender: #eeefff;
+}
+.questHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 22px;
+  border-bottom: 2px solid #283450;
+}
+.questHead h2 {
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: -1.1px;
+  line-height: 1.2;
+}
+.questHead > div > span {
+  display: block;
+  font-weight: 650;
+  color: #475489;
+  font-size: 17px;
+  margin-bottom: 6px;
+}
+.questHead svg {
+  width: 112px;
+  height: 112px;
+  margin-right: 6px;
+}
+.questBody {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: 16px;
+  align-items: stretch;
+  font-size: 20px;
+  line-height: 1.38;
+  padding-top: 18px;
+}
+.questBody h3 {
+  font-size: 19px;
+  text-align: center;
+}
+.questBody b {
+  color: var(--sea);
+}
+.mission,
+.debrief {
+  padding: 14px 20px;
+  font-size: 19px;
+  border-radius: 11px;
+  background: #f2f4fa;
+}
+.mission {
+  border-left: 5px solid #6875c5;
+}
+.debrief {
+  background: transparent;
+  border: 1.4px solid var(--rule);
+}
+.spaceLine {
+  width: 52px;
+  display: inline-block;
+  height: 1.08em;
+  border-bottom: 1.5px solid currentColor;
+}
+.ruled {
+  display: block;
+  height: 37px;
+  margin: 2px auto 8px;
+  border-bottom: 1px solid #68738a;
+}
+.puzzleGrid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  font-variant-numeric: tabular-nums;
+}
+.puzzleGrid > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.mazeBlock {
+  width: 581px;
+  align-self: center;
+  font-weight: 650;
+}
+.mazeBlock > div:first-child,
+.mazeBlock > div:last-child {
+  padding: 7px 10px;
+  color: var(--sea);
+  font-size: 18px;
+  letter-spacing: 1px;
+}
+.mazeBlock > div:last-child {
+  text-align: right;
+}
+.maze,
+.pixels,
+.plot,
+.board,
+.track {
+  border: 2px solid currentColor;
+  border-right-width: 1px;
+  border-bottom-width: 1px;
+}
+.mazeCell,
+.pixels > div,
+.plot > div,
+.board > div,
+.track > div {
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+}
+.mazeCell {
+  position: relative;
+  flex-direction: column;
+  height: calc(531px / var(--cols));
+  gap: 7px;
+  font-size: 23px;
+}
+.mazeCell:first-child,
+.mazeCell:last-child {
+  box-shadow: inset 0 0 0 3px #36465c;
+}
+.mazeCell small {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1;
+}
+.mazeCell.route {
+  background: #c9f0e2;
+}
+.step {
+  position: absolute;
+  top: 3px;
+  left: 4px;
+  border-radius: 50%;
+  border: 1px solid;
+  width: 22px;
+  height: 22px;
+  font-size: 14px;
+  text-align: center;
+}
+.legend {
+  gap: 7px;
+}
+.legend > div {
+  flex-direction: column;
+  gap: 3px;
+  font-size: 18px;
+  padding: 9px 3px;
+  border: 1px solid var(--rule);
+  border-radius: 11px;
+}
+.legend strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 17px;
+}
+.legend i {
+  width: 15px;
+  height: 15px;
+  border: 1px solid;
+  border-radius: 50%;
+}
+.legend .spaceLine,
+.bingoCalls .spaceLine {
+  width: 37px;
+}
+.pixels {
+  align-self: center;
+  width: calc(var(--cols) * 41px + 3px);
+}
+.pixels > div {
+  height: 41px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.letters {
+  gap: 9px 15px;
+}
+.letters > div {
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  padding: 10px;
+  gap: 20px;
+  justify-content: start;
+  font-size: 21px;
+}
+.letters strong,
+.badge {
+  display: inline-grid;
+  place-items: center;
+  background: var(--lavender);
+  border-radius: 50%;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  font-size: 19px;
+}
+.cipher {
+  gap: 12px;
+}
+.cipher > div {
+  flex-direction: column;
+  gap: 4px;
+  font-size: 18px;
+}
+.cipher b {
+  border-bottom: 1.5px solid #414a65;
+  width: 100%;
+  font-size: 24px;
+}
+.cipher .wordGap b {
+  border: none;
+  margin-bottom: 27px;
+}
+.questBody table {
+  table-layout: fixed;
+  border-collapse: collapse;
+  text-align: center;
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+.questBody th,
+.questBody td {
+  padding: 15px 6px;
+  border: 1.5px solid #8a99ae;
+}
+.questBody th {
+  font-size: 18px;
+  background: var(--aqua);
+}
+.tasksLong {
+  display: grid;
+  gap: 13px;
+}
+.taskRow {
+  display: flex;
+  align-items: baseline;
+  gap: 17px;
+  padding: 18px;
+  border: 1.4px solid var(--rule);
+  border-radius: 13px;
+}
+.taskRow > div {
+  flex: 1;
+}
+.taskRow strong {
+  font-size: 23px;
+  float: right;
+  margin-right: 16px;
+}
+.players {
+  gap: 26px;
+}
+.players > div,
+.prices > div {
+  flex-direction: column;
+  gap: 9px;
+}
+.board {
+  width: 94%;
+  font-size: 26px;
+  font-weight: 600;
+}
+.board > div {
+  height: 85px;
+}
+.bingoCalls,
+.drills,
+.compareTiles,
+.prices {
+  gap: 10px;
+}
+.bingoCalls > div,
+.compareTiles > div,
+.prices > div {
+  border: 1px solid var(--rule);
+  padding: 19px 2px;
+  border-radius: 12px;
+}
+.drills .taskRow {
+  font-size: 23px;
+  min-height: 105px;
+}
+.scalePuzzle {
+  width: 527px;
+  align-self: center;
+  text-align: center;
+  font-size: 24px;
+}
+.scalePuzzle > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 45px;
+}
+.scalePuzzle svg {
+  display: block;
+  margin: 4px 0;
+}
+.oddGroup .compareTiles {
+  margin-bottom: 13px;
+}
+.compareTiles > div {
+  flex-direction: column;
+  gap: 8px;
+}
+.plot {
+  width: 555px;
+  align-self: center;
+}
+.plot > div {
+  height: 46px;
+}
+.raceTrack h3 {
+  text-align: left;
+  margin-bottom: 8px;
+}
+.track > div {
+  height: 42px;
+}
+.track b {
+  border: 1px solid;
+  border-radius: 50%;
+  width: 36px;
+}
+.adventurePaper[data-activity='dice'] td {
+  padding: 12px 4px;
+}
+.key .questHead {
+  border-bottom-style: dashed;
+}
+@media print {
+  .questHead,
+  .questBody {
+    color: #172138;
+  }
+  .mission,
+  .debrief {
+    border-color: #71819b;
+  }
+}
+
+.adventurePaper[data-activity='mystery'] .taskRow {
+  padding: 10px 18px;
+}
+.adventurePaper[data-activity='mystery'] .taskRow > div {
+  display: grid;
+  grid-template-columns: 105px 1fr auto;
+  align-items: baseline;
+  gap: 10px;
+}
+.clueField {
+  font-weight: 650;
+}
+.adventurePaper[data-activity='mystery'] .taskRow > div > b {
+  font-size: 17px;
+}
+.adventurePaper[data-activity='mystery'] td {
+  padding-block: 11px;
+}
+.adventurePaper[data-activity='design'] h3 {
+  font-size: 17px;
+}
+#message[aria-invalid='true'] {
+  border-color: #a43721;
+}
+#message[aria-invalid='true'] + .hint {
+  color: #a43721;
+}
+#mode [aria-pressed='true']:hover {
+  background: var(--blue);
+  color: white;
+}
+
+#questLevels button {
+  min-width: 0;
+}
+#levelHint {
+  font-size: 13px;
+  margin-top: 8px;
+}
+#topicBox .type {
+  font-size: 13px;
+  color: var(--muted);
+}
+#topicBox #suggestTopic {
+  order: 0;
+  margin-left: 0;
+}
+#topicSummary,
+#letterBox summary {
+  color: var(--blue);
+  font-weight: 650;
+  cursor: pointer;
+}
+#topicSettings[open] summary,
+#letterBox details[open] summary {
+  margin-bottom: 12px;
+}
+.adventurePaper[data-activity='machine'] table {
+  width: 100%;
+}
+.machineIcon {
+  display: block;
+  width: 96px;
+  height: 32px;
+  margin: auto;
+  color: #475489;
+}
+.mathHint {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--sea);
+  text-align: center;
+}
+.pixels.mosaic0,
+.pixels.mosaic1 {
+  --unit: 62px;
+  width: calc(var(--cols) * var(--unit) + 3px);
+}
+.pixels.mosaic0 {
+  --unit: 82px;
+}
+.mosaic0 > div,
+.mosaic1 > div {
+  height: var(--unit);
+  font-size: 23px;
+}
+.worked,
+.clueDots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+}
+.worked {
+  padding: 18px;
+  border-radius: 12px;
+  background: var(--aqua);
+}
+.worked span {
+  font-size: 17px;
+  font-weight: 650;
+}
+.mazeCell svg {
+  max-width: 95%;
+}
+.mazeCell small b {
+  font-size: 20px;
+}
+.level2 .drills .taskRow {
+  min-height: 84px;
+}
+.level2 .board > div {
+  height: 78px;
+}
+[data-activity='design'] .questBody h3 {
+  line-height: 1.55;
+}
+.level0 .raceTrack .track > div {
+  height: 80px;
+  font-size: 26px;
+}
+.level0[data-activity='dice'] td {
+  padding-block: 34px;
+}
+
+.drills svg {
+  display: block;
+  max-width: 100%;
+  margin-top: 12px;
+}
+.worked svg {
+  min-width: 0;
+}
+
+.track > div {
+  position: relative;
+}
+.track small {
+  position: absolute;
+  right: 5px;
+  font-size: 16px;
+  color: #425179;
+}
+.scalePuzzle p {
+  margin: 0 0 8px;
+  font-size: 20px;
+}
+#pixelOption,
+#diceOption {
+  font-size: 13px;
+  color: var(--muted);
+}
+#pixelOption input,
+#diceOption input {
+  order: 0;
+  margin-left: 0;
+}

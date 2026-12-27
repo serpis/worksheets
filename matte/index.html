@@ -9,6 +9,9 @@
     <script defer src="numbers.js"></script>
     <script defer src="patterns.js"></script>
     <script defer src="everyday.js"></script>
+    <link rel="stylesheet" href="adventures.css" />
+    <script defer src="adventures.js"></script>
+    <script defer src="adventure-view.js"></script>
     <script defer src="app.js"></script>
   </head>
   <body>
@@ -40,6 +43,7 @@
         <div class="mode choices" id="mode" role="group" aria-label="Arbetssätt">
           <button data-mode="trial"><i data-icon="spark"></i>Prova på</button>
           <button data-mode="practice"><i data-icon="pencil"></i>Öva mer</button>
+          <button data-mode="adventure"><i data-icon="compass"></i>Äventyr</button>
         </div>
         <p class="hint" id="intro"></p>
         <section>
@@ -68,13 +72,85 @@
               <button data-level="0">Lugn</button><button data-level="1">Lagom</button
               ><button data-level="2">Knepig</button>
             </div>
+            <p class="hint" id="practiceHint"></p>
+          </section>
+          <section id="stackOptions" hidden>
+            <label for="stackSign">Räknesätt i uppställning</label>
+            <select id="stackSign">
+              <option value="auto">Ett räknesätt i taget</option>
+              <option value="+">Addition</option>
+              <option value="−">Subtraktion</option>
+            </select>
           </section>
           <section>
             <button id="choose" class="outline full"><i data-icon="grid"></i>Välj uppgiftssorter</button>
             <button id="resetSelection" class="quiet full">Börja om med ett tomt urval</button>
           </section>
         </div>
-        <section class="listHeading">
+        <div id="adventure" hidden>
+          <section>
+            <h2>Nivå</h2>
+            <div class="choices" id="questLevels" role="group" aria-label="Nivå för äventyr">
+              <button data-quest-level="0">Lugn</button>
+              <button data-quest-level="1">Lagom</button>
+              <button data-quest-level="2">Knepig</button>
+            </div>
+            <p class="hint" id="levelHint"></p>
+          </section>
+          <section>
+            <label for="activity">Aktivitet</label>
+            <select id="activity">
+              <option value="mix">Prova sex sätt</option>
+              <option value="custom">Eget häfte</option>
+            </select>
+            <label id="pixelOption" class="type" hidden
+              ><input type="checkbox" id="smallPixel" />Alltid 5 × 5 rutor i pixelbilden</label
+            >
+            <label id="diceOption" class="type" hidden
+              ><input type="checkbox" id="twoDigits" />Bara tiotal och ental</label
+            >
+          </section>
+          <section id="topicBox">
+            <details id="topicSettings" open>
+              <summary id="topicSummary" hidden>Välj matematikmoment</summary>
+              <label for="topic">Vad vill ni träna?</label>
+              <select id="topic"></select>
+              <label class="type"
+                ><input type="checkbox" id="suggestTopic" checked /><span id="suggestLabel"
+                  >Följ nivåns förslag</span
+                ></label
+              >
+            </details>
+          </section>
+          <section id="letterBox" hidden>
+            <details id="letterSettings">
+              <summary>Skriv ett eget meddelande</summary>
+              <label for="message">Text att koda</label>
+              <textarea
+                id="message"
+                rows="2"
+                placeholder="Lämna tomt för en överraskning"
+                maxlength="60"
+                aria-describedby="messageHint"
+              ></textarea>
+              <p class="hint" id="messageHint">
+                Upp till 60 tecken, A–Ö och mellanslag. Långa meddelanden delas på flera blad.
+              </p>
+            </details>
+          </section>
+          <section>
+            <h2>Tema</h2>
+            <div class="choices" id="themes" role="group" aria-label="Tema"></div>
+          </section>
+          <section id="itinerary" class="listHeading">
+            <div class="between">
+              <h2 id="routeTitle">I häftet</h2>
+              <button id="customize" class="link">Ändra urval</button>
+            </div>
+            <div id="route"></div>
+          </section>
+        </div>
+        <section class="listHeading" id="standardList">
           <div class="between">
             <h2 id="listTitle">I din mix</h2>
             <button id="shuffle" class="link"><i data-icon="shuffle"></i>Byt mix</button>
@@ -146,8 +222,23 @@
         <h3>Öva på favoriterna</h3>
         <p>
           Markera intressanta sorter i mixen eller öppna biblioteket under Öva mer. Välj antal för varje sort.
-          Lugn har samma nivå som Prova på. Om det går lätt kan ni testa Lagom eller Knepig. Vissa
-          bildövningar har samma nivå hela tiden.
+          Lugn har samma talnivå som Prova på och börjar med bildstöd där det finns. Om det går lätt kan ni
+          testa Lagom eller Knepig. Tiorutan och lägesorden är grundövningar med fast nivå.
+        </p>
+        <h3>Äventyr</h3>
+        <p>
+          Varje ny årskurs börjar på Lugn. Nivån styr bland annat antal steg, bildstöd och ledtrådar. Välj ett
+          eget moment eller avmarkera Följ nivåns förslag om ni vill träna på samma sak när ni byter nivå.
+        </p>
+        <p>
+          Välj ett räknesätt och ett tema. Med Prova sex sätt får ni samma sorts matematik i sex olika
+          aktiviteter. Ta gärna ett blad i taget och fråga vad barnet vill göra igen.
+        </p>
+        <p>
+          Välj Eget häfte för att kombinera favoriter, eller välj ett enskilt blad. Under Hemligt meddelande
+          kan du skriva en egen ledtråd. Parken, butiken och de två sista spelen har egna moment. Mattebingo,
+          Först till 20 och Största talet spelas i par. Ta fram en spelpjäs till Först till 20, en tärning
+          till Största talet och färgpennor till Pixelbild.
         </p>
         <h3>Skriv ut</h3>
         <p>
