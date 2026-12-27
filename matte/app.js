@@ -190,7 +190,9 @@
       <div class="exercises">
       ${tasks
         .map(
-          (t) => `<div class="exercise ${t.small ? 'short' : ''} g${t.type.group}" data-type="${t.type.id}">
+          (
+            t,
+          ) => `<div class="exercise ${t.small ? 'short' : ''} ${t.type.investigation ? 'investigation' : ''} g${t.type.group}" data-type="${t.type.id}">
         <div class="question"><span class="number">${t.number}</span><strong>${key ? t.type.name : t.prompt}</strong></div>
         <div class="response">${key ? solution(t) : t.body}</div>
         ${key && trial ? '<div class="observation"><span>Själv</span><span>Med hjälp</span><span>En annan dag</span></div>' : ''}
@@ -227,6 +229,7 @@
     $('empty').hidden = !!n || adventure;
     $('print').disabled = $('again').disabled = !n;
     $('paperWrap').innerHTML = n ? sheet(page, answers) : '';
+    Workshop.show(!adventure && n && !answers ? result.pages[page] : []);
     if (adventure) {
       // Fäll ihop även det föreslagna momentet när ett maskinblad visas i ett häfte.
       const hideTopic = !answers && result.pages[page]?.id === 'machine';
@@ -244,6 +247,7 @@
       .querySelectorAll('button')
       .forEach((el) => el.setAttribute('aria-pressed', el.dataset[k] === String(val)));
   function render(reset = true, keepInputs = false) {
+    Workshop.clear();
     const previous = adventure && !reset && result.pages[page];
     if (reset) page = 0;
     const counts = Object.fromEntries(trial ? mix().map((id) => [id, per]) : selection());
@@ -439,6 +443,8 @@
     draft = new Map(selection());
     $('search').value = '';
     $('group').value = '';
+    $('group').querySelector('[value="new"]').textContent = 'Nytt i åk ' + grade;
+    $('group').querySelector('[value="tool"]').hidden = grade === 1;
     $('libTitle').textContent = `Bibliotek · Åk ${grade}`;
     renderCatalog();
     $('library').showModal();
@@ -475,7 +481,8 @@
     $('catalog').innerHTML =
       groups
         .map((name, i) => {
-          if ($('group').value && i !== +$('group').value) return '';
+          const scope = $('group').value;
+          if (scope && !['new', 'tool'].includes(scope) && i !== +scope) return '';
           const types = available(grade).filter((t) => t.group === i);
           const cards = types
             .map((t) => {
@@ -487,10 +494,17 @@
                 avoid,
                 stackSign: $('stackSign').value,
               }).tasks[0];
-              if (![t.name, name, task.prompt, terms[t.id] || ''].join(' ').toLowerCase().includes(filter))
+              if (scope === 'new' && t.first !== grade) return '';
+              if (scope === 'tool' && !task.tool) return '';
+              if (
+                ![t.name, name, task.prompt, terms[t.id] || '', t.keywords || '']
+                  .join(' ')
+                  .toLowerCase()
+                  .includes(filter)
+              )
                 return '';
               return `<label class="card g${i}"><div><input type="checkbox" value="${t.id}" ${draft.has(t.id) ? 'checked' : ''}>${t.name}${['ten', 'pos'].includes(t.id) ? ' · fast nivå' : ''}</div>
-          <div class="example"><strong>${task.prompt}</strong><div class="response">${task.body}</div></div></label>`;
+          <div class="example ${t.investigation ? 'investigation' : ''}"><strong>${task.prompt}</strong><div class="response">${task.body}</div></div></label>`;
             })
             .join('');
           return cards ? `<h3>${name}</h3><div class="cards">${cards}</div>` : '';

@@ -36,7 +36,7 @@ async function audit(page) {
     click('[data-grade="4"]');
     click('[data-all="1"]');
     click('[data-count="2"]');
-    if (!id('total').textContent.startsWith(2 * Matte.library.length + ' ')) throw Error('Missing tasks');
+    if (!id('total').textContent.startsWith(2 * Matte.available(4).length + ' ')) throw Error('Missing tasks');
     window.print = () => {};
     function inspectAll() {
       id('print').click();
@@ -47,6 +47,12 @@ async function audit(page) {
       const n = id('printing').querySelectorAll('section').length;
       const keys = id('printing').querySelectorAll('section.key').length;
       if (!n || keys * 2 !== n) throw Error('Missing answer keys');
+      if (
+        /Verkstan\b|miniräknare|gradskiva|köksvåg|tidtagarur|slå en tärning/i.test(
+          [...id('printing').querySelectorAll('section:not(.key)')].map((el) => el.innerText).join(' '),
+        )
+      )
+        throw Error('Verktyg krävs på utskrivet elevblad');
       window.dispatchEvent(new Event('afterprint'));
     }
     inspectAll();

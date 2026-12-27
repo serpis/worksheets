@@ -288,7 +288,7 @@
         'Rektangel med mått',
       );
       return q(
-        `Vad är ${area ? 'arean' : 'omkretsen'}?`,
+        `Uppskatta ${area ? 'arean' : 'omkretsen'}. Räkna sedan ut den.`,
         fig + (p === 3 ? text(area ? 'Räkna rutorna.' : 'Lägg ihop alla fyra sidor.') : '') + line,
         area ? `${w * h} cm²` : `${2 * (w + h)} cm`,
         area ? `${w} × ${h}` : `${w} + ${h} + ${w} + ${h}`,

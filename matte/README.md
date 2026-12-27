@@ -18,16 +18,37 @@ Urvalet finns i fliken tills den laddas om. Spara gärna blad och facit som PDF 
 
 | Årskurs | Tillgängliga sorter | Blad med en av varje | Exempel på en lugn start |
 | --- | ---: | ---: | --- |
-| 1 | 32 | 6 | Antal, summor upp till 6, hela timmar, figurmönster |
-| 2 | 48 | 8 | Små tal, jämna steg, grupper om 2 eller 5, halv- och heltimmar |
-| 3 | 54 | 9 | Talsorter, tabellerna 2, 5 och 10, enkla bråk, kvartar |
-| 4 | 72 | 12 | Omkrets med rutstöd, tid i femminuterssteg, enkla tiondelar |
+| 1 | 36 | 6 | Antal, summor upp till 6, hela timmar, figurmönster |
+| 2 | 62 | 11 | Små tal, jämna steg, grupper om 2 eller 5, halv- och heltimmar |
+| 3 | 77 | 13 | Talsorter, tabellerna 2, 5 och 10, enkla bråk, kvartar |
+| 4 | 99 | 17 | Omkrets med rutstöd, tid i femminuterssteg, enkla tiondelar |
 
 Årskurserna är förslag på startpunkter. Äldre årskurser har också tillgång till tidigare moment. Urvalet är inspirerat av [Skolverkets kursplan i matematik](https://www.skolverket.se/undervisning/grundskolan/kursplaner-for-grundskolan/subjects/GRGRMAT01) för årskurs 1–3 och 4–6. Moment som procent och median är smakprov från mellanstadiet med ledtrådar. Biblioteket är ett komplement till undervisningen. Ett kort blad ger underlag för samtal och kan inte användas för att fastställa barnets kunskapsnivå.
 
 **Prova på** använder alltid **Lugn**. I **Öva mer** ger **Lagom** och **Knepig** exempelvis större tal, fler steg eller mindre stöd i bild. Fyll tiorutan och Lägesord har fast nivå. När du går vidare från ett provblad behåller den första övningen på Lugn sitt bildstöd där sådant finns. Resten av serien ger barnet chans att prova själv. Välj 1–24 uppgifter per sort. När det finns färre unika varianter visar sidan en varning och behåller den valda nivån. Övningsbladet prioriterar nya exempel framför dem i den senaste prova-på-mixen.
 
 I **Uppställning** använder en serie ett räknesätt åt gången. Välj addition eller subtraktion i menyn, eller låt generatorn välja när du trycker på **Nya uppgifter**. I **Division med rest** skiljer sig övningen från det lösta exemplet. I **Läs linjalen** är det den ritade skalan som ska läsas av.
+
+## Praktiska och digitala uppgifter
+
+**Alla 99 uppgiftssorter och 15 äventyr kan lösas med papper och penna.** Samma uppgifter syns i förhandsvisningen och på utskriften. Facit hör till det som står på papperet. Till längre lösningar kan ni använda baksidan eller ett extra rutat blad.
+
+- Mät med skalorna och räkna rutorna på bilderna. Längder, areor och vinklar kan läsas av oavsett skrivarens skala. **Mät själv** ger en separat praktisk övning när ni har redskap till hands.
+- Skriv pilprogram på raden under rutnätet. Följ pilarna med pennan från pricken. I felsökningen är ett antal steg fel. Stryk det och skriv rätt antal.
+- Statistik och sannolikhet har ord, kast eller andra data på bladet. Skilj på vad som hände i den enskilda serien och sannolikheten inför nästa kast.
+
+**Frivillig fördjupning** visas ovanför förhandsvisningen när ett blad har tillhörande verktyg eller praktiska övningar.
+
+I **Öva mer → Välj uppgiftssorter** finns två urval i områdesmenyn. **Nytt i åk 3**, till exempel, visar de sorter som introduceras i just trean. **Digitala verktyg** visar uppgifter med en tillhörande knapp ovanför arbetsbladet.
+
+- **Miniräknare** låter barnet välja räknesätt, skriva tal med decimalkomma och kontrollera ett överslag. Räkna ett steg åt gången.
+- **Diagram** visar samma antal som på bladet eller resultaten av en egen undersökning.
+- **Tärningsförsök** jämför förluster i två spel. Jämför med kasten på bladet. Upprepa och prata om varför resultaten kan skilja sig från gång till gång.
+- **Pilblock** är en liten visuell programmeringsmiljö. Välj steglängd, lägg till block och kör programmet. Knappar för att ångra och börja om låter barnet testa en ny lösning. I **Felsök ett program** börjar ni med ett fel som ska rättas.
+
+Verktygen hör till numrerade uppgifter. Byt blad eller titta på facit och gå tillbaka för att fortsätta samma försök. Ett nytt urval, en ändrad nivå eller en omladdning nollställer försöken. Inga kontroller skrivs ut.
+
+Öppna frågor har exempel eller bedömningsstöd i facit. Andra välmotiverade svar kan vara lika bra.
 
 ## Äventyr
 
@@ -68,14 +89,16 @@ Webbläsarens vanliga kortkommando för utskrift tar alla blad i den aktiva vyn.
 ## Utveckling
 
 - `core.js` innehåller registret, grundfunktioner för HTML/SVG, reproducerbart urval, dubblettkontroll och sidindelning.
-- `numbers.js`, `patterns.js` och `everyday.js` innehåller uppgiftsmallarna. Varje mall har ett unikt id, en lägsta årskurs och en funktion som skapar uppgift, facit och eventuellt stöd. `p` är årskurs minus ett plus nivåsteget 0–2. Använd den injicerade slumptalsgeneratorn.
+- `numbers.js`, `patterns.js`, `everyday.js` och `investigations.js` innehåller uppgiftsmallarna. Varje mall har ett unikt id, en lägsta årskurs och en funktion som skapar uppgift, facit och eventuellt stöd. För äldre mallar är `p` årskursen upp till 4 minus ett plus nivåsteget 0–2. Använd `grade` och `level` för nya mallar. Använd den injicerade slumptalsgeneratorn.
+- `paper.js` innehåller skalor, rutnät, diagram och kastserier.
+- `workshop.js` och `workshop.css` hanterar verktygen. Uppgifter med `tool` eller `practical` får en knapp i förhandsvisningen. Alla nödvändiga instruktioner ska finnas i uppgiftens `prompt` och `body`.
 - `adventures.js` genererar aktiviteter med rättningsunderlag. `adventure-view.js` och `adventures.css` visar dem på skärm och papper.
 - `app.js` binder ihop inställningar, bibliotek, förhandsvisning och utskrift. `style.css` använder samma grundmått för papperet på skärm och i utskrift. Korta uppgifter i övningsläget tar en av sex rader, övriga tar två. Ändringar av rutnätet måste även återspeglas i `core.js`.
 
 Kör från den här mappen med Node 22 eller senare.
 
 ```sh
-node --test library.test.cjs adventures.test.cjs
+node --test *.test.cjs
 ```
 
 Äventyrstesterna går igenom alla kombinationer av årskurs, nivå, matematikmoment och tema. De löser bland annat labyrinterna oberoende av facit, testar att alla ledtrådar behövs i mysterierna och avkodar meddelanden och pixelbilder. Varje mall har kontroller mot de synliga talen eller bildens geometri. Testerna täcker också urvalet per årskurs, varningar, repetition, numrering och blandade kort- och bildformat.

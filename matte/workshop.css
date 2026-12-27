@@ -1,0 +1,156 @@
+/* Korten har samma yttermått som övriga bildfrågor. */
+.investigation .response {
+  gap: 8px;
+}
+.investigation .story {
+  font-size: 17px;
+  line-height: 1.32;
+}
+.investigation .writing {
+  min-height: 18px;
+  width: 96%;
+}
+.investigation .answer {
+  font-size: 20px;
+}
+.example.investigation {
+  height: 254px;
+}
+.example.investigation .response {
+  gap: 5px;
+}
+.example.investigation .writing {
+  max-height: 18px;
+}
+#tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 650;
+  margin-bottom: 12px;
+}
+#tools button {
+  min-height: 36px;
+  padding: 6px 12px;
+  color: var(--blue);
+}
+#workshop {
+  width: min(94vw, 490px);
+}
+#workshop .modalTop {
+  padding-block: 10px;
+}
+#workbench {
+  padding: 17px 22px 22px;
+  font-size: 16px;
+}
+#workbench p {
+  margin-bottom: 10px;
+}
+#workbench .toolGrid {
+  background: #f4f6fb;
+  border-radius: 12px;
+  margin: 8px 0 12px;
+}
+#workbench .toolGrid .art {
+  max-height: 220px;
+}
+#workbench .toolsRow,
+#workbench .program {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+#workbench .block,
+#workbench .program span {
+  color: white;
+  background: var(--blue);
+  font-size: 21px;
+  border-radius: 7px;
+  padding: 4px 11px;
+}
+#workbench .block:hover {
+  background: #372ca7;
+}
+#workbench .program {
+  padding: 8px;
+  min-height: 54px;
+  background: #f4f6fb;
+  border-radius: 8px;
+  color: var(--muted);
+  gap: 4px;
+}
+#workbench .program span {
+  background: #116777;
+  font-size: 18px;
+}
+#workbench p[role='status'],
+#workbench output {
+  display: block;
+  margin: 0;
+  color: #155969;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+#workbench input {
+  min-width: 0;
+  flex: 1;
+  background: white;
+  border: 1px solid #aeb8c9;
+  border-radius: 8px;
+  padding: 10px 6px;
+}
+#workbench .toolCopy {
+  background: #f4f6fb;
+  border-radius: 10px;
+  padding: 14px;
+  margin: 12px 0;
+}
+#workbench .story {
+  font-size: 16px;
+  text-align: left;
+}
+#workbench .writing {
+  display: none;
+}
+#workbench h3 {
+  font-size: 16px;
+}
+.barChart > div {
+  display: grid;
+  grid-template-columns: 67px 1fr 24px;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0;
+}
+.barChart > div > div {
+  background: #edf0f7;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.barChart span {
+  display: block;
+  height: 24px;
+  background: #5047cf;
+}
+.barChart > div + div span {
+  background: #127284;
+}
+@media (max-width: 410px) {
+  #workbench {
+    padding: 12px;
+  }
+  #workbench .block {
+    padding-inline: 8px;
+  }
+  #workbench .toolsRow {
+    gap: 5px;
+  }
+  #workbench .toolGrid .art {
+    max-height: 176px;
+  }
+}

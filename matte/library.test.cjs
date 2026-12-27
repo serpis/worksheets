@@ -1,7 +1,15 @@
 'use strict';
 const assert = require('node:assert/strict');
 const test = require('node:test');
-for (const file of ['core', 'numbers', 'patterns', 'everyday']) require('./' + file + '.js');
+for (const file of [
+  'core',
+  'paper',
+  'numbers',
+  'patterns',
+  'everyday',
+  'investigations',
+])
+  require('./' + file + '.js');
 const { sample, available, library, build, random, gap, lookup } = Matte;
 
 test('Alla sorter går att nå. Ett eller två lugna exempel per sort, med stabilt facit', () => {
@@ -484,7 +492,7 @@ function validate(t, q, p) {
       assert.fail('Saknar test för ' + t.id);
   }
 }
-for (const t of library) {
+for (const t of library.filter((type) => !type.investigation)) {
   test(t.name + ' – jämför uppgift och facit på alla nivåer', () => {
     for (let p = t.first - 1; p <= 5; p++) {
       const ctx = { p, grade: Math.min(4, p + 1), ...random(t.id + p) };

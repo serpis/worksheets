@@ -10,6 +10,9 @@
     <script defer src="numbers.js"></script>
     <script defer src="patterns.js"></script>
     <script defer src="everyday.js"></script>
+    <script defer src="investigations.js"></script>
+    <link rel="stylesheet" href="workshop.css" />
+    <script defer src="workshop.js"></script>
     <link rel="stylesheet" href="adventures.css" />
     <script defer src="adventures.js"></script>
     <script defer src="adventure-view.js"></script>
@@ -179,6 +182,7 @@
           </div>
         </div>
         <div role="status" id="warning" hidden></div>
+        <div id="tools" hidden></div>
         <div id="paperWrap"></div>
         <div id="empty" hidden>
           <h2>Vad vill ni öva på?</h2>
@@ -187,6 +191,14 @@
         </div>
       </article>
     </main>
+
+    <dialog id="workshop" aria-labelledby="toolTitle">
+      <div class="modalTop between">
+        <h2 id="toolTitle"></h2>
+        <button class="quiet" data-close aria-label="Stäng"><i data-icon="x"></i></button>
+      </div>
+      <div id="workbench"></div>
+    </dialog>
 
     <dialog id="library" aria-labelledby="libTitle">
       <div class="modalTop between">
@@ -197,6 +209,8 @@
         <input id="search" type="search" placeholder="Sök t.ex. klockan, bråk …" aria-label="Sök uppgift" />
         <select id="group" aria-label="Område">
           <option value="">Alla områden</option>
+          <option value="new">Nytt i årskursen</option>
+          <option value="tool">Digitala verktyg</option>
         </select>
       </div>
       <div id="catalog"></div>
@@ -240,6 +254,10 @@
           kan du skriva en egen ledtråd. Parken, butiken och de två sista spelen har egna moment.
           Alla spel går att spela själv eller i par. I Pixelbild kan du skriva färgens första bokstav med blyerts.
         </p>
+        <h3>Papper och penna räcker</h3>
+        <p>Läs av skalorna på bilderna och använd kasten som står på bladet. För pilprogram visar
+          pilen riktningen och talet hur många rutor du går. Frivillig fördjupning ovanför bladet
+          låter er också prova digitala verktyg och göra egna mätningar.</p>
         <h3>Skriv ut</h3>
         <p>
           Välj ett blad eller hela häftet, med eller utan separat facit. Använd A4, stående, 100 % och stäng

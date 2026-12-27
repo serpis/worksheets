@@ -540,7 +540,7 @@
       const a = unit * int(0, 3) + int(1, p === 3 ? 7 : unit - 1);
       const c = int(1, p === 3 ? unit - 1 - (a % unit) : unit - 1);
       return q(
-        'Addera.',
+        'Addera i huvudet.',
         eq(`${num(a / unit)} + ${num(c / unit)} = ${b}`),
         num((a + c) / unit),
         'Lägg ihop samma talsorter.',

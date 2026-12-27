@@ -6,7 +6,9 @@ globalThis.Matte = (() => {
   const register =
     (group) =>
     (id, name, first, make, compact = false) => {
-      library.push({ id, name, first, group, make, compact });
+      const type = { id, name, first, group, make, compact };
+      library.push(type);
+      return type;
     };
   const lookup = (id) => library.find((t) => t.id === id);
   const available = (grade) => library.filter((t) => t.first <= grade);
@@ -65,7 +67,11 @@ globalThis.Matte = (() => {
     const ids =
       round === 0
         ? [...starters[grade - 1]]
-        : groups.map((_, g) => shuffle(pool.filter((t) => t.group === g && !introductions.has(t.id)))[0].id);
+        : groups.map((_, g) => {
+            return shuffle(
+              pool.filter((t) => t.group === g && !t.investigation && !introductions.has(t.id)),
+            )[0].id;
+          });
     if (!all) return ids;
     const rest = pool.filter((t) => !ids.includes(t.id));
     const buckets = groups.map((_, g) => shuffle(rest.filter((t) => t.group === g)));
