@@ -50,10 +50,10 @@ Välj bland 32 moment. De omfattar addition och subtraktion inom 6, 10, 20 eller
 - **Hemliga maskinen** låter barnet lista ut regeln från talparen. Lugn visar tre exempel och har luckor på utgången. Lagom har också en lucka på ingången. På Knepig räcker två exempel till att hitta en regel som passar. Från åk 3 kan maskinen då göra två steg, till exempel dubbla talet och lägga till ett. Öppna **Välj matematikmoment** om du vill styra det första steget. Momentet döljs när elevbladet visas och facit visar beräkningen på varje rad.
 - **Hemligt meddelande** har en slumpad text. Öppna **Skriv ett eget meddelande** om du vill koda en egen ledtråd på upp till 60 tecken (A–Ö och mellanslag). Fäll ihop fältet innan barnet får se sidan. En punkt i koden markerar ett mellanrum. Varje blad har en egen nyckel med högst tio bokstäver. Skriv ut alla delar om texten blir lång.
 - **Upptäck mönstret** avslutas med en rad där barnet får använda förändringen mellan svaren för att hitta nästa tal.
-- **Mattebingo**, **Först till 20** och **Största talet** är spel för två. Till Först till 20 behövs en gemensam spelpjäs.
-- Butiksäventyret, Bygg en park, Först till 20 och Största talet har egna matematikmoment. Välj dem enskilt. Till Största talet behövs en tärning. Åk 1 använder två siffror. Från åk 2 kan du begränsa spelet till tiotal och ental. Staketet i parken är en frivillig fortsättning från åk 3. För pixelbilden behövs färgpennor.
+- **Mattebingo**, **Först till 20** och **Största talet** kan spelas ensam eller i par. Kryssa på båda brickorna i Mattebingo. I Först till 20 ringar ni in talen ni landar på. I Största talet finns alla kast på papperet. Spelar du själv ska du bilda det största och det minsta möjliga talet. Spelar ni två kan ni täcka kasten och visa ett i taget.
+- Butiksäventyret, Bygg en park, Först till 20 och Största talet har egna matematikmoment. Välj dem enskilt. Åk 1 använder två siffror. Från åk 2 kan du begränsa spelet till tiotal och ental. Staketet i parken är en frivillig fortsättning från åk 3. I pixelbilden går det att skriva färgens första bokstav med blyerts. Lämna vita rutor som de är.
 
-Sex teman finns att välja på. Temat styr till exempel figur, namn, bildmotiv och berättelser. Ett byte av tema behåller räknevalet. **Nya uppgifter** gör om urvalet för hela häftet. Spelplanen för Största talet fyller ni själva med tärningsslag.
+Sex teman finns att välja på. Temat styr till exempel figur, namn, bildmotiv och berättelser. Ett byte av tema behåller räknevalet. **Nya uppgifter** gör om urvalet för hela häftet.
 
 ## Utskrift
 

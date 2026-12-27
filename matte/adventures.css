@@ -404,6 +404,13 @@
 .adventurePaper[data-activity='dice'] td {
   padding: 12px 4px;
 }
+.level2[data-activity='dice'] :is(th, td) {
+  padding-block: 6px;
+}
+.adventurePaper[data-activity='dice'] tbody tr:first-child td {
+  font-weight: 650;
+  background: #f2f4fa;
+}
 .key .questHead {
   border-bottom-style: dashed;
 }

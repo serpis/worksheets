@@ -588,9 +588,16 @@ globalThis.Adventures = (() => {
       return { sizes, blocks };
     },
     race: ({ plan }) => ({ limit: plan.stage < 2 ? 2 : plan.stage < 4 ? 3 : 4 }),
-    dice: ({ plan }) => ({
-      digits: plan.twoDigits || plan.grade === 1 || plan.stage < 2 ? 2 : plan.stage < 4 ? 3 : 4,
-    }),
+    dice: ({ plan, r }) => {
+      const digits = plan.twoDigits || plan.grade === 1 || plan.stage < 2 ? 2 : plan.stage < 4 ? 3 : 4;
+      const rounds = Array.from({ length: plan.level + 1 }, () => {
+        const values = Array.from({ length: digits }, () => r.int(1, 6));
+        // Minst två olika siffror behövs för att kunna jämföra placeringarna.
+        if (values.every((v) => v === values[0])) values[digits - 1] = (values[0] % 6) + 1;
+        return values;
+      });
+      return { digits, rounds };
+    },
   };
   function book({
     grade,

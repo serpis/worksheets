@@ -132,11 +132,9 @@
         })
         .join('');
       const prompt =
-        plan.short && m.perColor === 1
-          ? 'Räkna ut talet för varje färg. Måla rutorna med rätt färg.'
-          : 'Räkna ut vilka tal som hör till varje färg. Måla rutorna med de talen.';
+        'Räkna ut vilka tal som hör till varje färg. Måla eller skriv färgens första bokstav i rutan.';
       return (
-        note(modeNote(friends) + prompt + ' Lämna rutorna för vitt omålade.') +
+        note(modeNote(friends) + prompt + ' Lämna vitt tomt.') +
         grid(4, legend, 'legend') +
         grid(m.cells[0].length, cells, `pixels mosaic${plan.pixelSize}`) +
         explain(
@@ -284,7 +282,7 @@
           : '';
       return (
         note(
-          `Ta varsin bricka. Turas om att välja en ny uppgift under brickorna. ${modeNote(friends)}Båda kryssar svaret på sin bricka. ${win} Ropa <strong>”${t.call}!”</strong>`,
+          `${modeNote(friends)}Välj en ny uppgift i taget. Kryssa svaret på båda brickorna. Spelar ni två, ta varsin bricka och turas om att välja. ${win} Ropa <strong>”${t.call}!”</strong>`,
         ) +
         grid(2, boards, 'players') +
         grid(
@@ -294,7 +292,7 @@
         ) +
         explain(
           start +
-            'Först med bingo vinner. Vid lika vinner båda.' +
+            'Vilken bricka får bingo först? Båda kan vinna samtidigt.' +
             (plan.level === 2 && !key ? ' Förklara ett av era kryss.' : ''),
         )
       );
@@ -407,7 +405,7 @@
             ? 'Andra förslag går bra om barnet kan förklara vad som skiljer rutan från de andra.'
             : plan.guide || plan.short || plan.level === 2
               ? 'Kan du välja en annan ruta att ta bort? Förklara varför.' + (plan.short ? '' : ruled)
-              : 'Skriv fyra egna tal och låt någon välja vilket som ska bort.' + ruled,
+              : 'Skriv fyra egna tal och förklara vilket som ska bort.' + ruled,
         )
       );
     },
@@ -524,7 +522,7 @@
       const moves = ['1 eller 2', '1, 2 eller 3', '1, 2, 3 eller 4'][k - 2];
       return (
         note(
-          `Två spelare delar på en pjäs. Ställ den på 0. Turas om att flytta ${moves} steg framåt. Följ pilarna. Gå aldrig förbi 20. Den som når 20 vinner!`,
+          `Börja på 0. Gå ${moves} steg framåt längs pilarna. Ringa in varje tal du landar på. Nå exakt 20 på så få drag du kan. Spelar ni två, turas om. Den som når 20 vinner!`,
         ) +
         repeat(
           plan.level + 1,
@@ -541,10 +539,10 @@
         ) +
         explain(
           key
-            ? `${k === 2 ? 'Flytta först från 0 till 2.' : 'Låt den andra spelaren börja.'} Svara sedan så att era två drag tillsammans blir ${k + 1}. Då når du de markerade talen.`
+            ? `Ensam behövs minst ${Math.ceil(20 / k)} drag. För två spelare gäller följande. ${k === 2 ? 'Börja med 2.' : 'Låt den andra börja.'} Svara så att två drag ihop blir ${k + 1}. Sikta på de markerade talen.`
             : plan.guide
-              ? 'Om pjäsen står på 3 och du går två steg hamnar den på 5.'
-              : 'Byt vem som börjar. Vilka tal är bra att stå på?',
+              ? 'Om du står på 3 och går två steg hamnar du på 5.'
+              : 'Vilka tal är bra att stå på? Varför?',
         )
       );
     },
@@ -552,17 +550,24 @@
       const labels = ['Tusental', 'Hundratal', 'Tiotal', 'Ental'].slice(-m.digits);
       return (
         note(
-          `Slå en tärning ${m.digits} gånger per omgång. Efter varje kast skriver båda siffran på sin rad. Välj varsin ledig ruta. Flytta inga siffror. Störst tal vinner. Vid lika vinner båda!`,
+          'Använd varje siffra i raden med kast en gång per tal. Skriv största möjliga tal på rad 1 och minsta på rad 2. Spelar ni två, dölj kasten och visa ett i taget. Fyll varsin rad utan att flytta siffror. Störst vinner!',
         ) +
-        repeat(plan.level + 1, (i) =>
-          table(
-            ['Omgång ' + (i + 1), ...labels],
-            ['Spelare 1', 'Spelare 2'].map((n) => [n, ...labels.map(() => blank)]),
-          ),
-        ) +
+        m.rounds
+          .map((rolls, i) => {
+            const sorted = [...rolls].sort((a, b) => a - b);
+            return table(
+              ['Omgång ' + (i + 1), ...labels],
+              [
+                ['Kast', ...rolls],
+                ['Rad 1', ...(key ? [...sorted].reverse() : labels.map(() => blank))],
+                ['Rad 2', ...(key ? sorted : labels.map(() => blank))],
+              ],
+            );
+          })
+          .join('') +
         explain(
           key
-            ? `Jämför från vänster. Den första siffran som skiljer talen åt avgör. En sexa längst till vänster är värd ${6 * 10 ** (m.digits - 1)}.`
+            ? 'Facit visar största och minsta tal. Vid spel vinner det större talet. Vid lika vinner båda.'
             : plan.guide
               ? `En sexa längst till vänster är värd ${6 * 10 ** (m.digits - 1)}.`
               : 'Var vill du helst lägga en sexa? Varför?',

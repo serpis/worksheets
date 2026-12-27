@@ -230,6 +230,12 @@ function verify({ id, model: m, topic, theme, plan }) {
       break;
     case 'dice':
       assert.ok([2, 3, 4].includes(m.digits));
+      assert.equal(m.rounds.length, plan.level + 1);
+      for (const rolls of m.rounds) {
+        assert.equal(rolls.length, m.digits);
+        assert.ok(rolls.every((n) => Number.isInteger(n) && n >= 1 && n <= 6));
+        assert.ok(new Set(rolls).size > 1);
+      }
       break;
     default:
       assert.fail('Otestad aktivitet ' + id);
