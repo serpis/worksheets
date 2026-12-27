@@ -60,7 +60,7 @@
       },
     );
   }
-  life('duration', 'Tid som går', 3, ({ p, int, pick }) => {
+  life('duration', 'Filmens sluttid', 3, ({ p, int, pick }) => {
     const h = int(8, 16),
       m = p === 2 ? 0 : p === 3 ? pick([0, 15, 30, 45]) : p === 4 ? int(0, 11) * 5 : int(0, 59),
       d = pick(p === 2 ? [15, 30, 45, 60] : [15, 30, 45, 60, 75, 90]);
@@ -134,7 +134,7 @@
       `1 ${from} = ${m} ${to}`,
     );
   });
-  life('temperature', 'Temperatur', 4, ({ p, int }) => {
+  life('temperature', 'Temperatur från morgon till lunch', 4, ({ p, int }) => {
     const first = p === 3 ? -int(1, 4) : int(-9, 6);
     const next = int(p === 3 ? 1 : first + 1, p === 3 ? 4 : 9);
     const start = p === 5 && int(0, 1) ? next : first;
@@ -153,18 +153,20 @@
       'Temperaturer med nollstreck',
     );
     return q(
-      end > start ? 'Hur många grader varmare?' : 'Hur många grader kallare?',
-      text(`Morgon ${mark(start)} °C. Lunch ${mark(end)} °C.`) + (p < 5 ? thermometer : '') + eq(b + ' °C'),
+      end > start ? 'Hur många grader varmare blev det?' : 'Hur många grader kallare blev det?',
+      text(`På morgonen var det ${mark(start)} °C. Vid lunch var det ${mark(end)} °C.`) +
+        (p < 5 ? thermometer : '') +
+        eq(b + ' °C'),
       `${next - first} °C`,
       `Räkna stegen från ${mark(start)} till ${mark(end)}.`,
     );
   });
-  life('ratio', 'Proportionalitet', 3, ({ p, int, pick }) => {
+  life('ratio', 'Vad kostar päronen?', 3, ({ p, int, pick }) => {
     const n = p === 2 ? 2 : pick([2, 3, 4, 5]),
       v = int(2, p <= 3 ? 5 : p === 4 ? 8 : 12),
       k = p === 2 ? 4 : n + int(1, 3);
     return q(
-      'Alla päron kostar lika mycket.',
+      'Varje päron har samma pris.',
       text(`${n} päron kostar ${n * v} kr. Hur mycket kostar ${k} päron?`) + eq(b + ' kr'),
       `${k * v} kr`,
       p === 2 ? `Dubbla ${n * v} kr. Ett päron kostar ${v} kr.` : `Ett päron kostar ${v} kr.`,
@@ -196,13 +198,13 @@
     const diff = p === 4;
     return q(
       p === 0
-        ? 'Ringa in den som gjorde flest mål.'
+        ? 'Ringa in namnet på den som gjorde flest mål.'
         : p === 2
           ? 'Vem gjorde minst antal mål?'
           : p === 5
             ? 'Hur många mål gjorde de tillsammans?'
             : diff
-              ? 'Hur många mål skiljer högsta och lägsta stapeln?'
+              ? 'Hur många mål skiljer det mellan den högsta och den lägsta stapeln?'
               : `Hur många mål gjorde ${names[idx]}?`,
       pic + (p > 0 ? line : ''),
       p === 0
@@ -235,12 +237,12 @@
         'En kolumn per djur',
       );
     return q(
-      `${ns[0]} ${ns[0] === 1 ? 'katt' : 'katter'}, ${ns[1]} ${ns[1] === 1 ? 'hund' : 'hundar'}, ${ns[2]} ${ns[2] === 1 ? 'fisk' : 'fiskar'}. ${unit === 1 ? 'Måla en ruta per djur nerifrån.' : `Börja nerifrån. En ruta är ${unit} djur.`} `,
+      `${ns[0]} ${ns[0] === 1 ? 'katt' : 'katter'}, ${ns[1]} ${ns[1] === 1 ? 'hund' : 'hundar'}, ${ns[2]} ${ns[2] === 1 ? 'fisk' : 'fiskar'}. ${unit === 1 ? 'Börja nerifrån. Måla en ruta per djur.' : `Måla nerifrån. Varje ruta står för ${unit} djur.`}`,
       draw(false),
       draw(true),
     );
   });
-  puzzle('chance', 'Chans och slump', 1, ({ p, int, shuffle }) => {
+  puzzle('chance', 'Dra en kula ur påsen', 1, ({ p, int, shuffle }) => {
     const n = int(3, [5, 6, 7, 8, 9, 10][p]),
       a = int(1, n - 1);
     const contents = shuffle(Array.from({ length: n }, (_, i) => i < a));
@@ -251,8 +253,8 @@
       'Mörka och vita kulor',
     );
     return q(
-      'Kulorna blandas i en påse.',
-      pic + text('Vilken färg är troligast att få? Eller är det lika stor chans?') + line,
+      'Du drar en kula ur påsen utan att titta.',
+      pic + text('Vilken färg är troligast? Eller är det lika stor chans för båda?') + line,
       a === n - a ? 'Lika stor chans' : a > n - a ? 'Mörk' : 'Vit',
       `${a} ${a === 1 ? 'mörk' : 'mörka'} och ${n - a} ${n - a === 1 ? 'vit' : 'vita'}.`,
     );
@@ -318,21 +320,23 @@
           `Kontrollera med ${a + c} − ${c}.`,
         );
   });
-  puzzle('many', 'Flera lösningar', 1, ({ p, int }) => {
+  puzzle('many', 'Två sätt att få samma summa', 1, ({ p, int }) => {
     const a = int(3, [6, 10, 20, 50, 100, 200][p]);
     return q(
-      `Gör ${a} på två olika sätt.`,
+      `Vilka två tal blir ${a} tillsammans? Visa två olika sätt.`,
       eq(`${b} + ${b} = ${a}`) + eq(`${b} + ${b} = ${a}`),
       `Till exempel 0 + ${a} och 1 + ${a - 1}`,
       'Andra lösningar går också bra.',
     );
   });
-  puzzle('combos', 'Kombinatorik', 4, ({ p, int }) => {
+  puzzle('combos', 'Kombinera tröjor och kepsar', 4, ({ p, int }) => {
     const a = int(2, p === 3 ? 3 : p === 4 ? 4 : 5),
       c = int(2, p === 3 ? 4 : 6);
     return q(
-      'Rita streck. Hur många par finns?',
-      text(`${a} tröjor och ${c} kepsar. Välj en av varje.`) +
+      'Hur många olika par kan du bilda?',
+      text(
+        `Till vänster finns ${a} tröjor och till höger ${c} kepsar. Dra streck mellan varje tröja och alla kepsar.`,
+      ) +
         svg(
           260,
           80,
@@ -361,8 +365,10 @@
     ]);
     const [a, c, d] = shuffle(shifts.map((x) => n + x));
     return q(
-      'Hur många blir det var?',
-      text(`Tre barn har ${a}, ${c} och ${d} kulor. De lägger ihop alla och delar lika.`) + line,
+      'Hur många kulor får varje barn?',
+      text(
+        `Lo har ${a} ${a === 1 ? 'kula' : 'kulor'}, Kim har ${c} och Sam har ${d}. De lägger ihop kulorna och delar lika.`,
+      ) + line,
       n,
       `Totalt ${n * 3} kulor delat på tre barn.`,
     );
@@ -394,7 +400,7 @@
         )
       : q('Hur många kronor?', fig + eq(b + ' kr'), sum + ' kr', ns.join(' + '));
   });
-  puzzle('data', 'Läs en tabell', 2, ({ p, int, pick }) => {
+  puzzle('data', 'Lästa sidor i en tabell', 2, ({ p, int, pick }) => {
     const ns = Array.from({ length: 3 }, () => int(2, p === 1 ? 5 : 10)),
       days = ['Mån', 'Tis', 'Ons'],
       names = ['måndag', 'tisdag', 'onsdag'],
@@ -415,7 +421,7 @@
     const sum = p >= 3 && (p === 4 || pick([true, false]));
     if (p === 5)
       return q(
-        'Hur många sidor har Lo kvar till 30?',
+        'Lo vill läsa 30 sidor. Hur många sidor har Lo kvar?',
         fig + line,
         30 - ns.reduce((a, b) => a + b),
         `Läs först av alla tre dagarna.`,

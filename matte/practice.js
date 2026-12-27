@@ -15,7 +15,7 @@
   add(
     0,
     'podium',
-    'Efter målgången',
+    'Vem kom på vilken plats?',
     1,
     ({ int, shuffle, level }) => {
       const row = shuffle(names).slice(0, 4 + level),
@@ -40,14 +40,16 @@
   add(
     0,
     'bundles',
-    'Växla tiotal',
+    'Bunta pinnar i tiotal',
     2,
     ({ level, int }) => {
       const t = int(1, [6, 9, 15][level]),
         singles = int(10, level === 0 ? 13 : 19);
       return q(
-        'Hur många pinnar är det? Skriv i talsorter.',
-        text(`Du har ${t} buntar med tio i varje och ${singles} lösa pinnar. Gör en ny tiobunt.`) +
+        'Hur många pinnar finns det? Dela upp talet i talsorter.',
+        text(
+          `Du har ${t} ${t === 1 ? 'bunt' : 'buntar'} med tio pinnar i varje och ${singles} lösa pinnar. Gör en ny bunt av tio lösa pinnar.`,
+        ) +
           line +
           line,
         `${10 * t + singles} = ${t >= 9 ? '100 + ' : ''}${10 * ((t + 1) % 10)} + ${singles - 10}`,
@@ -60,7 +62,7 @@
   add(
     0,
     'zeroSigns',
-    'Varför finns nollan?',
+    'Varför behövs nollan?',
     3,
     ({ level, int }) => {
       const n = int(level === 2 ? 2 : 1, level === 0 ? 2 : 3);
@@ -130,7 +132,7 @@
   add(
     1,
     'receipt',
-    'Kolla kvittot',
+    'Kontrollera kvittot',
     3,
     ({ level, int, pick }) => {
       const a = int(14, 48 + level * 21),
@@ -157,7 +159,7 @@
   add(
     1,
     'exchange',
-    'Går det att byta plats?',
+    'Kan talen byta plats?',
     2,
     ({ level, int }) => {
       const a = int(2, 4 + level),
@@ -179,7 +181,7 @@
   add(
     1,
     'grouping',
-    'Två sätt att gruppera',
+    'Räkna kulor på två sätt',
     3,
     ({ int, level }) => {
       const a = int(2, level + 4),
@@ -188,7 +190,7 @@
       return q(
         'Blir det lika många? Visa med en bild.',
         text(
-          `Det finns ${a} påsar. I varje finns ${b} röda och ${c} blå kulor. Räkna först påse för påse. Räkna sedan en färg i taget.`,
+          `Det finns ${a} påsar. Varje påse har ${b} röda kulor och ${c} ${c === 1 ? 'blå kula' : 'blå kulor'}. Räkna först påse för påse. Räkna sedan en färg i taget.`,
         ) + line,
         `Ja, ${a * (b + c)} kulor.`,
         `${a} × ${b + c} = ${a * b} + ${a * c}. Att sortera kulorna ändrar inte antalet.`,
@@ -264,16 +266,16 @@
   add(
     3,
     'treasure',
-    'Beskriv skattvägen',
+    'Visa vägen till skatten',
     2,
     ({ level, int, pick }) => {
       const x = int(1, level + 2),
         y = int(1, level + 2),
         side = pick(['höger', 'vänster']);
       return q(
-        'Skriv en pil för varje steg. Prova vägen.',
+        'Rita en pil per steg till skatten.',
         text(
-          `Rita ett hus i mitten av nedersta raden. Gå ${x} rutor åt ${side} och ${y} uppåt. Rita ett kryss. Var är det jämfört med huset?`,
+          `Rita ett hus mitt på nedersta raden. Gå ${x} ${x === 1 ? 'ruta' : 'rutor'} åt ${side} och ${y} uppåt. Sätt ett kryss. Var är skatten jämfört med huset?`,
         ) +
           grid(9, 5) +
           line,
@@ -287,7 +289,7 @@
   add(
     3,
     'printFaces',
-    'Gissa avtrycket',
+    'Avtryck av geometriska kroppar',
     2,
     ({ level, shuffle }) => {
       const solids = shuffle([
@@ -297,7 +299,7 @@
         ['rätblock', 'sex rektanglar'],
       ]).slice(0, level === 2 ? 3 : 2);
       return q(
-        'Vilka plana sidor kan ge avtryck?',
+        'Vilka avtryck kan kropparnas plana ytor ge?',
         text(solids.map((s) => s[0]).join(' · ')) +
           text(
             [
@@ -317,7 +319,7 @@
   const pairs = [
     [
       'compareLength',
-      'Längdduellen',
+      'Jämför två längder',
       2,
       ['en sko', 'en bok', 'en sked', 'en penna'],
       'längd',
@@ -327,7 +329,7 @@
     ],
     [
       'compareMass',
-      'Vågduellen',
+      'Jämför två vikter',
       3,
       ['en bok', 'ett glas', 'en sko', 'ett äpple'],
       'massa',
@@ -337,7 +339,7 @@
     ],
     [
       'compareVolume',
-      'Två kärl',
+      'Jämför två volymer',
       3,
       ['en kopp', 'en skål', 'en flaska', 'ett glas'],
       'volym',
@@ -347,7 +349,7 @@
     ],
     [
       'compareTime',
-      'Två tider',
+      'Jämför två tider',
       2,
       ['rita fem hus', 'skriva ditt namn', 'räkna till 30', 'rita tio cirklar'],
       'tid',
@@ -357,7 +359,7 @@
     ],
     [
       'compareArea',
-      'Två ytor',
+      'Jämför två areor',
       5,
       ['ett A4-ark', 'ett bokomslag', 'en dörr', 'en bordsskiva'],
       'area',
@@ -384,7 +386,7 @@
           q(
             action ? 'Vad tar längst tid?' : `Vilket är ${most}?`,
             text(
-              `${a[0].toUpperCase() + a.slice(1)} eller ${b}? Gissa ${action ? 'båda tiderna' : quantity + ' för båda'} i ${unit}. Mät med ${device}.`,
+              `${a[0].toUpperCase() + a.slice(1)} eller ${b}? Gissa båda måtten i ${unit}. Mät med ${device}.`,
             ) +
               text(
                 [
@@ -438,19 +440,19 @@
   add(
     3,
     'resize',
-    'Loggan i två storlekar',
+    'En rektangel i två skalor',
     3,
     ({ level, int }) => {
       const w = 2 * int(2, level + 3),
         h = 2 * int(1, 2 + level);
       return q(
-        'Rita två kopior av loggan.',
+        'Rita rektangeln i två olika storlekar.',
         text(
-          `Rektangeln är ${w} rutor bred och ${h} hög. Dubbla sidlängderna i en kopia. Halvera dem i den andra.`,
+          `Rektangeln är ${w} rutor bred och ${h} rutor hög. Dubbla sidlängderna i en kopia. Halvera dem i den andra.`,
         ) +
           text(level === 2 ? 'Vad händer med arean?' : 'Skriv måtten på båda.') +
           grid(2 * w + w / 2 + 2, 2 * h + 1),
-        `${2 * w} × ${2 * h} och ${w / 2} × ${h / 2} rutor`,
+        `I rutor blir måtten ${2 * w} × ${2 * h} och ${w / 2} × ${h / 2}`,
         `Utgå från originalet båda gångerna.${level === 2 ? ' Arean blir fyra gånger så stor respektive en fjärdedel.' : ''}`,
       );
     },
@@ -481,7 +483,7 @@
   add(
     3,
     'tileLines',
-    'Spegla plattorna',
+    'Symmetri i kvadrat och rektangel',
     4,
     ({ level, int }) => {
       const w = int(2, level + 4),
@@ -489,7 +491,7 @@
       return q(
         'Jämför symmetrilinjerna.',
         text(
-          `Rita en kvadrat med sidan ${w} rutor och en rektangel på ${w} × ${h} rutor. Dra alla symmetrilinjer. Spegla en prick i en av linjerna.`,
+          `Rita två figurer i rutnätet, en kvadrat med sidan ${w} och en rektangel med måtten ${w} × ${h}. Dra alla symmetrilinjer. Spegla en prick i en av dem.`,
         ) + grid(2 * w + 3, w + 2),
         'Kvadraten har 4, rektangeln har 2.',
         'Båda har två linjer genom sidornas mittpunkter. I kvadraten fungerar också diagonalerna.',
@@ -501,7 +503,7 @@
   add(
     5,
     'drawBag',
-    'Kulor med två färger',
+    'Jämför chanserna i kulpåsen',
     2,
     ({ level, int, shuffle }) => {
       const n = int(2, level + 4),
@@ -509,9 +511,9 @@
       const [white, black] = shuffle([n, m]),
         more = white > black ? 'svarta' : 'vita';
       return q(
-        'Vilken färg drar du troligast?',
+        'Vilken färg har du störst chans att dra ur påsen?',
         text(
-          `I påsen finns ${white} ${white === 1 ? 'vit kula' : 'vita kulor'} och ${black} ${black === 1 ? 'svart' : 'svarta'}. Hur många ${more} måste du lägga till före dragningen för att chansen ska bli lika stor?`,
+          `I påsen finns ${white} ${white === 1 ? 'vit kula' : 'vita kulor'} och ${black} ${black === 1 ? 'svart' : 'svarta'}. Hur många ${more} kulor behöver du lägga till för att båda färgerna ska ha samma chans?`,
         ) + line,
         `${white > black ? 'Vit' : 'Svart'}. Lägg till ${n - m} ${n - m === 1 ? (white > black ? 'svart' : 'vit') : more}.`,
         `Börja med den ursprungliga påsen. Med ${n} av varje färg är chanserna lika.`,
@@ -523,7 +525,7 @@
   add(
     5,
     'observe',
-    'Sortera ord',
+    'Sortera korta och långa ord',
     2,
     (ctx) => observations(ctx, true),
     'statistik observationer samla sortera diagram',
@@ -543,7 +545,7 @@
         text(
           `Lag A gjorde ${a * unit} mål och lag B ${b * unit}. Låt en ruta visa ${unit} mål. Börja vid noll. Skriv lagens namn under staplarna.`,
         ) + grid(9, 7),
-        `A blir ${a} och B blir ${b} rutor.`,
+        `Stapel A är ${a} ${a === 1 ? 'ruta' : 'rutor'} hög och stapel B är ${b} rutor hög.`,
         `Dela varje antal med ${unit}. Kontrollera att båda staplarna börjar på samma höjd.`,
       );
     },
@@ -553,7 +555,7 @@
   add(
     5,
     'argument',
-    'Fler trots att man delar?',
+    'Blir det fler knappar?',
     3,
     ({ level, int }) => {
       const rows = int(2, level + 4),
@@ -573,7 +575,7 @@
   add(
     0,
     'cool',
-    'Minus på kvällen',
+    'Från plusgrader till minusgrader',
     4,
     ({ level, int }) => {
       const a = int(1, level * 5 + 5),
@@ -583,14 +585,14 @@
         text(`Mitt på dagen var det ${a} °C. På kvällen var det −${b} °C.`) +
           text(
             [
-              'Gå först till noll.',
+              'Räkna först ner till noll och sedan vidare till kvällens temperatur.',
               'Rita en tallinje som visar ändringen.',
-              'Hur många grader fattas det sedan till +2 °C?',
+              'Hur många grader måste temperaturen stiga på kvällen för att nå +2 °C?',
             ][level],
           ) +
           line,
         `${a + b} °C`,
-        `Först ${a} grader till noll. Sedan ytterligare ${b} grader nedåt.${level === 2 ? ' Till +2 °C är det ' + (b + 2) + ' grader.' : ''}`,
+        `Räkna ${a} steg ner till noll och sedan ${b} steg till.${level === 2 ? ' Till +2 °C är det ' + (b + 2) + ' grader.' : ''}`,
       );
     },
     'negativa tal temperatur',
@@ -599,7 +601,7 @@
   add(
     0,
     'raceTimes',
-    'Sekunder och hundradelar',
+    'Jämför tider i sekunder',
     5,
     ({ level, int }) => {
       const a = int(1, level + 6),
@@ -610,7 +612,7 @@
       return q(
         'Vem sprang snabbast?',
         text(
-          `Lo tog ${a},${b} s. Sam tog ${t} s. Dela upp Sams tid i hela sekunder, tiondelar och hundradelar.`,
+          `Lo sprang på ${a},${b} s och Sam på ${t} s. Dela upp Sams tid i hela sekunder, tiondelar och hundradelar.`,
         ) +
           line +
           line,
@@ -624,7 +626,7 @@
   add(
     0,
     'samePiece',
-    'Täcker de lika mycket?',
+    'Jämför två bråk',
     4,
     ({ level, int }) => {
       const d = int(2, level + 4),
@@ -646,7 +648,7 @@
   add(
     0,
     'battery',
-    'Batteriet',
+    'Hur länge räcker batteriet?',
     5,
     ({ level, int }) => {
       const parts = [4, 5, 10][level],
@@ -682,7 +684,7 @@
         b = int(2, level + 4),
         c = int(2, level + 3);
       return q(
-        'Jämför. Varför blir svaren olika?',
+        'Räkna ut båda uttrycken. Hur påverkar parentesen svaret?',
         eq(`${a} + ${b} × ${c}`) + eq(`(${a} + ${b}) × ${c}`) + line,
         `${a + b * c} och ${(a + b) * c}`,
         'På första raden görs multiplikationen först. På andra raden multipliceras hela summan.',
@@ -694,16 +696,14 @@
   add(
     1,
     'subtractParts',
-    'Hur mycket är kvar?',
+    'Hur mycket finns kvar i flaskan?',
     5,
     ({ level, int }) => {
       const d = [4, 8, 12][level],
         a = int(d / 2 + 1, d);
       return q(
         'Gör ett överslag. Visa sedan beräkningen i bråkform.',
-        text(
-          `En flaska innehåller ${a}/${d} liter. Du häller ut 0,5 liter. Ungefär hur mycket blir kvar? Hur mycket blir kvar exakt?`,
-        ) + line,
+        text(`En flaska innehåller ${a}/${d} liter. Du häller ut 0,5 liter. Hur mycket blir kvar?`) + line,
         `${a - d / 2}/${d} liter`,
         `En halv är ${d / 2}/${d}. Det blir högst en halv liter kvar. Omkring ${num(Math.round((a / d - 0.5) * 10) / 10)} liter är ett rimligt överslag.`,
       );
@@ -714,7 +714,7 @@
   add(
     1,
     'headStart',
-    'Huvudräkning med delar',
+    'Bråk och decimaltal i huvudet',
     5,
     ({ int, level }) => {
       const d = level ? 4 : 2,
@@ -733,7 +733,7 @@
   add(
     1,
     'change',
-    'Hela kronor och ören',
+    'Kronor och ören på kortet',
     4,
     ({ int, level }) => {
       const a = int(2, 9) * 100,
@@ -755,7 +755,7 @@
   add(
     2,
     'hire',
-    'Vad kostar hyran?',
+    'Vad kostar det att hyra cykeln?',
     5,
     ({ int, level }) => {
       const a = int(2, level * 3 + 5),
@@ -763,9 +763,9 @@
         x = int(2, level + 5),
         total = fee + a * x;
       return q(
-        'Skriv priset för x timmar. Ställ sedan upp en ekvation.',
+        'Hyr cykeln i x timmar. Skriv ett uttryck för priset.',
         text(
-          `En cykel kostar ${fee} kr i startavgift och ${a} kr per timme. Vad kostar 2 timmar? Hur många timmar får du för ${total} kr?`,
+          `Du betalar ${fee} kr i startavgift och ${a} kr per timme. Vad kostar 2 timmar? Hur många timmar får du för ${total} kr? Visa med en ekvation.`,
         ) + line,
         `${fee} + ${a}x. Två timmar kostar ${fee + 2 * a} kr.`,
         `${fee} + ${a}x = ${total}. Dra av avgiften och dela med ${a}. Då är x = ${x}.`,
@@ -777,7 +777,7 @@
   add(
     2,
     'undo',
-    'Lika på båda sidor',
+    'Lös och kontrollera ekvationen',
     5,
     ({ int, level }) => {
       const a = int(2, level + 4),
@@ -812,9 +812,9 @@
         'Vikmönster med en markerad ruta',
       );
       return q(
-        'Vilken sida hamnar mitt emot pricken?',
+        'Tänk dig att du viker en kub.',
         diagram +
-          text(`Rita av mönstret med ${side} rutor per kant. Tänk dig en kub. Kryssa motsatt sida.`) +
+          text(`Rita av mönstret med ${side} rutor per kant. Kryssa sidan mitt emot pricken.`) +
           grid(side * 4 + 1, side * 3 + 1),
         `Ruta ${((mark + 2) % 4) + 1} från vänster`,
         'Räkna i raden med fyra rutor. Sidorna mitt emot varandra har en annan sida mellan sig.',
@@ -826,7 +826,7 @@
   add(
     4,
     'clockAngle',
-    'Visarnas vinkel',
+    'Vinkeln mellan visarna',
     5,
     ({ int, level }) => {
       const hour = int(1, 5),
@@ -857,20 +857,27 @@
     'geometri grader vinklar',
   );
 
-  add(5, 'testRule', 'Byt spelregel', 5, (ctx) => risk(ctx, true), 'sannolikhet slump simulera tärning');
+  add(
+    5,
+    'testRule',
+    'Förlorar man alltid färre gånger?',
+    5,
+    (ctx) => risk(ctx, true),
+    'sannolikhet slump simulera tärning',
+  );
 
   add(
     5,
     'lunch',
-    'Två val till lunch',
+    'Kombinera mat och dryck',
     4,
     ({ level, int }) => {
       const n = int(2, level + 4),
         m = int(2, level + 3);
       return q(
-        'Hur många olika luncher återstår?',
+        'Hur många olika luncher kan du välja?',
         text(
-          `Välj en av ${n} rätter och en av ${m} drycker. En dryck tar slut. Hur många kombinationer fanns före och efter?`,
+          `Välj en av ${n} rätter och en av ${m} drycker. En dryck tar slut. Räkna antalet kombinationer både före och efter.`,
         ) +
           line +
           line,
@@ -905,7 +912,7 @@
   add(
     5,
     'typical',
-    'En ovanligt lång resa',
+    'Lägesmått för restider',
     6,
     ({ int, level, shuffle }) => {
       const a = int(4, level * 5 + 9),
@@ -928,15 +935,15 @@
   add(
     5,
     'letters',
-    'Jämför egna resultat',
+    'Undersök ordens längd',
     6,
     ({ level, int }) => {
       const n = 5 + level * 2,
         extra = int(2, level + 5);
       return q(
-        'Skriv ett ord på varje rad på eget papper.',
+        'Hur långa är dina ord?',
         text(
-          `Hitta på ${n} ord. Räkna bokstäver. Välj median eller medelvärde och förklara valet. Vad händer med båda om längsta ordet får ${extra} bokstäver till?`,
+          `Skriv ${n} ord. Räkna bokstäverna i varje ord. Beräkna median och medelvärde. Vilket mått passar bäst? Varför? Hur ändras måtten om det längsta ordet får ${extra} bokstäver till?`,
         ) + line,
         'Medianen ändras inte.',
         `Mitten ligger kvar. Medelvärdet ökar med ${extra}/${n}. Visa med egna värden hur ändringen påverkar ditt val.`,
@@ -991,7 +998,7 @@
   add(
     2,
     'restore',
-    'Gör likheten sann',
+    'Vilket tal döljer figuren?',
     2,
     ({ level, int, pick }) => {
       const a = int(1, level * 5 + 5),
@@ -1021,9 +1028,9 @@
         small = big === 'A' ? 'B' : 'A';
       const rolls = list(3, () => int(1, 6));
       return q(
-        'Vilket spel ger störst chans? Förklara.',
+        'Vilket spel ger störst chans till poäng per kast? Varför?',
         text(
-          `En vanlig tärning används. ${small} ger poäng på ${target}, ${big} på tal över ${n}. Hur många poäng får varje spel för kasten ${rolls.join(' · ')}?`,
+          `Tärningen har sex sidor. ${small} ger en poäng om du slår ${target}. ${big} ger en poäng om du slår mer än ${n}. Hur många poäng ger kasten ${rolls.join(' · ')} i varje spel?`,
         ) + line,
         `Spel ${big}.`,
         `Spel ${small} har ett vinsttal. ${big} har ${6 - n}. Här får ${small} ${rolls.filter((v) => v === target).length} poäng och ${big} ${rolls.filter((v) => v > n).length} poäng.`,
@@ -1034,7 +1041,7 @@
   add(
     3,
     'patch',
-    'En hage på rutpapper',
+    'Staket runt en hage',
     5,
     ({ level, pick }) => {
       const n = pick(
@@ -1047,7 +1054,7 @@
       return q(
         'Planera en hage med en öppning.',
         text(
-          `Rita en rektangel med arean ${n} m². Låt 1 ruta vara 1 m². Lämna 1 m för en grind. Hur långt staket behöver du?`,
+          `Rita en rektangel med arean ${n} m² längs rutornas kanter. Varje ruta är 1 m². Lämna 1 m för en grind. Hur långt staket behöver du?`,
         ) + grid(16, 8),
         `Exempel med sidorna 2 och ${n / 2} m`,
         `Omkretsen blir ${n + 4} m. Dra av grinden. Då behövs ${n + 3} m staket. Andra former kan ge andra längder.`,
@@ -1059,7 +1066,7 @@
   add(
     4,
     'share',
-    'Dubbla och halvera',
+    'Dubbelt så många kulor',
     1,
     ({ level, int }) => {
       const n = int(2, level * 4 + 4);

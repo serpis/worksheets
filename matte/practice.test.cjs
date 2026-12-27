@@ -256,10 +256,18 @@ function check(id, { prompt, body, answer, tip, tool, practical }, level) {
       same(x + a, b);
       break;
     case 'rollChoice': {
-      const [, letter, n] = words.match(/([AB]) (?:ger poäng )?på tal över (\d+)/);
-      same(answer, 'Spel ' + letter + '.');
-      same(help[0], 6 - n);
-      assert.ok(6 - n > 1);
+      const [, single, target, many, limit] = words.match(
+        /([AB]) ger en poäng om du slår (\d+)\. ([AB]) ger en poäng om du slår mer än (\d+)\./,
+      );
+      assert.notEqual(single, many);
+      same(answer, 'Spel ' + many + '.');
+      assert.ok(6 - limit > 1);
+      const rolls = figures.slice(2);
+      same(help, [
+        6 - limit,
+        rolls.filter((v) => v === +target).length,
+        rolls.filter((v) => v > +limit).length,
+      ]);
       break;
     }
     case 'patch':

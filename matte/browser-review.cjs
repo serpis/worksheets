@@ -90,6 +90,12 @@ async function audit(page) {
     id('search').value = 'division';
     id('search').dispatchEvent(new Event('input'));
     if (!id('catalog').querySelector('[value="divide"]')) throw Error('Missing search result');
+    for (const query of ['minus på kvällen', 'temperatur', 'plusgrader']) {
+      id('search').value = query;
+      id('search').dispatchEvent(new Event('input'));
+      if (!id('catalog').querySelector('[value="cool"]'))
+        throw Error('Saknar temperaturuppgift för ' + query);
+    }
     id('search').value = '';
     id('search').dispatchEvent(new Event('input'));
     for (const input of id('catalog').querySelectorAll('input')) input.click();

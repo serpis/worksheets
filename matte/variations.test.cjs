@@ -181,7 +181,7 @@ function check(id, { prompt, body, answer, tip, tool }, level) {
         ['fem raka', 'femhörning', 'fem'],
         ['sex raka', 'sexhörning', 'sex'],
       ].find(([clue]) => words.includes(clue));
-      same(answer, `En ${expected[1]} med ${expected[2]} hörn.`);
+      same(answer, `En ${expected[1]} har ${expected[2]} hörn.`);
       break;
     }
     case 'towers': {

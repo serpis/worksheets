@@ -24,6 +24,41 @@ const same = assert.deepEqual;
 const forbidden =
   /Verkstan\b|miniräknare|gradskiva|linjal\.|kök[s]våg|måttband|verktyg|tidtagarur|slå en tärning|på rutpapper|i en bok|kortlek|klipp ut|låt någon|klicka|på skärmen/i;
 
+test('Varje sort och äventyr har en egen rubrik i biblioteket', () => {
+  const names = [...Matte.library.map((t) => t.name), ...Object.values(Adventures.activities)];
+  same(new Set(names.map((s) => s.trim().toLowerCase())).size, names.length);
+  for (const name of names) {
+    assert.ok(name.trim());
+    assert.doesNotMatch(name, /^\s|\s$|[<>]|\s{2}/);
+  }
+  assert.match(Matte.lookup('cool').name, /plusgrader.*minusgrader/i);
+  assert.doesNotMatch(Matte.lookup('series').name, /samma summa/i);
+});
+
+test('Ental i uppgift och facit när antalet blir ett', () => {
+  const ctx = { grade: 6, level: 1, ...Matte.random('ett'), int: (min) => min };
+  for (const [id, expected] of [
+    ['bundles', /1 bunt med/],
+    ['model', /1 lös kula/],
+    ['grouping', /1 blå kula/],
+    ['treasure', /1 ruta åt/],
+  ]) {
+    assert.match(plain(Matte.lookup(id).make(ctx).body), expected, id);
+  }
+  const task = Matte.lookup('cool').make(ctx);
+  assert.match(plain(task.body), /1 °C.*−1 °C/);
+  same(task.answer, '2 °C');
+  assert.doesNotMatch(task.tip, /1 grader/);
+});
+
+test('Bussresan ber om lika många frågor som facit visar', () => {
+  for (const level of [0, 1, 2]) {
+    const task = Matte.lookup('ownTrip').make({ level, ...Matte.random(level) });
+    assert.match(task.prompt, level === 2 ? /två olika frågor/ : /en egen fråga/);
+    same(task.tip.split('?').length - 1, level === 2 ? 2 : 1);
+  }
+});
+
 test('Alla elevkort och äventyr kan användas utan verktyg eller andra spelare', () => {
   for (let grade = 1; grade <= 6; grade++)
     for (let level = 0; level <= 2; level++) {
@@ -31,7 +66,13 @@ test('Alla elevkort och äventyr kan användas utan verktyg eller andra spelare'
       const { tasks } = Matte.build({ grade, level, seed: 1234, counts });
       same(new Set(tasks.map((t) => t.type.id)).size, Object.keys(counts).length);
       for (const t of tasks) {
+        same(t.prompt, t.prompt.trim(), t.type.id);
         assert.doesNotMatch(t.prompt + ' ' + plain(t.body), forbidden, t.type.id);
+        assert.doesNotMatch(
+          plain([t.prompt, t.body, t.answer, t.tip].join(' ')),
+          /\b1 (?:buntar|rutor|lösa kulor|grader|förluster|blå kulor)\b/,
+          t.type.id,
+        );
         if (t.tool?.kind === 'program') assert.match(t.body, /Rutnät med startpunkt/);
         if (t.tool?.kind === 'chart') assert.match(t.body, /Två rader för staplar/);
         if (t.practical) assert.match(t.body, /<svg/);

@@ -61,7 +61,7 @@
       const ns = Array.from({ length: 5 }, (_, i) => start + i * step);
       if (p >= 2 && pick([true, false])) ns.reverse();
       return q(
-        'Fortsätt med lika stora steg.',
+        'Fyll i talen. Stegen är lika stora.',
         eq(ns.slice(0, 4).join('   ') + '   ' + b),
         ns[4],
         `${ns[0] < ns[1] ? 'Öka' : 'Minska'} med ${step}.`,
@@ -78,7 +78,7 @@
         c = int(1, max[p]),
         k = p === 0 ? 0 : int(1, a + c - 1);
       return q(
-        'Gör båda sidor lika.',
+        'Fyll i så att båda sidor blir lika.',
         eq(k ? `${a} + ${c} = ${k} + ${b}` : `${a + c} = ${a} + ${b}`),
         k ? a + c - k : c,
         `Båda sidor ska vara ${a + c}.`,
@@ -86,7 +86,7 @@
     },
     true,
   );
-  alg('truth', 'Sant eller falskt', 1, ({ p, int, pick }) => {
+  alg('truth', 'Är likheten sann?', 1, ({ p, int, pick }) => {
     const a = int(1, max[p]),
       c = int(1, max[p]),
       r = a + c + pick([-1, 0, 0, 1]);
@@ -115,13 +115,13 @@
       'Tomma rutor ovanför två tal var',
     );
     return q(
-      'Addera de två talen under varje ruta.',
+      'Börja nerifrån. Skriv summan av de två talen precis under varje ruta.',
       fig,
       rows === 2 ? l : `${l} och ${r}. Överst ${l + r}.`,
       'Börja nerifrån.',
     );
   });
-  alg('symbol', 'Symboler', 2, ({ p, int }) => {
+  alg('symbol', 'Figurer som står för tal', 2, ({ p, int }) => {
     const a = int(1, max[p]),
       c = int(1, max[p]);
     return q(
@@ -247,7 +247,7 @@
           ),
         'Rutnät och pilar. Läs en rad i taget.',
       );
-    return q('Börja vid pricken. Gå en ruta per pil. Kryssa målet.', draw(false), draw(true));
+    return q('Börja vid pricken. Gå en ruta per pil. Sätt ett kryss där du hamnar.', draw(false), draw(true));
   });
   space('scale', 'Förstoring', 3, ({ p, int }) => {
     const w = int(p >= 4 ? 2 : 1, p === 2 ? 3 : 4),
@@ -265,7 +265,7 @@
         'Rektangel och ett rutnät',
       );
     return q(
-      'Rita dubbelt så brett och dubbelt så högt.',
+      'Rita en rektangel som är dubbelt så bred och dubbelt så hög.',
       draw(false),
       draw(true),
       `${2 * w} rutor bred, ${2 * h} rutor hög.`,
@@ -342,11 +342,11 @@
       draw(true),
     );
   });
-  alg('series', 'Samma summa', 2, ({ p, int }) => {
+  alg('series', 'Jämför tre summor', 2, ({ p, int }) => {
     const x = int(1, [5, 5, 10, 15, 25, 40][p]),
       y = int(3, p === 1 ? 5 : 15);
     return q(
-      'Hitta mönstret. Vad händer med summan?',
+      'Räkna ut alla tre. Vad händer med summan från rad till rad?',
       repeat(3, (i) => eq(`${x + i} + ${y - i} = ${b}`)),
       `Alltid ${x + y}`,
       'Den ena termen ökar med ett och den andra minskar med ett.',

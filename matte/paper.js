@@ -211,11 +211,15 @@ Matte.paper = (() => {
       a * 2 === n ? 'Lika många.' : 'Flest ' + labels[a * 2 > n ? 0 : 1].toLowerCase() + ' ' + noun + '.';
     return {
       ...question(
-        words ? `Sortera ${n} ord. Korta ord har högst fyra bokstäver.` : `Sortera ${n} tärningskast.`,
+        words
+          ? `Sortera ${n} ord. Korta ord har högst fyra bokstäver.`
+          : `Sortera de ${n} kasten i udda och jämna tal.`,
         text(data.join(' · ')) +
-          text(`Fyll en ruta per ${words ? 'ord' : 'kast'} från vänster. Vilka är flest?`) +
+          text(
+            `Fyll en ruta per ${words ? 'ord' : 'kast'} från vänster. Vilken rad blir längst, eller blir de lika långa?`,
+          ) +
           bars(labels, n),
-        `${a} ${labels[0].toLowerCase()} och ${n - a} ${labels[1].toLowerCase()}.`,
+        `${labels[0]} · ${a}. ${labels[1]} · ${n - a}.`,
         `${winner} Antalen ska bli ${n} tillsammans.`,
       ),
       tool: { kind: 'chart', labels, n },
@@ -239,16 +243,16 @@ Matte.paper = (() => {
     return {
       ...question(
         rule
-          ? 'Nora tror att A alltid förlorar färre gånger. Har hon rätt?'
-          : 'Vilket spel har störst risk för förlust?',
+          ? 'Nora säger att man alltid får färre förluster i A. Har hon rätt?'
+          : 'I vilket spel är risken att förlora störst vid ett kast?',
         text(
-          `Tärning med sex sidor. Du förlorar på högst ${left} i A och högst ${right} i B. Ringa in förlusterna.`,
+          `Du kastar en vanlig tärning. Du förlorar om du slår högst ${left} i A eller högst ${right} i B. Ringa in alla förluster.`,
         ) +
           text(`A　${A.join(' · ')}`) +
           text(`B　${B.join(' · ')}`) +
           line,
         result,
-        `Risk i A och B är ${left}/6 och ${right}/6. Här blev det ${countA} och ${countB} förluster. ${rule ? 'Båda kan t.ex. få bara ettor.' : 'En kort serie kan ge en annan ordning.'}`,
+        `Risken är ${left}/6 i A och ${right}/6 i B. Här blev antalet förluster ${countA} i A och ${countB} i B. ${rule ? 'Båda kan t.ex. få bara ettor.' : 'En kort serie kan ge en annan ordning.'}`,
       ),
       tool: { kind: 'dice', left, right, n },
     };

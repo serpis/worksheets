@@ -41,7 +41,7 @@
         i = int(1, row.length - 1);
       const ordinal = ['första', 'andra', 'tredje', 'fjärde', 'femte', 'sjätte'][i];
       return q(
-        `Vem har ${ordinal} plats i kön${level === 2 ? ' bakifrån' : ''}?`,
+        `Vem står på ${ordinal} plats${level === 2 ? ' bakifrån' : ' i kön'}?`,
         text(`${row[0]} står först.`) + text(row.join(' · ')) + line,
         row[level === 2 ? row.length - 1 - i : i],
         level === 2 ? 'Börja räkna från höger.' : 'Räkna från vänster.',
@@ -52,7 +52,7 @@
 
   number(
     'numerals',
-    'Tal förr och nu',
+    'Läs tal från förr',
     3,
     ({ int, level, grade }) => {
       // Förenklade egyptiska hieroglyfer. Endast additiva exempel i båda systemen.
@@ -64,14 +64,16 @@
         repeat(ones, (i) => path(`M${99 + tens * 17 + i * 8} 31V13`));
       const roman = 'X'.repeat(tens) + (ones >= 5 ? 'V' : '') + 'I'.repeat(ones % 5);
       return q(
-        'Vilket tal? Vad är annorlunda när vi skriver det i dag?',
+        'Båda raderna visar samma tal. Skriv det med dagens siffror.',
         svg(
           260,
           72,
           label(43, 27, 'Egypten') + egypt + label(43, 61, 'Rom') + label(151, 61, roman, 21),
           'Samma tal i två äldre skrivsätt',
         ) +
-          text('Båge och X betyder tio. V är fem. Varje streck eller I är ett.') +
+          text(
+            'Både ∩ och X betyder tio. V är fem. Varje streck eller I är ett. Hur visar vi tiotal i dag?',
+          ) +
           line,
         n,
         `Egypten och Rom hade egna tecken för tio. I dag visar platsen att siffran ${tens} står för ${tens * 10}.`,
@@ -80,7 +82,7 @@
     'historia talsystem romerska egyptiska kulturer',
   );
 
-  number('fractionLine', 'Bråk på tallinjen', 3, ({ int, level, pick }) => {
+  number('fractionLine', 'Bråk mellan heltal', 3, ({ int, level, pick }) => {
     const d = pick(
         [
           [2, 4],
@@ -135,7 +137,7 @@
 
   calc(
     'checkCalc',
-    'Gissa och kontrollera',
+    'Överslag och exakt svar',
     3,
     ({ level, int }) => {
       const a = int(12, 39 + 30 * level),
@@ -144,10 +146,10 @@
       const estimate = (Math.round(a / 10) + (sign === '+' ? 1 : -1) * Math.round(b / 10)) * 10;
       return tool(
         q(
-          'Gissa svaret i hela tiotal.',
+          'Avrunda båda talen till tiotal. Räkna på ett ungefär.',
           eq(`${a} ${sign} ${b}`) +
-            text('Gissning ______') +
-            text('Räkna ut svaret för hand. Jämför med din gissning.') +
+            text('Överslag ______') +
+            text('Räkna ut det exakta svaret. Jämför med överslaget.') +
             line,
           sign === '+' ? a + b : a - b,
           `Avrunda båda talen först. Då får du ungefär ${estimate}.`,
@@ -160,7 +162,7 @@
 
   calc(
     'plausible',
-    'Rimligt eller orimligt?',
+    'Är vikten rimlig?',
     2,
     ({ int, level, pick }) => {
       const k = int(2, level + 4),
@@ -181,7 +183,7 @@
 
   number(
     'splitDecimal',
-    'Bygg ett decimaltal',
+    'Dela upp ett decimaltal',
     4,
     ({ int, level, grade }) => {
       const a = int(1, [9, 59, 99][level]),
@@ -206,7 +208,7 @@
 
   number(
     'negativeParts',
-    'På båda sidor om noll',
+    'Addera från ett negativt tal',
     6,
     ({ int, level }) => {
       const a = int(1, 5 + level * 3),
@@ -233,7 +235,7 @@
 
   number(
     'percentLink',
-    'Andel på tre sätt',
+    'Bråk, decimaltal och procent',
     5,
     ({ level, int, pick }) => {
       const d = pick(
@@ -275,12 +277,12 @@
         b = int(1, e - 1),
         sum = a + (b * d) / e;
       return q(
-        'Skriv ut hur du räknar.',
+        'Addera bråken. Visa hur du räknar.',
         eq(`${a}/${d} + ${b}/${e}`) +
           text(
             level === 0
               ? 'Delarna är lika stora. Addera täljarna.'
-              : 'Gör delarna lika stora. Är summan större än 1?',
+              : 'Skriv bråken med samma nämnare. Är summan större än 1?',
           ) +
           line,
         `${sum}/${d}${level ? (sum > d ? ' > 1' : sum === d ? ' = 1' : ' < 1') : ''}`,
@@ -292,7 +294,7 @@
 
   calc(
     'trip',
-    'Sträckor i kilometer',
+    'Räkna med kilometer',
     4,
     ({ int, level, grade }) => {
       const unit = grade >= 5 && level ? 100 : 10,
@@ -301,7 +303,7 @@
       const diff = level === 1,
         answer = diff ? a - b : a + b;
       return q(
-        diff ? 'Hur långt är det kvar? Visa skriftligt.' : 'Hur långt går du totalt? Visa skriftligt.',
+        diff ? 'Hur långt är det kvar? Visa din beräkning.' : 'Hur långt går du totalt? Visa din beräkning.',
         text(
           diff
             ? `Du har gått ${num(b / unit)} km på en led som är ${num(a / unit)} km lång.`
@@ -318,7 +320,7 @@
 
   calc(
     'decimalCheck',
-    'Överslag med bråk',
+    'Uppskatta volym med bråk',
     5,
     ({ int, level, pick }) => {
       const d = level ? 4 : 2,
@@ -333,7 +335,7 @@
             `Du fyller ${a}/${d} av en dunk som rymmer ${num(amount / 10)} liter. Hur många liter blir det? Varför är svaret rimligt?`,
           ) + line,
           `${num(result)} liter`,
-          `Runda till ${whole} liter. Då blir delen ${(whole * a) / d} liter. Dela det exakta talet med ${d}${a > 1 ? ' och gångra med ' + a : ''}.`,
+          `Runda till ${whole} liter. Då blir delen ${(whole * a) / d} liter. Dela det exakta talet med ${d}${a > 1 ? ' och multiplicera med ' + a : ''}.`,
         ),
         'calculator',
       );
@@ -365,7 +367,7 @@
 
   algebra(
     'arrows',
-    'Hitta till målet',
+    'Visa vägen med pilar',
     2,
     ({ int, level }) => {
       const w = int(2, 4 + level),
@@ -381,7 +383,11 @@
         'Skriv pilar från prick till kryss. Testa vägen.',
         text(
           'En ruta per pil. ' +
-            ['Gå åt höger först.', 'Förklara varje steg.', 'Hitta två korta vägar.'][level],
+            [
+              'Gå åt höger först.',
+              'Förklara varje steg.',
+              'Visa två olika vägar med så få steg som möjligt.',
+            ][level],
         ) +
           grid +
           line,
@@ -396,7 +402,7 @@
 
   algebra(
     'model',
-    'Skriv en ekvation',
+    'Skriv en ekvation om kulorna',
     5,
     ({ int, level }) => {
       const n = int(2, level + 4),
@@ -404,14 +410,14 @@
         extra = level ? int(1, 8) : 0;
       const total = n * x + extra;
       return q(
-        'Låt x vara antalet i en påse. Skriv en ekvation och lös den.',
+        'Låt x vara antalet kulor i en påse. Skriv och lös en ekvation.',
         text(
-          `${n} påsar har lika många kulor i varje.${extra ? ' Det finns också ' + extra + ' lösa kulor.' : ''} Totalt är det ${total} kulor.`,
+          `Det finns ${n} påsar med lika många kulor i varje.${extra ? ` Dessutom finns ${extra} ${extra === 1 ? 'lös kula' : 'lösa kulor'}.` : ''} Totalt finns ${total} kulor.`,
         ) +
           line +
           line,
         `${n}x${extra ? ' + ' + extra : ''} = ${total}, x = ${x}`,
-        `${extra ? 'Ta bort de lösa kulorna. ' : ''}Dela ${n * x} lika på ${n} påsar.`,
+        `${extra === 1 ? 'Ta bort den lösa kulan. ' : extra ? 'Ta bort de lösa kulorna. ' : ''}Dela ${n * x} lika på ${n} påsar.`,
       );
     },
     'ekvationer algebra obekant',
@@ -419,7 +425,7 @@
 
   algebra(
     'variable',
-    'Pris med en variabel',
+    'Skriv priset med en variabel',
     5,
     ({ int, level }) => {
       const a = int(2, 6 + level * 3),
@@ -441,7 +447,7 @@
 
   algebra(
     'steps',
-    'Lös steg för steg',
+    'Lös en ekvation steg för steg',
     6,
     ({ int, level }) => {
       const x = int(2, 10),
@@ -552,12 +558,16 @@
         b = level ? int(a + 1, a + 2) : a,
         h = int(1, a - 1);
       return q(
-        'Rita ett vikmönster med sex sidor.',
+        'Rita ett vikmönster med sex sidoytor.',
         text(`Lådans mått är ${a} × ${b} × ${h} cm. En ruta är 1 cm².`) +
-          text(['Vilka sidor är kvadrater?', 'Vilka sidor är lika stora?', 'Hur stor är hela ytan?'][level]) +
+          text(
+            ['Vilka sidoytor är kvadrater?', 'Vilka sidoytor är lika stora?', 'Hur stor är hela ytan?'][
+              level
+            ],
+          ) +
           grid(2 * (b + h), a + 2 * h),
-        a === b ? 'Två kvadrater och fyra lika rektanglar' : 'Tre par lika sidor',
-        `${a === b ? 'Sidan är ' + a + ' cm. Övriga mått är ' + a + ' × ' + h + ' cm.' : a + ' × ' + b + ', ' + a + ' × ' + h + ' och ' + b + ' × ' + h + ' cm, två av varje.'}${level === 2 ? ' Totalt ' + 2 * (a * b + a * h + b * h) + ' cm².' : ''} Rita fyra sidor i rad, ${a} rutor höga. Lägg till lock och botten.`,
+        a === b ? 'Två kvadrater och fyra lika rektanglar' : 'Tre par lika stora sidoytor',
+        `${a === b ? 'Sidan är ' + a + ' cm. Övriga mått är ' + a + ' × ' + h + ' cm.' : a + ' × ' + b + ', ' + a + ' × ' + h + ' och ' + b + ' × ' + h + ' cm, två av varje.'}${level === 2 ? ' Totalt ' + 2 * (a * b + a * h + b * h) + ' cm².' : ''} Rita fyra sidoytor i rad, ${a} rutor höga. Lägg till lock och botten.`,
       );
     },
     'geometri rätblock utvikning yta',
@@ -573,15 +583,15 @@
         h = int(1, 2),
         s = 13;
       return q(
-        `Rita rektangeln i skala 1 till ${k}.`,
-        text(`Dela båda sidlängderna med ${k}. En ruta är lika stor i båda näten.`) +
+        `Förminska rektangeln i skala 1∶${k}.`,
+        text(`Dela båda sidlängderna med ${k}. Rita i det tomma rutnätet.`) +
           svg(
             252,
             88,
             `<g transform="translate(4 4)">${drawGrid(10, 6, s, rect(0, 0, w * k * s, h * k * s, '#60729a26'))}</g><g transform="translate(161 4)">${drawGrid(6, 6, s)}</g>`,
             'Rektangel i rutnät till vänster och ett tomt rutnät till höger',
           ),
-        `${w} × ${h} rutor`,
+        `${w} rutor bred och ${h} ${h === 1 ? 'ruta' : 'rutor'} hög`,
         `Bredden blir ${w * k} ÷ ${k} = ${w} och höjden ${h * k} ÷ ${k} = ${h}.`,
       );
     },
@@ -595,11 +605,11 @@
     ({ pick, level }) => {
       const item = pick(['ett fönster', 'en dörr', 'ett glas', 'en sked', 'en bok', 'en stol']);
       return q(
-        'Undersök en spegelbild.',
-        text(`Rita ${item} ur minnet. Dra en linje där halvorna blir spegelbilder om det går.`) +
+        'Har din bild en symmetrilinje?',
+        text(`Rita ${item}. Kan du dra en linje så att halvorna blir spegelbilder av varandra?`) +
           text(
             [
-              'Visa med fingret.',
+              'Visa hur halvorna passar ihop.',
               'Jämför detaljerna på sidorna.',
               'Vad kan du ändra för att få en ny symmetrilinje?',
             ][level],
@@ -641,7 +651,7 @@
 
   geometry(
     'cutArea',
-    'Area och kant',
+    'Area och omkrets av en L-form',
     5,
     ({ level, int }) => {
       const a = int(3, 5),
@@ -651,8 +661,11 @@
         s = 20;
       const cut = path(`M0 0H${(a - w) * s}V${b * s}H${a * s}V${h * s}H0Z`);
       return q(
-        'Uppskatta först. Räkna sedan ut area och omkrets.',
-        text('Låt varje ruta vara 1 cm².' + (level === 2 ? ' Vad händer om du fyller i hörnet?' : '')) +
+        'Uppskatta L-figurens area och omkrets. Räkna sedan ut båda.',
+        text(
+          'Varje ruta är 1 cm².' +
+            (level === 2 ? ' Hur ändras arean och omkretsen om du fyller i hörnet?' : ''),
+        ) +
           board(a, h, s, `<g stroke-width="2.6" fill="#657da52b">${cut}</g>`) +
           line,
         `${a * h - w * b} cm² och ${2 * (a + h)} cm`,
@@ -721,7 +734,7 @@
   const measurements = [
     [
       'lengthLab',
-      'Mät längd',
+      'Mät remsan på skalan',
       2,
       'längden på',
       'en penna|en sked|en bok|en sko|en nyckel',
@@ -732,7 +745,7 @@
     ],
     [
       'massLab',
-      'Väg ett föremål',
+      'Läs av vågen',
       3,
       'massan hos',
       'en bok|ett äpple|en kopp|en potatis|en sked',
@@ -743,7 +756,7 @@
     ],
     [
       'volumeLab',
-      'Vad ryms?',
+      'Läs av volymen',
       3,
       'volymen i',
       'en kopp|en skål|ett glas|en flaska',
@@ -754,7 +767,7 @@
     ],
     [
       'timeLab',
-      'Ta tid',
+      'Läs av tiden för loppet',
       2,
       'tiden för att',
       'skriva ditt namn|rita tio ringar|räkna till 30|vända tio sidor',
@@ -765,7 +778,7 @@
     ],
     [
       'surfaceLab',
-      'Mät en yta',
+      'Mät area med rutor',
       5,
       'arean av',
       'ett vykort|ett bokomslag|ett pappersark|ett foto',
@@ -802,7 +815,11 @@
           false,
           ctx,
           q(
-            `Gissa ${what} ${obj} i ${unit}.`,
+            id === 'timeLab'
+              ? `Hur många sekunder tar det att ${obj}? Gissa först.`
+              : id === 'volumeLab'
+                ? `Hur många deciliter ryms i ${obj}? Gissa först.`
+                : `Uppskatta ${what} ${obj} i ${unit}.`,
             text(`Mät med ${device}. ${compare}`) + text('Gissning ______   Mått ______') + line,
             'Eget mätresultat',
             help + (grade > 3 && level === 2 ? ' ' + conversion : ''),
@@ -844,7 +861,7 @@
 
   measure(
     'span',
-    'Ett äldre längdmått',
+    'Mät i spann',
     2,
     (ctx) => {
       const { level, pick } = ctx;
@@ -875,7 +892,7 @@
 
   data(
     'ask',
-    'Hitta på en fråga',
+    'En egen fråga om frukt',
     1,
     ({ int, grade, level }) => {
       const a = int(2, grade < 3 ? 5 : 12),
@@ -885,13 +902,13 @@
           ? `I en korg ligger ${a} päron och ${b} äpplen.`
           : `Ett päron kostar ${a} kr och ett äpple ${b} kr.`;
       return q(
-        'Ställ en egen mattefråga till berättelsen.',
+        'Hitta på en mattefråga.',
         text(story) +
           text(
             [
-              'Lös den och berätta hur du kollade svaret.',
+              'Svara på din fråga. Hur kan du kontrollera svaret?',
               'Använd båda talen. Lös och kontrollera.',
-              'Gör en fråga med två steg. Kan du lösa den på två sätt?',
+              'Frågan ska kräva två steg. Kan du lösa den på två sätt?',
             ][level],
           ) +
           line +
@@ -909,7 +926,7 @@
 
   data(
     'reply',
-    'Håller förklaringen?',
+    'Har Sam fler kulor?',
     3,
     ({ int, level, pick }) => {
       const a = int(2, level + 4),
@@ -939,13 +956,19 @@
 
   data(
     'survey',
-    'Min undersökning',
+    'Udda och jämna tärningskast',
     2,
     (ctx) => observations(ctx, false),
     'data digital statistik tabell stapeldiagram sortera',
   );
 
-  data('risk', 'Jämför risker', 5, (ctx) => risk(ctx, false), 'sannolikhet slump simulera tärning');
+  data(
+    'risk',
+    'Jämför risken att förlora',
+    5,
+    (ctx) => risk(ctx, false),
+    'sannolikhet slump simulera tärning',
+  );
 
   data(
     'mode',
@@ -962,7 +985,7 @@
             [
               'Välj det tal som finns flest gånger.',
               'Hur många gånger finns det?',
-              'Ändra ett annat tal så att två tal blir lika vanliga i topp.',
+              'Byt ut ett tal så att det finns två typvärden.',
             ][level],
           ) +
           line,
@@ -981,9 +1004,9 @@
       const n = [5, 7, 9][level],
         topic = pick(['djur', 'saker i ett kök', 'sporter', 'namn', 'länder', 'färger']);
       return q(
-        'Vilket mått beskriver dina data bäst?',
+        'Vilket lägesmått beskriver ordens längd bäst?',
         text(
-          `Skriv ${n} ord om ${topic}. Räkna bokstäverna i varje ord. Välj medelvärde, median eller typvärde. Räkna ut det och förklara valet.`,
+          `Välj ${n} ord på temat ”${topic}”. Räkna bokstäverna i varje ord. Välj medelvärde, median eller typvärde. Räkna ut det och förklara valet.`,
         ) +
           line +
           line,
@@ -996,14 +1019,15 @@
 
   data(
     'graph',
-    'Rita en graf',
+    'Priset som graf',
     6,
     ({ int, level }) => {
       const price = int(2, [5, 9, 15][level]);
       return q(
-        'Rita axlar och välj skala. Visa priset som en linje.',
-        text(`Band kostar ${price} kr/m. Visa 0 till 4 m. Läs av priset för ${['2', '3', '2,5'][level]} m.`) +
-          board(7, 6, 19, ''),
+        'Rita en graf med meter på x-axeln och kronor på y-axeln.',
+        text(
+          `Ett band kostar ${price} kr/m. Visa 0 till 4 m. Läs av priset för ${['2', '3', '2,5'][level]} m.`,
+        ) + board(7, 6, 19, ''),
         `${num(price * [2, 3, 2.5][level])} kr`,
         `Till exempel 1 m per ruta åt höger och ${price} kr per ruta upp. Dra en linje från (0, 0) till (4, ${4 * price}).`,
       );
@@ -1013,7 +1037,7 @@
 
   data(
     'readGraph',
-    'Läs av en graf',
+    'Läs av vattenmängden i en graf',
     5,
     ({ int, level }) => {
       const unit = int(2, [4, 7, 10][level]),
@@ -1026,7 +1050,7 @@
           repeat(5, (i) => label(i * 26, 121, i, 14) + label(-16, 109 - i * 26, unit * i, 14)),
       );
       return q(
-        `Kranen fyller lika fort hela tiden. Hur många liter efter ${minutes} min?`,
+        `Vattnet rinner lika fort hela tiden. Hur många liter har runnit ut efter ${minutes} min?`,
         svg(
           260,
           146,
@@ -1036,7 +1060,7 @@
           'Vattenmängd som funktion av tid',
         ) + line,
         `${unit * minutes} liter`,
-        `Varje minut fylls ${unit} liter på. ${minutes} × ${unit} = ${unit * minutes}.`,
+        `Det rinner ut ${unit} liter per minut. ${minutes} × ${unit} = ${unit * minutes}.`,
       );
     },
     'proportionella samband koordinatsystem',
@@ -1104,7 +1128,7 @@
 
   data(
     'outlier',
-    'Ett värde sticker ut',
+    'Vilken varvtid är typisk?',
     6,
     ({ level, int }) => {
       const a = int(2, 8),
@@ -1130,7 +1154,7 @@
 
   geometry(
     'triangleArea',
-    'Dela en rektangel',
+    'Triangelns area i en rektangel',
     6,
     ({ int, level }) => {
       const w = int(3, 5 + level),
@@ -1191,8 +1215,8 @@
       const [x, y] = pairs.at(-1),
         [a, b] = pairs.at(-2);
       return q(
-        'Rita två olika odlingar.',
-        text(`Varje rektangel ska ha arean ${area} m². En ruta är 1 m².`) +
+        'Rita två odlingar med olika sidlängder.',
+        text(`Varje odling är en rektangel på ${area} m². Rita längs rutornas kanter. En ruta är 1 m².`) +
           text(
             [
               'Vilken behöver minst staket?',
@@ -1236,7 +1260,7 @@
 
   data(
     'askTime',
-    'Din fråga om tid',
+    'Hitta på en fråga om tid',
     3,
     ({ level, int }) => {
       const h = int(9, 15),
@@ -1258,7 +1282,7 @@
 
   data(
     'pairsTeam',
-    'Bilda lag',
+    'Hitta alla möjliga par',
     5,
     ({ level, shuffle }) => {
       const n = level + 3,

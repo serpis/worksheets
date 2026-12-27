@@ -53,7 +53,7 @@
   tal('ten', 'Fyll tiorutan', 1, ({ int }) => {
     const n = int(1, 9);
     return q(
-      'Fyll tomma rutor med en prick var. Skriv hur många du ritade.',
+      'Rita en prick i varje tom ruta. Hur många prickar ritade du?',
       frame(n, 10) + eq(`${n} + ${b} = 10`),
       10 - n,
       'En prick i varje tom ruta.',
@@ -67,7 +67,7 @@
       const sum = pick([[5, 10], [10], [10, 20], [20, 50], [100], [100, 1000]][p]);
       const a = int(1, sum - 1);
       return q(
-        'Fyll i talet.',
+        'Vilket tal saknas?',
         eq(pick([`${a} + ${b} = ${sum}`, `${sum} = ${b} + ${a}`])),
         sum - a,
         `${sum} − ${a} = ${sum - a}`,
@@ -78,12 +78,12 @@
   );
   tal(
     'neighbors',
-    'Talgrannar',
+    'Talen före och efter',
     1,
     ({ p, int }) => {
       const n = int(1, ranges[p] - 1);
       return q(
-        'Vilka tal är grannar?',
+        'Skriv talet före och talet efter.',
         eq(`${b}   ${n}   ${b}`),
         `${n - 1} och ${n + 1}`,
         'Ett mindre och ett större.',
@@ -135,7 +135,7 @@
     );
     return q('Vilket tal saknas?', art + eq(b), start + step * k, `Varje steg är ${step}.`);
   });
-  tal('place', 'Talsorter', 1, ({ p, int, pick }) => {
+  tal('place', 'Siffrans plats i talet', 1, ({ p, int, pick }) => {
     const n = int(11, [19, 39, 99, 499, 999, 9999][p]);
 
     const k = pick(p === 0 ? [0] : p === 1 ? [0, 1] : Array.from(String(n), (_, i) => i));
@@ -168,7 +168,7 @@
       const n = int(1, [5, 10, 15, 25, 50, 100][p]),
         twice = pick([true, false]);
       return q(
-        twice ? 'Vad är dubbelt så mycket?' : 'Hur mycket är hälften?',
+        twice ? 'Vilket tal är dubbelt så stort?' : 'Vilket tal är hälften så stort?',
         eq(`${twice ? n : n * 2} → ${b}`),
         twice ? 2 * n : n,
         `${n} + ${n} = ${n * 2}`,
@@ -223,7 +223,7 @@
       'Lika stora delar av en rektangel',
     );
     return q(
-      'Skriv bråket för de färgade delarna.',
+      'Hur stor del är färgad? Skriv ett bråk.',
       fig + eq(p >= 4 ? `${b} / ${b}` : missingTotal ? `${a} / ${b}` : `${b} / ${d}`),
       `${a}/${d}`,
       `${a} av ${d} lika stora delar.`,
@@ -264,7 +264,7 @@
         'Samma andel av två lika långa remsor',
       );
       return q(
-        'Gör bråken lika stora.',
+        'Fyll i så att bråken är lika stora.',
         eq(`${a}/${d} = ${b}/${d * m}`),
         a * m,
         `Multiplicera täljare och nämnare med ${m}.`,
@@ -276,7 +276,7 @@
   );
   tal(
     'decimal',
-    'Decimaltal',
+    'Jämför decimaltal',
     4,
     ({ p, int, pick }) => {
       const a = int(1, 9),
@@ -316,7 +316,7 @@
     const roman =
       'X'.repeat(Math.floor(n / 10)) + ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'][n % 10];
     return q(
-      'Skriv med vanliga siffror.',
+      'Vilket tal visar de romerska siffrorna?',
       text(
         p === 3
           ? 'I = 1, V = 5. Ett I före V dras bort.'
@@ -366,13 +366,13 @@
       true,
     );
   }
-  calc('bridge', 'Räkna via tio', 2, ({ p, int }) => {
+  calc('bridge', 'Addera via ett helt tiotal', 2, ({ p, int }) => {
     const tens = p === 1 ? 10 : 10 * int(1, [1, 1, 3, 6, 9, 20][p]),
       first = int(1, 4),
       last = int(1, 9 - first);
     const x = tens - first;
     return q(
-      `Fyll först på till ${tens}.`,
+      `Dela upp talet du lägger till. Räkna först till ${tens}.`,
       eq(`${x} + ${first + last}`) + eq(`${x} + ${b} + ${b} = ${b}`),
       `${x} + ${first} + ${last} = ${tens + last}`,
       `Dela upp ${first + last} i ${first} och ${last}.`,
@@ -434,22 +434,22 @@
     },
     true,
   );
-  calc('repeat', 'Lika stora grupper', 2, ({ p, int }) => {
+  calc('repeat', 'Från addition till multiplikation', 2, ({ p, int }) => {
     const a = int(2, [3, 5, 5, 7, 9, 12][p]),
       n = int(2, p <= 1 ? 3 : 5);
     return q(
-      'Skriv som multiplikation.',
+      'Skriv summan som en multiplikation. Räkna ut svaret.',
       eq(Array(n).fill(a).join(' + ')) + eq(`${b} × ${a} = ${b}`),
       `${n} × ${a} = ${a * n}`,
-      `Räkna antalet ${a}:or.`,
+      `Hur många gånger står talet ${a} i summan?`,
     );
   });
-  calc('family', 'Talfamiljer', 1, (ctx) => {
+  calc('family', 'Räknesätt som hör ihop', 1, (ctx) => {
     const mult = ctx.p >= 2 && ctx.pick([true, false]);
     const [a, c] = mult ? factors(ctx) : [ctx.int(1, ctx.p ? 9 : 5), ctx.int(1, ctx.p ? 9 : 5)];
     const total = mult ? a * c : a + c;
     return q(
-      'Räkna först. Börja nästa rad med svaret.',
+      'Räkna ut första raden. Skriv svaret i nästa lucka och räkna vidare.',
       eq(`${a} ${mult ? '×' : '+'} ${c} = ${b}`) + eq(`${b} ${mult ? '÷' : '−'} ${a} = ${b}`),
       `${total}, ${total} och ${c}`,
       mult ? 'Multiplikation och division hör ihop.' : 'Addition och subtraktion hör ihop.',
@@ -464,7 +464,7 @@
     const y = int(1, 2) * 10 + int(carry ? 10 - (x % 10) : 1, carry ? 9 : 9 - (x % 10));
     const top = plus ? x : x + y;
     return q(
-      p >= 3 ? 'Räkna. Skriv växlingen ovanför.' : 'Räkna i uppställningen.',
+      p >= 3 ? 'Räkna ut. Visa växlingen ovanför talen.' : 'Räkna i uppställningen.',
       `<div class="stack"><div>${top}</div><div><span>${plus ? '+' : '−'}</span>${y}</div></div>`,
       plus ? x + y : x,
       'Börja med entalen till höger.',
@@ -489,7 +489,7 @@
       a = int(1, p === 5 ? 9 : 5) * m + int(-variation, variation),
       c = int(1, 4) * m + int(1, variation);
     return q(
-      'Ungefär hur mycket?',
+      'Ungefär hur stor är summan?',
       text(`Avrunda båda talen till närmaste ${m === 10 ? 'tiotal' : 'hundratal'} först.`) +
         eq(`${a} + ${c} ≈ ${b}`),
       Math.round(a / m) * m + Math.round(c / m) * m,
@@ -520,7 +520,7 @@
       `${c} × ${d} = ${c * d}. Lägg till ${a}.`,
     );
   });
-  calc('larger', 'Större tal', 4, ({ p, int, pick, grade = 4 }) => {
+  calc('larger', 'Multiplicera och dividera större tal', 4, ({ p, int, pick, grade = 4 }) => {
     const f = int(2, p === 3 ? 3 : p === 4 ? 5 : 8),
       a = int(1, (p === 3 ? 2 : 9) * (grade === 6 ? 10 : grade === 5 ? 2 : 1)) * 10 + int(1, p === 3 ? 3 : 9),
       mult = pick([true, false]);
@@ -533,7 +533,7 @@
   });
   calc(
     'decimalPlus',
-    'Addition med decimaler',
+    'Addera decimaltal i huvudet',
     4,
     ({ p, int }) => {
       const unit = p === 5 ? 100 : 10;
@@ -564,7 +564,7 @@
       const missing = parts[slot];
       parts[slot] = b;
       return q(
-        'Dela upp i talsorter.',
+        'Vilken talsort saknas? Fyll i värdet.',
         `<div class="eq${p === 5 ? ' longSum' : ''}">${total} = ${parts.join(' + ')} </div>`,
         missing,
         `Fyll i värdet av ${['entalen', 'tiotalen', 'hundratalen', 'tusentalen'][parts.length - slot - 1]}.`,
@@ -613,19 +613,19 @@
       'En indelad stapel med färgade delar',
     );
     return q(
-      p === 3 ? 'Hur många procent är färgade?' : 'Skriv andelen som bråk och procent.',
+      p === 3 ? 'Hur många procent av bilden är färgade?' : 'Skriv andelen som bråk och procent.',
       text(`Varje ruta är ${100 / n} %.`) + art + eq((p === 3 ? '' : `${b} / ${n} = `) + b + ' %'),
       `${(a * 100) / n} %`,
       `${a}/${n} = ${num(a / n)} = ${(a * 100) / n} %`,
     );
   });
-  calc('back', 'Subtrahera via tio', 2, ({ p, int }) => {
+  calc('back', 'Subtrahera via ett helt tiotal', 2, ({ p, int }) => {
     const target = p === 1 ? 10 : 10 * int(1, [1, 1, 3, 6, 9, 20][p]),
       first = int(1, 4),
       last = int(1, 9 - first);
     const x = target + first;
     return q(
-      `Gå först ner till ${target}.`,
+      `Dela upp talet du drar bort. Räkna först ner till ${target}.`,
       eq(`${x} − ${first + last}`) + eq(`${x} − ${b} − ${b} = ${b}`),
       `${x} − ${first} − ${last} = ${target - last}`,
       `Dela upp ${first + last} i ${first} och ${last}.`,
@@ -633,7 +633,7 @@
   });
   calc(
     'operator',
-    'Saknat räknesätt',
+    'Vilket räknesätt saknas?',
     1,
     ({ p, int, pick }) => {
       const x = int(2, [5, 9, 10, 10, 12, 20][p]),
@@ -652,7 +652,7 @@
         ),
       );
       return q(
-        `Välj tecken: ${options.map((a) => a[0]).join('   ')}`,
+        p < 2 ? 'Skriv + eller − i luckan.' : 'Skriv +, −, × eller ÷ i luckan.',
         eq(`${x} ${b} ${y} = ${r}`),
         sign,
         `${x} ${sign} ${y} = ${r}`,

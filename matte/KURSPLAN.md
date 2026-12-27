@@ -6,7 +6,7 @@ Skolverket anger innehållet per stadium. Matteverkstan omfattar åk 1–6. Jäm
 
 ## Hitta kopplingen åt båda håll
 
-1. **Från kursplanen.** Välj Åk 4–6 och sök efter typvärde. Öppna *Lägesmått i statistik*. Det är fjärde punkten i Sannolikhet och statistik. Den lokala koden är `46S4`. Öppna Median för att se dess övriga kopplingar eller lägga till den i Öva mer. **Typvärde**, **Välj lägesmått** och **Ett värde sticker ut** tränar olika delar av samma punkt.
+1. **Från kursplanen.** Välj Åk 4–6 och sök efter typvärde. Öppna *Lägesmått i statistik*. Det är fjärde punkten i Sannolikhet och statistik. Den lokala koden är `46S4`. Öppna Median för att se dess övriga kopplingar eller lägga till den i Öva mer. **Typvärde**, **Välj lägesmått** och **Vilken varvtid är typisk?** tränar olika delar av samma punkt.
 2. **Från ett arbetsblad.** Klicka på Vad tränas? och välj Median i listan med uppgiftsnummer. Följ `46S4` tillbaka till samma punkt. Byt från det aktuella bladet till Hela materialet för att även hitta Medelvärde. I biblioteket har varje uppgiftskort en egen kursplanelänk.
 3. **Från ett äventyr.** Öppna Mattebingo under Material. Byt matematikmoment mellan exempelvis en tabell och Hälften. Övningen behåller sin spelform, medan det matematiska innehållet ändras. På ett redan skapat blad visas momentet som faktiskt valdes.
 
@@ -25,7 +25,7 @@ Vi har delat upp de 49 punkterna i 144 delar. Vid respektive stadiums slut har *
 | Samband och förändring | 1 | 2 | 5 | 3 | 6 | 12 |
 | Problemlösning | 2 | 4 | 13 | 2 | 4 | 15 |
 
-De 54 nya sorterna ger ytterligare ett sätt att arbeta med de 113 delar som tidigare hade två sorter. En sort kan träna flera delar. I **Den trasiga linjalen** behöver barnet till exempel uppskatta en längd, läsa av båda ändarna och ta skillnaden. I **Programmera en yta** får barnet räkna ut en saknad sida utifrån arean innan det skriver sitt pilprogram.
+De 54 nya sorterna ger ytterligare ett sätt att arbeta med de 113 delar som tidigare hade två sorter. En sort kan träna flera delar. I **Den trasiga linjalen** behöver barnet till exempel uppskatta en längd, läsa av båda ändarna och ta skillnaden. I **Pilprogram med given area** får barnet räkna ut en saknad sida utifrån arean innan det skriver sitt pilprogram.
 
 | Stadium | Delar med två sorter före | Delar med två sorter nu | Precis tre nu | Fyra eller fler nu |
 | --- | ---: | ---: | ---: | ---: |
@@ -59,10 +59,10 @@ Pappersuppgiften går alltid att lösa fristående. Kartläggningen omfattar ock
 
 En kartlagd del beskriver vad barnet får tillfälle att göra. Vid granskningen delade vi bland annat upp skapande av egna talföljder och fortsättning av givna talföljder. Vi skilde också på räknemetoder för bråk och decimaltal och lyfte fram räknesättens egenskaper.
 
-- **Bråk** – i **Bråk i bild** skriver barnet hur stor andel som är markerad. Uppgiften ger inget belägg för att barnet ser att två olika bråk kan ha samma värde. Använd **Likvärdiga bråk** och **Täcker de lika mycket?** för den frågan.
-- **Frågor och resonemang** – jämför **Hitta på en fråga** med **Din fråga om tid**. Låt barnet ställa frågan, visa en lösning och kontrollera om frågan går att besvara med den information som finns. I **Håller förklaringen?** ska barnet också kunna invända mot ett resonemang.
+- **Bråk** – i **Bråk i bild** skriver barnet hur stor andel som är markerad. Uppgiften ger inget belägg för att barnet ser att två olika bråk kan ha samma värde. Använd **Likvärdiga bråk** och **Jämför två bråk** för den frågan.
+- **Frågor och resonemang** – jämför **En egen fråga om frukt** med **Hitta på en fråga om tid**. Låt barnet ställa frågan, visa en lösning och kontrollera om frågan går att besvara med den information som finns. I **Har Sam fler kulor?** ska barnet också kunna invända mot ett resonemang.
 - **Geometri** – åk 1–3 har bland annat kroppar, mätning med egna redskap och förminskning. Åk 4–6 har bland annat vinklar, vikmönster och beräkningar för en L-form och en triangel. I uppgiften om äldre mått använder vi [ett litet spann enligt NE](https://www.ne.se/uppslagsverk/encyklopedi/l%C3%A5ng/spann). Jämför gärna en riktig mätning med en beräkning på papper.
-- **Statistik** – **Min undersökning** utgår från en tryckt kastserie. Sortera kasten och fyll i staplar på papper. I den digitala fördjupningen kan ni också redovisa en egen serie. I **Poängen som saknas** används ett känt medelvärde för att lista ut ett okänt resultat. **Välj lägesmått** kräver en motivering utifrån insamlade tal. Den som bara gör färdiga typvärdesuppgifter ser en delvis täckt punkt på sitt blad.
+- **Statistik** – **Udda och jämna tärningskast** utgår från en tryckt kastserie. Sortera kasten och fyll i staplar på papper. I den digitala fördjupningen kan ni också redovisa en egen serie. I **Räkna ut poängen som saknas** används ett känt medelvärde för att lista ut ett okänt resultat. **Välj lägesmått** kräver en motivering utifrån insamlade tal. Den som bara gör färdiga typvärdesuppgifter ser en delvis täckt punkt på sitt blad.
 - **Programmering** – i **Programmera en rektangel** skriver barnet ett eget program och ritar vägen på papper. I **Felsök ett program** följer barnet en given sekvens och rättar ett fel. För att även öva på att köra program i en visuell programmeringsmiljö används **Pilblock** ovanför bladet.
 - **Talsystem** – de förenklade tecknen för ental och tiotal följer principen för [egyptiska taltecken hos MacTutor, University of St Andrews](https://mathshistory.st-andrews.ac.uk/HistTopics/Egyptian_numerals/). Jämför hur samma tal skrivs i Egypten, i Rom och med dagens siffror.
 

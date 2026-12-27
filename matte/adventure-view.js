@@ -134,7 +134,7 @@
       const prompt =
         'Räkna ut vilka tal som hör till varje färg. Måla eller skriv färgens första bokstav i rutan.';
       return (
-        note(modeNote(friends) + prompt + ' Lämna vitt tomt.') +
+        note(modeNote(friends) + prompt + ' Låt vita rutor vara tomma.') +
         grid(4, legend, 'legend') +
         grid(m.cells[0].length, cells, `pixels mosaic${plan.pixelSize}`) +
         explain(
@@ -449,7 +449,7 @@
       if (plan.stage >= 1)
         tasks.push(
           ask(
-            'Välj två andra varor som tillsammans kostar lika mycket som i fråga 1.',
+            'Hitta ett annat sätt att köpa två varor för samma summa som i fråga 1. Du får välja samma vara två gånger.',
             `Köp ${t.shop[1]} två gånger. ${b} + ${b} = ${cost} kr.`,
           ),
         );
@@ -506,7 +506,7 @@
         : '';
       return (
         note(
-          `Rita en rektangel för varje område. Skriv rätt bokstav i rutorna. Lämna minst en tom rad eller kolumn mellan rektanglarna.${plan.guide ? ' A är klar.' : ''}`,
+          `Rita en rektangel för varje område. Skriv rätt bokstav i rutorna. Lämna minst en tom rad eller kolumn mellan rektanglarna.${plan.guide ? ' Område A är redan ritat.' : ''}`,
         ) +
         `<h3>${sizes.map((n, i) => `${'ABC'[i]} · ${t.areas[i]}: ${n} rutor`).join('　')}</h3>` +
         grid(12, cells, 'plot') +
@@ -522,7 +522,7 @@
       const moves = ['1 eller 2', '1, 2 eller 3', '1, 2, 3 eller 4'][k - 2];
       return (
         note(
-          `Börja på 0. Gå ${moves} steg framåt längs pilarna. Ringa in varje tal du landar på. Nå exakt 20 på så få drag du kan. Spelar ni två, turas om. Den som når 20 vinner!`,
+          `Börja på 0. Gå ${moves} steg i pilarnas riktning. Ringa in talet du landar på. Spelar du själv? Nå exakt 20 på så få drag som möjligt. Spelar ni två? Turas om. Den som når exakt 20 vinner!`,
         ) +
         repeat(
           plan.level + 1,
@@ -539,7 +539,7 @@
         ) +
         explain(
           key
-            ? `Ensam behövs minst ${Math.ceil(20 / k)} drag. För två spelare gäller följande. ${k === 2 ? 'Börja med 2.' : 'Låt den andra börja.'} Svara så att två drag ihop blir ${k + 1}. Sikta på de markerade talen.`
+            ? `Spelar du själv behövs minst ${Math.ceil(20 / k)} drag. Spelar ni två? ${k === 2 ? 'Börja med 2.' : 'Låt den andra börja.'} Svara så att två drag ihop blir ${k + 1}. Sikta på de markerade talen.`
             : plan.guide
               ? 'Om du står på 3 och går två steg hamnar du på 5.'
               : 'Vilka tal är bra att stå på? Varför?',
@@ -550,7 +550,7 @@
       const labels = ['Tusental', 'Hundratal', 'Tiotal', 'Ental'].slice(-m.digits);
       return (
         note(
-          'Använd varje siffra i raden med kast en gång per tal. Skriv största möjliga tal på rad 1 och minsta på rad 2. Spelar ni två, dölj kasten och visa ett i taget. Fyll varsin rad utan att flytta siffror. Störst vinner!',
+          'Använd varje kast en gång per rad. Spelar du själv? Skriv största möjliga tal på rad 1 och minsta på rad 2. Spelar ni två? Dölj kasten och visa ett i taget. Fyll varsin rad utan att flytta siffror. Störst tal vinner!',
         ) +
         m.rounds
           .map((rolls, i) => {
