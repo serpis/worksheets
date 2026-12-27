@@ -41,6 +41,8 @@ globalThis.Matte = (() => {
     ['line', 'plus', 'sequence', 'clock', 'times', 'bars'],
     ['place', 'times', 'fraction', 'clock', 'minus', 'robot'],
     ['line', 'times', 'sequence', 'perimeter', 'clock', 'bars'],
+    ['decimal', 'divide', 'balance', 'area', 'duration', 'mode'],
+    ['percentLink', 'trip', 'equation', 'coords', 'temperature', 'median'],
   ];
   // Börja med välbekanta uppgifter. Blandning väljer sedan en sort per område.
   // Ett nytt kort provblad ska inte råka bli en introduktion till flera
@@ -61,6 +63,16 @@ globalThis.Matte = (() => {
     'angle',
     'larger',
   ]);
+  // På mellanstadiet finns de tidiga övningarna kvar som repetition i Alla.
+  // Kort mix ska fungera direkt med penna utan redskap eller förberedelser.
+  const review = [
+    ['decimal', 'fraction', 'place', 'part', 'order'],
+    ['divide', 'times', 'trip', 'chain', 'minus'],
+    ['balance', 'sequence', 'symbol', 'series'],
+    ['coords', 'area', 'perimeter', 'mirror', 'robot'],
+    ['duration', 'temperature', 'clock', 'measure'],
+    ['mode', 'bars', 'data', 'chance', 'facts'],
+  ];
   function sample(grade, all, round) {
     const pool = available(grade);
     const { shuffle } = random(round);
@@ -68,6 +80,7 @@ globalThis.Matte = (() => {
       round === 0
         ? [...starters[grade - 1]]
         : groups.map((_, g) => {
+            if (grade >= 5) return shuffle(review[g])[0];
             return shuffle(
               pool.filter((t) => t.group === g && !t.investigation && !introductions.has(t.id)),
             )[0].id;
@@ -88,7 +101,8 @@ globalThis.Matte = (() => {
     for (const [id, count] of Object.entries(counts)) {
       const type = lookup(id);
       if (!type || type.first > grade || count < 1) continue;
-      const p = grade - 1 + (trial ? 0 : level);
+      // Äldre grundövningar har sex steg. Behåll tre övningsnivåer även vid repetition.
+      const p = Math.min(grade - 1, 3) + (trial ? 0 : level);
       const ctx = { grade, p, level: trial ? 0 : level, trial, ...random(`${seed}:${id}`) };
       if (id === 'stack') ctx.stackSign = stackSign === 'auto' ? ctx.pick(['+', '−']) : stackSign;
       const batch = [],

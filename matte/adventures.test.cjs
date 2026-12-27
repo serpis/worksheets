@@ -244,7 +244,7 @@ function verify({ id, model: m, topic, theme, plan }) {
 
 for (const topic of Object.keys(topics)) {
   test(`Alla aktiviteter, årskurser, nivåer och teman med ${topics[topic]}`, () => {
-    for (const grade of [1, 2, 3, 4])
+    for (const grade of [1, 2, 3, 4, 5, 6])
       for (const level of [0, 1, 2])
         for (const [i, theme] of Object.keys(themes).entries()) {
           const { pages, warnings } = base({
@@ -347,7 +347,7 @@ test('Hemliga maskinen håller regeln hemlig även i rubrik, hjälpruta och tabe
       match.slice(1).map((cell) => cell.replace(/<[^>]+>/g, '').trim()),
     );
   for (const topic of Object.keys(topics))
-    for (const grade of [1, 2, 3, 4])
+    for (const grade of [1, 2, 3, 4, 5, 6])
       for (const level of [0, 1, 2]) {
         const [p] = base({ activity: 'machine', topic, grade, level }).pages;
         const student = sheet(p, 0, 1, false);
@@ -386,7 +386,7 @@ test('Hemliga maskinen håller regeln hemlig även i rubrik, hjälpruta och tabe
 });
 
 test('Knepig kan lägga till ett andra steg från åk 3 utan att ändra Upptäck mönstret', () => {
-  for (const grade of [1, 2, 3, 4])
+  for (const grade of [1, 2, 3, 4, 5, 6])
     for (const level of [0, 1, 2])
       for (const topic of ['double', 'times2', 'times10', 'quarter', 'divide2', 'plus6', 'friends']) {
         const {
@@ -449,6 +449,8 @@ test('Varje årskurs börjar på Lugn med eget förslag, utan att låsa matemati
     ['plus10', 'plus20', 'times2'],
     ['times2', 'times5', 'divide2'],
     ['times6', 'divide6', 'quarter'],
+    ['times7', 'times8', 'divide8'],
+    ['times9', 'divide9', 'divide7'],
   ];
   for (const [i, row] of expected.entries()) {
     const grade = i + 1;
@@ -489,7 +491,7 @@ test('Stöd, mängd och ledtrådar varierar även med samma matematikmoment', ()
 });
 test('Korta kodnycklar kan dela ett ord över flera blad med olika svårighetsgrad', () => {
   const message = 'ABCDEF GHIJ ÅÄÖ';
-  for (const grade of [1, 2, 3, 4])
+  for (const grade of [1, 2, 3, 4, 5, 6])
     for (const level of [0, 1, 2]) {
       const { pages } = base({ activity: 'code', grade, level, message, topic: 'plus6' });
       pages.forEach((p) => {

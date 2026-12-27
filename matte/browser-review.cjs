@@ -33,10 +33,10 @@ async function audit(page) {
       }
     }
     const change = (el) => el.dispatchEvent(new Event('change', { bubbles: true }));
-    click('[data-grade="4"]');
+    click('[data-grade="6"]');
     click('[data-all="1"]');
     click('[data-count="2"]');
-    if (!id('total').textContent.startsWith(2 * Matte.available(4).length + ' ')) throw Error('Missing tasks');
+    if (!id('total').textContent.startsWith(2 * Matte.library.length + ' ')) throw Error('Missing tasks');
     window.print = () => {};
     function inspectAll() {
       id('print').click();
@@ -246,7 +246,7 @@ async function auditAdventures(page, engine) {
       container = document.createElement('div');
     document.body.appendChild(container);
     container.style.cssText = 'position:absolute;top:0;left:0;';
-    for (const grade of [1, 2, 3, 4])
+    for (const grade of [1, 2, 3, 4, 5, 6])
       for (const level of [0, 1, 2])
         for (const topic of [undefined, 'hundred', 'plus100', 'divide10', 'quarter']) {
           const { pages } = Adventures.book({
@@ -288,6 +288,118 @@ async function auditAdventures(page, engine) {
     );
   }
 }
+async function auditWorkshop(page, engine) {
+  for (const grade of [5, 6]) {
+    await page.click('[data-grade="' + grade + '"]');
+    assert.equal(await page.locator('#paperWrap .exercise').count(), 6);
+  }
+  await page.click('[data-mode=practice]');
+  await page.selectOption('#group', 'new');
+  const introduced = await page
+    .locator('#catalog input')
+    .evaluateAll((inputs) => inputs.map((i) => Matte.lookup(i.value).first));
+  assert.ok(introduced.length > 0 && introduced.every((g) => g === 6));
+  await page.selectOption('#group', 'tool');
+  assert.equal(await page.locator('#catalog .card').count(), 6);
+  const items = ['program', 'survey', 'risk', 'checkCalc', 'decimalCheck', 'debugProgram'];
+  for (const id of items) await page.check('#catalog input[value=' + id + ']');
+  await page.click('#save');
+  for (const id of items) {
+    const input = page.locator('#list input[data-id=' + id + ']');
+    await input.fill('1');
+    await input.press('Tab');
+  }
+  const dialog = page.locator('#workshop');
+  const buttons = page.locator('#tools button');
+  assert.equal(await buttons.count(), items.length);
+  const open = async (i) => {
+    await buttons.nth(i).click();
+    assert.ok(await dialog.isVisible());
+    assert.ok(await dialog.evaluate((d) => d.scrollWidth <= d.clientWidth + 1));
+  };
+  const close = () => page.keyboard.press('Escape');
+  const status = dialog.locator('[role=status]');
+  await page.setViewportSize({ width: 320, height: 740 });
+  await open(0);
+  const [w, h] = await dialog.locator('strong').evaluate((el) => {
+    const numbers = el.textContent.replace('en ruta', '1 ruta').match(/\d+/g);
+    return numbers.map(Number);
+  });
+  await dialog.locator('[data-arrow="←"]').click();
+  await dialog.locator('[data-run]').click();
+  assert.match(await status.textContent(), /utanför/);
+  await dialog.locator('[data-undo]').click();
+  for (const [arrow, distance] of [
+    ['→', w],
+    ['↑', h],
+    ['←', w],
+    ['↓', h],
+  ]) {
+    await dialog.locator('select').selectOption(String(distance));
+    await dialog.locator('[data-arrow="' + arrow + '"]').click();
+  }
+  await dialog.locator('[data-run]').click();
+  assert.match(await status.textContent(), /Rätt/);
+  await close();
+  await open(1);
+  await dialog.locator('[data-count-bar="0"]').click();
+  await dialog.locator('[data-count-bar="1"]').click();
+  assert.deepEqual(await dialog.locator('.barChart b').allTextContents(), ['1', '1']);
+  await close();
+  await open(2);
+  await dialog.locator('[data-roll]').click();
+  assert.match(await status.textContent(), /förlorade/);
+  await close();
+  for (const i of [3, 4]) {
+    await open(i);
+    await dialog.locator('input').first().fill('6,4');
+    await dialog.locator('select').selectOption('÷');
+    await dialog.locator('input').last().fill('4');
+    await dialog.locator('form .primary').click();
+    assert.match(await dialog.locator('output').textContent(), /= 1,6/);
+    await close();
+  }
+  await open(5);
+  assert.equal(await dialog.locator('.program span').count(), 4);
+  await dialog.locator('[data-run]').click();
+  assert.doesNotMatch(await status.textContent(), /Rätt/);
+  await dialog.locator('[data-undo]').click();
+  assert.equal(await dialog.locator('.program span').count(), 3);
+  await dialog.locator('[data-reset]').click();
+  assert.equal(await dialog.locator('.program span').count(), 4);
+  await close();
+  await page.click('[data-view=answers]');
+  assert.equal(await buttons.count(), 0);
+  await page.click('[data-view=sheet]');
+  await open(0);
+  assert.match(await status.textContent(), /Rätt/);
+  await close();
+  await page.click('#again');
+  await open(0);
+  assert.equal(await dialog.locator('.program span').count(), 0);
+  await close();
+  await page.click('#choose');
+  await page.click('#clear');
+  await page.check('#catalog input[value=massLab]');
+  await page.click('#save');
+  const paper = page.locator('#paperWrap');
+  const original = await paper.innerHTML();
+  assert.doesNotMatch(await paper.innerText(), /köksvåg/);
+  await open(0);
+  assert.match(await dialog.innerText(), /köksvåg/);
+  await close();
+  assert.equal(await paper.innerHTML(), original);
+  if (engine === chromium) {
+    await page.click('[data-mode=trial]');
+    await page.click('[data-all="1"]');
+    const pdf = await page.pdf({ preferCSSPageSize: true });
+    const pages = pdf.toString('latin1').match(/\/Type\s*\/Page\b/g).length;
+    assert.equal(pages, Math.ceil((await page.evaluate(() => Matte.available(6).length)) / 6));
+  }
+  await page.setViewportSize({ width: 1300, height: 920 });
+  await page.reload();
+}
+
 async function run(engine) {
   const b = await engine.launch();
   const errors = [];
@@ -295,6 +407,7 @@ async function run(engine) {
     const page = await b.newPage({ viewport: { width: 1300, height: 920 } });
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(pathToFileURL(path.resolve(__dirname, 'index.html')).href);
+    await auditWorkshop(page, engine);
     if (engine === chromium) {
       await page.click('[data-all="1"]');
       const pdf = await page.pdf({ preferCSSPageSize: true });

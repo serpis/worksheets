@@ -207,6 +207,8 @@ globalThis.Adventures = (() => {
     ['plus10', 'plus20', 'times2'],
     ['times2', 'times5', 'divide2'],
     ['times6', 'divide6', 'quarter'],
+    ['times7', 'times8', 'divide8'],
+    ['times9', 'divide9', 'divide7'],
   ];
   const gradeTopics = [
     ['plus6', 'minus6', 'plus10', 'minus10', 'friends', 'double'],
@@ -236,25 +238,31 @@ globalThis.Adventures = (() => {
       'divide8',
       'quarter',
     ],
+    ['times7', 'times8', 'times9', 'divide6', 'divide7', 'divide8', 'divide9', 'quarter', 'hundred'],
+    ['times7', 'times8', 'times9', 'divide7', 'divide8', 'divide9', 'divide10', 'quarter', 'hundred'],
   ];
   function profile(grade, level = 0) {
-    const stage = grade - 1 + level;
+    const stage = Math.min(5, grade - 1 + level);
     return {
       grade,
       level,
       stage,
       short: grade === 1 || (grade === 2 && level === 0),
       guide: level === 0 || (grade <= 2 && level === 1),
-      count: [4, 6, 6, 8, 8, 10][stage],
+      count: level === 0 && grade >= 5 ? 8 : [4, 6, 6, 8, 8, 10][stage],
       pixelSize: [
         [0, 1, 1],
         [1, 1, 1],
+        [1, 2, 2],
+        [1, 2, 2],
         [1, 2, 2],
         [1, 2, 2],
       ][grade - 1][level],
       clues: [
         [1, 2, 2],
         [2, 2, 3],
+        [2, 3, 3],
+        [2, 3, 3],
         [2, 3, 3],
         [2, 3, 3],
       ][grade - 1][level],

@@ -1,3 +1,7 @@
+#grades {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
 /* Korten har samma yttermått som övriga bildfrågor. */
 .investigation .response {
   gap: 8px;

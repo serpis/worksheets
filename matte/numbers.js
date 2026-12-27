@@ -332,8 +332,8 @@
       plus ? 'plus' : 'minus',
       plus ? 'Addition' : 'Subtraktion',
       1,
-      ({ p, int }) => {
-        const sum = int(2, ceiling[p]),
+      ({ p, int, grade = 4 }) => {
+        const sum = int(2, ceiling[p] * 10 ** Math.max(0, grade - 4)),
           a = int(1, sum - 1);
         const x = plus ? sum - a : sum;
         // Första exemplet har räknestöd. Räkna ihop grupperna eller stryk över.
@@ -520,9 +520,9 @@
       `${c} × ${d} = ${c * d}. Lägg till ${a}.`,
     );
   });
-  calc('larger', 'Större tal', 4, ({ p, int, pick }) => {
+  calc('larger', 'Större tal', 4, ({ p, int, pick, grade = 4 }) => {
     const f = int(2, p === 3 ? 3 : p === 4 ? 5 : 8),
-      a = int(1, p === 3 ? 2 : 9) * 10 + int(1, p === 3 ? 3 : 9),
+      a = int(1, (p === 3 ? 2 : 9) * (grade === 6 ? 10 : grade === 5 ? 2 : 1)) * 10 + int(1, p === 3 ? 3 : 9),
       mult = pick([true, false]);
     return q(
       'Räkna ut. Visa hur du tänker.',

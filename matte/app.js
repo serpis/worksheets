@@ -331,7 +331,9 @@
     $('start').textContent = `Öva på markerade (${n})`;
     $('resetSelection').hidden = !n;
   }
-  $('grades').innerHTML = [1, 2, 3, 4].map((g) => `<button data-grade="${g}">Åk ${g}</button>`).join('');
+  $('grades').innerHTML = [1, 2, 3, 4, 5, 6]
+    .map((g) => `<button data-grade="${g}">Åk ${g}</button>`)
+    .join('');
   function choose(id, key, fn) {
     $(id).onclick = (e) => {
       const btn = e.target.closest('button');

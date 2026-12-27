@@ -14,7 +14,7 @@ const { sample, available, library, build, random, gap, lookup } = Matte;
 
 test('Alla sorter går att nå. Ett eller två lugna exempel per sort, med stabilt facit', () => {
   assert.equal(new Set(library.map((t) => t.id)).size, library.length);
-  for (const grade of [1, 2, 3, 4]) {
+  for (const grade of [1, 2, 3, 4, 5, 6]) {
     const ids = available(grade).map((t) => t.id);
     for (let seed = 0; seed < 20; seed++) {
       const short = sample(grade, false, seed),
@@ -538,7 +538,7 @@ test('Svarsmönster ger inte lösningen genom hela serien', () => {
 });
 
 test('Kort mix behåller en försiktig start även efter omblandning', () => {
-  for (const grade of [1, 2, 3, 4])
+  for (const grade of [1, 2, 3, 4, 5, 6])
     for (let i = 1; i <= 100; i++) {
       const short = sample(grade, false, i);
       same(new Set(short.map((id) => lookup(id).group)).size, 6);
@@ -578,7 +578,7 @@ test('En sammanhängande serie uppställningar använder ett räknesätt', () =>
 });
 
 test('Lugn, Lagom och Knepig ger progression utom i kända grundövningar', () => {
-  for (const grade of [1, 2, 3, 4]) {
+  for (const grade of [1, 2, 3, 4, 5, 6]) {
     const ids = available(grade).map((t) => t.id);
     const counts = Object.fromEntries(ids.map((id) => [id, 4]));
     const fixed = [new Set(ids), new Set(ids)];

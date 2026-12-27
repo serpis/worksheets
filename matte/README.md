@@ -22,6 +22,8 @@ Urvalet finns i fliken tills den laddas om. Spara gärna blad och facit som PDF 
 | 2 | 62 | 11 | Små tal, jämna steg, grupper om 2 eller 5, halv- och heltimmar |
 | 3 | 77 | 13 | Talsorter, tabellerna 2, 5 och 10, enkla bråk, kvartar |
 | 4 | 99 | 17 | Omkrets med rutstöd, tid i femminuterssteg, enkla tiondelar |
+| 5 | 115 | 20 | Jämför decimaltal, läs av tid, hitta typvärdet med en ledtråd |
+| 6 | 123 | 21 | Andelar, sträckor, ekvationer, koordinater, temperatur och median |
 
 Årskurserna är förslag på startpunkter. Äldre årskurser har också tillgång till tidigare moment. Urvalet är inspirerat av [Skolverkets kursplan i matematik](https://www.skolverket.se/undervisning/grundskolan/kursplaner-for-grundskolan/subjects/GRGRMAT01) för årskurs 1–3 och 4–6. Moment som procent och median är smakprov från mellanstadiet med ledtrådar. Biblioteket är ett komplement till undervisningen. Ett kort blad ger underlag för samtal och kan inte användas för att fastställa barnets kunskapsnivå.
 
@@ -31,7 +33,7 @@ I **Uppställning** använder en serie ett räknesätt åt gången. Välj additi
 
 ## Praktiska och digitala uppgifter
 
-**Alla 99 uppgiftssorter och 15 äventyr kan lösas med papper och penna.** Samma uppgifter syns i förhandsvisningen och på utskriften. Facit hör till det som står på papperet. Till längre lösningar kan ni använda baksidan eller ett extra rutat blad.
+**Alla 123 uppgiftssorter och 15 äventyr kan lösas med papper och penna.** Samma uppgifter syns i förhandsvisningen och på utskriften. Facit hör till det som står på papperet. Till längre lösningar kan ni använda baksidan eller ett extra rutat blad.
 
 - Mät med skalorna och räkna rutorna på bilderna. Längder, areor och vinklar kan läsas av oavsett skrivarens skala. **Mät själv** ger en separat praktisk övning när ni har redskap till hands.
 - Skriv pilprogram på raden under rutnätet. Följ pilarna med pennan från pricken. I felsökningen är ett antal steg fel. Stryk det och skriv rätt antal.
@@ -39,7 +41,7 @@ I **Uppställning** använder en serie ett räknesätt åt gången. Välj additi
 
 **Frivillig fördjupning** visas ovanför förhandsvisningen när ett blad har tillhörande verktyg eller praktiska övningar.
 
-I **Öva mer → Välj uppgiftssorter** finns två urval i områdesmenyn. **Nytt i åk 3**, till exempel, visar de sorter som introduceras i just trean. **Digitala verktyg** visar uppgifter med en tillhörande knapp ovanför arbetsbladet.
+I **Öva mer → Välj uppgiftssorter** finns två urval i områdesmenyn. **Nytt i åk 5**, till exempel, visar de sorter som introduceras i just femman. **Digitala verktyg** visar uppgifter med en tillhörande knapp ovanför arbetsbladet.
 
 - **Miniräknare** låter barnet välja räknesätt, skriva tal med decimalkomma och kontrollera ett överslag. Räkna ett steg åt gången.
 - **Diagram** visar samma antal som på bladet eller resultaten av en egen undersökning.
@@ -60,6 +62,8 @@ I **Äventyr** ger varje årskurs ett nytt förslag med **Lugn** som start. Niv�
 | 2 | Addition till 10 | Addition till 20 | 2:ans tabell |
 | 3 | 2:ans tabell | 5:ans tabell | Division med 2 |
 | 4 | 6:ans tabell | Division med 6 | En fjärdedel |
+| 5 | 7:ans tabell | 8:ans tabell | Division med 8 |
+| 6 | 9:ans tabell | Division med 9 | Division med 7 |
 
 Behåll samma matematik när ni byter nivå genom att avmarkera **Följ nivåns förslag**. Om du väljer ett eget moment avmarkeras rutan automatiskt. Kryssa i den igen för att återgå till förslaget.
 
@@ -89,7 +93,7 @@ Webbläsarens vanliga kortkommando för utskrift tar alla blad i den aktiva vyn.
 ## Utveckling
 
 - `core.js` innehåller registret, grundfunktioner för HTML/SVG, reproducerbart urval, dubblettkontroll och sidindelning.
-- `numbers.js`, `patterns.js`, `everyday.js` och `investigations.js` innehåller uppgiftsmallarna. Varje mall har ett unikt id, en lägsta årskurs och en funktion som skapar uppgift, facit och eventuellt stöd. För äldre mallar är `p` årskursen upp till 4 minus ett plus nivåsteget 0–2. Använd `grade` och `level` för nya mallar. Använd den injicerade slumptalsgeneratorn.
+- `numbers.js`, `patterns.js`, `everyday.js` och `investigations.js` innehåller uppgiftsmallarna. Varje mall har ett unikt id, en lägsta årskurs och en funktion som skapar uppgift, facit och eventuellt stöd. För äldre mallar är `p` årskursen upp till 4 minus ett plus nivåsteget 0–2. Då kan grundövningar repeteras på tre nivåer i åk 5 och 6. Använd `grade` och `level` för nya mallar. Använd den injicerade slumptalsgeneratorn.
 - `paper.js` innehåller skalor, rutnät, diagram och kastserier.
 - `workshop.js` och `workshop.css` hanterar verktygen. Uppgifter med `tool` eller `practical` får en knapp i förhandsvisningen. Alla nödvändiga instruktioner ska finnas i uppgiftens `prompt` och `body`.
 - `adventures.js` genererar aktiviteter med rättningsunderlag. `adventure-view.js` och `adventures.css` visar dem på skärm och papper.
