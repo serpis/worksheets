@@ -106,7 +106,7 @@ Kör från den här mappen med Node 22 eller senare.
 node --test *.test.cjs
 ```
 
-Äventyrstesterna går igenom alla kombinationer av årskurs, nivå, matematikmoment och tema. De löser bland annat labyrinterna oberoende av facit, testar att alla ledtrådar behövs i mysterierna och avkodar meddelanden och pixelbilder. Mallarna har kontroller mot exempelvis synliga tal, bildens geometri eller bedömningsstödet för öppna svar. Testerna täcker också urvalet per årskurs, varningar, repetition, numrering och blandade kort- och bildformat.
+Äventyrstesterna går igenom alla kombinationer av årskurs, nivå, matematikmoment och tema. De löser bland annat labyrinterna oberoende av facit, testar att alla ledtrådar behövs i mysterierna och avkodar meddelanden och pixelbilder. Mallarna har kontroller mot exempelvis synliga tal, bildens geometri eller bedömningsstödet för öppna svar. Kursplanetesterna granskar också de genererade häftena för åk 3 och 6. Testerna täcker också urvalet per årskurs, varningar, repetition, numrering och blandade kort- och bildformat.
 
 Valfri webbläsargranskning med Playwright installerat utanför projektet på macOS eller Linux.
 
