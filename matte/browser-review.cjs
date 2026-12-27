@@ -300,7 +300,7 @@ async function auditWorkshop(page, engine) {
     .evaluateAll((inputs) => inputs.map((i) => Matte.lookup(i.value).first));
   assert.ok(introduced.length > 0 && introduced.every((g) => g === 6));
   await page.selectOption('#group', 'tool');
-  assert.equal(await page.locator('#catalog .card').count(), 6);
+  assert.equal(await page.locator('#catalog .card').count(), 9);
   const items = ['program', 'survey', 'risk', 'checkCalc', 'decimalCheck', 'debugProgram'];
   for (const id of items) await page.check('#catalog input[value=' + id + ']');
   await page.click('#save');

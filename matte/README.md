@@ -18,12 +18,12 @@ Urvalet finns i fliken tills den laddas om. Spara gärna blad och facit som PDF 
 
 | Årskurs | Tillgängliga sorter | Blad med en av varje | Exempel på en lugn start |
 | --- | ---: | ---: | --- |
-| 1 | 36 | 6 | Antal, summor upp till 6, hela timmar, figurmönster |
-| 2 | 62 | 11 | Små tal, jämna steg, grupper om 2 eller 5, halv- och heltimmar |
-| 3 | 77 | 13 | Talsorter, tabellerna 2, 5 och 10, enkla bråk, kvartar |
-| 4 | 99 | 17 | Omkrets med rutstöd, tid i femminuterssteg, enkla tiondelar |
-| 5 | 115 | 20 | Jämför decimaltal, läs av tid, hitta typvärdet med en ledtråd |
-| 6 | 123 | 21 | Andelar, sträckor, ekvationer, koordinater, temperatur och median |
+| 1 | 39 | 7 | Antal, summor upp till 6, hela timmar, figurmönster |
+| 2 | 79 | 14 | Små tal, jämna steg, grupper om 2 eller 5, halv- och heltimmar |
+| 3 | 104 | 18 | Talsorter, tabellerna 2, 5 och 10, enkla bråk, kvartar |
+| 4 | 133 | 23 | Omkrets med rutstöd, tid i femminuterssteg, enkla tiondelar |
+| 5 | 162 | 27 | Jämför decimaltal, läs av tid, hitta typvärdet med en ledtråd |
+| 6 | 172 | 29 | Andelar, sträckor, ekvationer, koordinater, temperatur och median |
 
 Årskurserna är förslag på startpunkter. Äldre årskurser har också tillgång till tidigare moment. Urvalet är inspirerat av [Skolverkets kursplan i matematik](https://www.skolverket.se/undervisning/grundskolan/kursplaner-for-grundskolan/subjects/GRGRMAT01) för årskurs 1–3 och 4–6. Moment som procent och median är smakprov från mellanstadiet med ledtrådar. Biblioteket är ett komplement till undervisningen. Ett kort blad ger underlag för samtal och kan inte användas för att fastställa barnets kunskapsnivå.
 
@@ -33,7 +33,7 @@ I **Uppställning** använder en serie ett räknesätt åt gången. Välj additi
 
 ## Praktiska och digitala uppgifter
 
-**Alla 123 uppgiftssorter och 15 äventyr kan lösas med papper och penna.** Samma uppgifter syns i förhandsvisningen och på utskriften. Facit hör till det som står på papperet. Till längre lösningar kan ni använda baksidan eller ett extra rutat blad.
+**Alla 172 uppgiftssorter och 15 äventyr kan lösas med papper och penna.** Samma uppgifter syns i förhandsvisningen och på utskriften. Facit hör till det som står på papperet. Till längre lösningar kan ni använda baksidan eller ett extra rutat blad.
 
 - Mät med skalorna och räkna rutorna på bilderna. Längder, areor och vinklar kan läsas av oavsett skrivarens skala. **Mät själv** ger en separat praktisk övning när ni har redskap till hands.
 - Skriv pilprogram på raden under rutnätet. Följ pilarna med pennan från pricken. I felsökningen är ett antal steg fel. Stryk det och skriv rätt antal.
@@ -93,8 +93,8 @@ Webbläsarens vanliga kortkommando för utskrift tar alla blad i den aktiva vyn.
 ## Utveckling
 
 - `core.js` innehåller registret, grundfunktioner för HTML/SVG, reproducerbart urval, dubblettkontroll och sidindelning.
-- `numbers.js`, `patterns.js`, `everyday.js` och `investigations.js` innehåller uppgiftsmallarna. Varje mall har ett unikt id, en lägsta årskurs och en funktion som skapar uppgift, facit och eventuellt stöd. För äldre mallar är `p` årskursen upp till 4 minus ett plus nivåsteget 0–2. Då kan grundövningar repeteras på tre nivåer i åk 5 och 6. Använd `grade` och `level` för nya mallar. Använd den injicerade slumptalsgeneratorn.
-- `paper.js` innehåller skalor, rutnät, diagram och kastserier.
+- `numbers.js`, `patterns.js`, `everyday.js`, `investigations.js` och `practice.js` innehåller uppgiftsmallarna. Varje mall har ett unikt id, en lägsta årskurs och en funktion som skapar uppgift, facit och eventuellt stöd. För äldre mallar är `p` årskursen upp till 4 minus ett plus nivåsteget 0–2. Då kan grundövningar repeteras på tre nivåer i åk 5 och 6. Använd `grade` och `level` för nya mallar. Använd den injicerade slumptalsgeneratorn.
+- `paper.js` innehåller skalor, rutnät, diagram och kastserier. `paper.test.cjs` kontrollerar bland annat att facit kan räknas fram från tryckta värden och figurer.
 - `workshop.js` och `workshop.css` hanterar verktygen. Uppgifter med `tool` eller `practical` får en knapp i förhandsvisningen. Alla nödvändiga instruktioner ska finnas i uppgiftens `prompt` och `body`.
 - `adventures.js` genererar aktiviteter med rättningsunderlag. `adventure-view.js` och `adventures.css` visar dem på skärm och papper.
 - `app.js` binder ihop inställningar, bibliotek, förhandsvisning och utskrift. `style.css` använder samma grundmått för papperet på skärm och i utskrift. Korta uppgifter i övningsläget tar en av sex rader, övriga tar två. Ändringar av rutnätet måste även återspeglas i `core.js`.
@@ -105,7 +105,7 @@ Kör från den här mappen med Node 22 eller senare.
 node --test *.test.cjs
 ```
 
-Äventyrstesterna går igenom alla kombinationer av årskurs, nivå, matematikmoment och tema. De löser bland annat labyrinterna oberoende av facit, testar att alla ledtrådar behövs i mysterierna och avkodar meddelanden och pixelbilder. Varje mall har kontroller mot de synliga talen eller bildens geometri. Testerna täcker också urvalet per årskurs, varningar, repetition, numrering och blandade kort- och bildformat.
+Äventyrstesterna går igenom alla kombinationer av årskurs, nivå, matematikmoment och tema. De löser bland annat labyrinterna oberoende av facit, testar att alla ledtrådar behövs i mysterierna och avkodar meddelanden och pixelbilder. Mallarna har kontroller mot exempelvis synliga tal, bildens geometri eller bedömningsstödet för öppna svar. Testerna täcker också urvalet per årskurs, varningar, repetition, numrering och blandade kort- och bildformat.
 
 Valfri webbläsargranskning med Playwright installerat utanför projektet på macOS eller Linux.
 

@@ -8,6 +8,7 @@ for (const file of [
   'patterns',
   'everyday',
   'investigations',
+  'practice',
 ])
   require('./' + file + '.js');
 const { sample, available, library, build, random, gap, lookup } = Matte;
