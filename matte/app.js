@@ -522,18 +522,22 @@
     render();
   };
   $('choose').onclick = $('emptyChoose').onclick = openLibrary;
+  const includeGrid = () => $('include').value !== 'answers' && $('extraGrid').checked;
   function updatePrintCount() {
+    $('gridOption').hidden = $('include').value === 'answers';
     const count =
-      ($('scope').value === 'all' ? result.pages.length : 1) * ($('include').value === 'both' ? 2 : 1);
+      ($('scope').value === 'all' ? result.pages.length : 1) * ($('include').value === 'both' ? 2 : 1) +
+      Number(includeGrid());
     $('doPrint').textContent = `Skriv ut ${count} ${count === 1 ? 'sida' : 'sidor'}`;
   }
-  $('scope').onchange = $('include').onchange = updatePrintCount;
+  $('scope').onchange = $('include').onchange = $('extraGrid').onchange = updatePrintCount;
   $('print').onclick = () => {
     $('scope').options[0].textContent = `Det här bladet (sida ${page + 1})`;
     $('scope').options[1].textContent = `Alla blad (${result.pages.length})`;
     $('scope').parentElement.hidden = result.pages.length === 1;
     $('scope').value = trial && all ? 'this' : 'all';
     $('include').value = answers ? 'answers' : 'sheet';
+    $('extraGrid').checked = false;
     updatePrintCount();
     $('printOptions').showModal();
   };
@@ -541,7 +545,16 @@
     $('printOptions').close();
     const keys = { sheet: [false], answers: [true], both: [false, true] }[$('include').value];
     const indices = $('scope').value === 'all' ? result.pages.map((_, i) => i) : [page];
-    $('printing').innerHTML = keys.flatMap((key) => indices.map((i) => sheet(i, key))).join('');
+    const sheets = keys.flatMap((key) => {
+      const pages = indices.map((i) => sheet(i, key));
+      if (!key && includeGrid()) {
+        pages.push(
+          `<section class="paper scratch"><div class="sub">Namn <span></span> Uppgift <span></span></div>${Matte.paper.grid(36, 50)}</section>`,
+        );
+      }
+      return pages;
+    });
+    $('printing').innerHTML = sheets.join('');
     printing = true;
     window.print();
   };

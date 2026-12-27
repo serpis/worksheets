@@ -60,6 +60,24 @@ async function audit(page) {
     )
       throw Error('Wrong page or key');
     window.dispatchEvent(new Event('afterprint'));
+    // Rutpapperet placeras efter elevbladet, före facit. Vid utskrift av enbart facit utgår det.
+    id('print').click();
+    id('extraGrid').click();
+    id('include').value = 'both';
+    change(id('include'));
+    if (id('doPrint').textContent !== 'Skriv ut 3 sidor') throw Error('Fel antal med extra blad');
+    id('doPrint').click();
+    if (!id('printing').querySelector('.paper:not(.key) + .scratch + .key')) throw Error('Fel bladordning');
+    if (box(id('printing').querySelector('.scratch svg')).height < 900) throw Error('Litet rutpapper');
+    window.dispatchEvent(new Event('afterprint'));
+    id('print').click();
+    id('extraGrid').click();
+    id('include').value = 'answers';
+    change(id('include'));
+    id('doPrint').click();
+    if (id('printing').children.length !== 1 || !id('printing').querySelector('.key'))
+      throw Error('Extra blad vid facit');
+    window.dispatchEvent(new Event('afterprint'));
     click('[data-mode="practice"]');
     if (!id('library').open) throw Error('Library closed');
     check(id('catalog'), true);

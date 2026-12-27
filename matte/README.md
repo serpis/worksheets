@@ -57,7 +57,7 @@ Sex teman finns att välja på. Temat styr till exempel figur, namn, bildmotiv o
 
 ## Utskrift
 
-Använd **Skriv ut** för att välja aktuellt blad eller hela häftet. Välj arbetsblad, arbetsblad följda av facit, eller bara facit. Använd A4 stående med 100 % skala och utan webbläsarens sidhuvud eller sidfot. Vid dubbelsidig utskrift är det säkrast att skriva ut facit i en egen omgång.
+Använd **Skriv ut** för att välja aktuellt blad eller hela häftet. Välj arbetsblad, arbetsblad följda av facit, eller bara facit. Markera **Ett extra rutat blad för uträkningar** om ni vill ha en sida med större arbetsyta efter elevbladen. Den kommer före ett eventuellt facit. Använd A4 stående med 100 % skala och utan webbläsarens sidhuvud eller sidfot. Vid dubbelsidig utskrift är det säkrast att skriva ut facit i en egen omgång.
 
 Webbläsarens vanliga kortkommando för utskrift tar alla blad i den aktiva vyn. Visar skärmen facit får du alltså alla facitsidor.
 
