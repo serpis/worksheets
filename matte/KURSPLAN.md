@@ -45,6 +45,14 @@ Så här ser det ut med **Urval för åk** och det egna stadiet valt. Samma äld
 | 5 | Åk 4–6 | 26 | 1 | 0 |
 | 6 | Åk 4–6 | 27 | 0 | 0 |
 
+## Så fördelas uppgifterna i en kursplansmix
+
+**Prova på → Kursplansmix** ger varje tillgänglig punkt i det valda stadiet en egen uppgiftssort. En uppgift som tränar flera saker får en huvudpunkt. Det gör att många huvudräkningsövningar inte tränger undan exempelvis sannolikhet. Titta under **Vad tränas?** för att se både huvudpunkten och övriga kopplingar.
+
+Mixen använder vanliga uppgifter. I åk 1 har exempelvis `13T8` stöd genom äventyret **Rätta roboten** innan motsvarande vanliga uppgifter introduceras. Därför kan antalet sorter i mixen skilja sig från antalet punkter med stöd i årskursvyn.
+
+**Byt mix** växlar mellan delarna inom varje punkt. **Nya uppgifter** behåller sorterna men byter exempel. I testet av de första tio mixarna i åk 3 respektive åk 6 fick samtliga 62 respektive 82 delar plats någon gång genom sin huvudpunkt. En enskild mix kan däremot innehålla exempelvis median utan att ta upp typvärde. Ta gärna ett blad i taget.
+
 ## Vad behöver tolkas?
 
 Pappersuppgiften går alltid att lösa fristående. Kartläggningen omfattar också de frivilliga fördjupningarna som hör till uppgiften. I kursplansvyn och CSV-filen står **Digital fördjupning** vid moment som kräver ett digitalt verktyg. Att läsa av en ritad våg och att väga ett föremål på en riktig våg ger olika erfarenheter. Vill ni öva på att hantera redskap finns **Mät själv** ovanför relevanta blad.
@@ -67,7 +75,7 @@ En kartlagd del beskriver vad barnet får tillfälle att göra. Vid granskningen
 - En koppling avser vad uppgiftssorten kan träna. Varianter och nivåer kan skilja sig. Exempelvis förekommer staketlängd bara som en fortsättning i Bygg en park.
 - Alla 226 vanliga uppgiftssorter och 32 matematikmoment har direkta kopplingar till centralt innehåll. Fyra äventyr har fast matematik. I de elva övriga räknas det valda matematikmomentet separat. Sex av de elva har också egna kopplingar till centralt innehåll.
 - I **Pixelbild**, **Hemligt meddelande**, **Mattebingo**, **Räknerunda** och **Vilken ska bort?** kommer hela kopplingen till centralt innehåll från valt moment. Alla fem har också en direkt koppling till minst en förmåga. Välj det skapade bladet för att följa den faktiska matematiken.
-- CSV-filen har en rad per koppling från del till material och en rad per del som saknar träff. Status för hela punkten upprepas på raderna. Räkna unika koder för att summera punkter. Välj materialurvalet före export. Textsökning, områdesfilter och vald flik ändrar bara vyn. Kolumnen **Matematik i äventyr** visar om ett val behövs eller vilket moment som användes på bladet. Egna meddelanden och uppgiftstexter ingår inte.
+- CSV-filen har en rad per koppling från del till material och en rad per del som saknar träff. Status för hela punkten upprepas på raderna. Räkna unika koder för att summera punkter. Välj materialurvalet före export. Textsökning, områdesfilter och vald flik ändrar bara vyn. Kolumnen **Matematik i äventyr** visar om ett val behövs eller vilket moment som användes på bladet. **Huvudpunkt i kursplansmix** visar vilken punkt som styrde valet av sort i ett sådant häfte. Egna meddelanden och uppgiftstexter ingår inte.
 
 ## Underhåll
 

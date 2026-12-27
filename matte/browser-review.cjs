@@ -405,6 +405,19 @@ async function auditWorkshop(page, engine) {
     assert.equal(+complete === 27, grade === 6);
     await page.keyboard.press('Escape');
   }
+  await page.click('[data-all="2"]');
+  assert.match(await page.locator('#total').innerText(), /27 uppgifter/);
+  assert.equal(await page.locator('#list .goalCode').count(), 6);
+  const focus = await page.locator('#list .goalCode').first().innerText();
+  const id = await page.locator('#paperWrap .exercise').first().getAttribute('data-type');
+  await page.click('#coursePage');
+  await page.locator('#course [data-item="' + id + '"]').click();
+  assert.ok((await page.locator('#course').innerText()).includes(focus.split(' · ')[0]));
+  await page.keyboard.press('Escape');
+  await page.click('#shuffle');
+  await page.click('[data-count="2"]');
+  assert.match(await page.locator('#total').innerText(), /54 uppgifter/);
+  await page.click('[data-count="1"]');
   await page.click('[data-mode=practice]');
   await page.selectOption('#group', 'new');
   const introduced = await page

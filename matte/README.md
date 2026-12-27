@@ -12,18 +12,20 @@
 
 **Byt mix** väljer andra sorter. Kort mix prioriterar välbekanta moment även efter omblandning. Exempelvis finns procent, median, enhetsbyten och uppställning kvar i **Alla** och **Öva mer**. **Nya uppgifter** byter exemplen för hela urvalet. **Alla** tar med varje tillgänglig sort. Vid två av varje kommer först ett helt varv med olika sorter, sedan nästa varv. I de första enkla exemplen på addition, subtraktion och division finns räknestöd i bild. I andra varvet kan barnet prova utan stödet.
 
+**Prova på → Kursplansmix** ger en sort per punkt i stadiets centrala innehåll som har vanliga uppgifter i årskursen. **Byt mix** växlar mellan olika delar av punkterna. I åk 3 blir det 22 sorter på fyra blad och i åk 6 blir det 27 sorter på fem blad med en av varje. Ta gärna ett blad i taget. Alla kan lösas med papper och penna.
+
 Urvalet finns i fliken tills den laddas om. Spara gärna blad och facit som PDF om ni vill återkomma senare. Facit visar namnet på varje sort så att den går att hitta igen i biblioteket.
 
 ## Årskurser och nivåer
 
-| Årskurs | Tillgängliga sorter | Blad med en av varje | Exempel på en lugn start |
-| --- | ---: | ---: | --- |
-| 1 | 44 | 8 | Antal, summor upp till 6, hela timmar, figurmönster |
-| 2 | 99 | 17 | Små tal, jämna steg, grupper om 2 eller 5, halv- och heltimmar |
-| 3 | 134 | 23 | Talsorter, tabellerna 2, 5 och 10, enkla bråk, kvartar |
-| 4 | 171 | 29 | Omkrets med rutstöd, tid i femminuterssteg, enkla tiondelar |
-| 5 | 213 | 36 | Jämför decimaltal, läs av tid, hitta typvärdet med en ledtråd |
-| 6 | 226 | 38 | Andelar, sträckor, ekvationer, koordinater, temperatur och median |
+| Årskurs | Tillgängliga sorter | Blad med en av varje | Sorter i kursplansmix | Exempel på en lugn start |
+| --- | ---: | ---: | ---: | --- |
+| 1 | 44 | 8 | 19 | Antal, summor upp till 6, hela timmar, figurmönster |
+| 2 | 99 | 17 | 20 | Små tal, jämna steg, grupper om 2 eller 5, halv- och heltimmar |
+| 3 | 134 | 23 | 22 | Talsorter, tabellerna 2, 5 och 10, enkla bråk, kvartar |
+| 4 | 171 | 29 | 26 | Omkrets med rutstöd, tid i femminuterssteg, enkla tiondelar |
+| 5 | 213 | 36 | 27 | Jämför decimaltal, läs av tid, hitta typvärdet med en ledtråd |
+| 6 | 226 | 38 | 27 | Andelar, sträckor, ekvationer, koordinater, temperatur och median |
 
 Årskurserna är förslag på startpunkter. Äldre årskurser har också tillgång till tidigare moment. Urvalet är inspirerat av [Skolverkets kursplan i matematik](https://www.skolverket.se/undervisning/grundskolan/kursplaner-for-grundskolan/subjects/GRGRMAT01) för årskurs 1–3 och 4–6. Moment som procent och median är smakprov från mellanstadiet med ledtrådar. Biblioteket är ett komplement till undervisningen. Ett kort blad ger underlag för samtal och kan inte användas för att fastställa barnets kunskapsnivå.
 
@@ -106,7 +108,7 @@ Webbläsarens vanliga kortkommando för utskrift tar alla blad i den aktiva vyn.
 - `paper.js` innehåller skalor, rutnät, diagram och kastserier. `paper.test.cjs` kontrollerar bland annat att facit kan räknas fram från tryckta värden och figurer.
 - `workshop.js` och `workshop.css` hanterar verktygen. Uppgifter med `tool` eller `practical` får en knapp i förhandsvisningen. Alla nödvändiga instruktioner ska finnas i uppgiftens `prompt` och `body`.
 - `adventures.js` genererar aktiviteter med rättningsunderlag. `adventure-view.js` och `adventures.css` visar dem på skärm och papper.
-- `curriculum.js` innehåller kursplanens struktur, kopplingar i båda riktningarna och CSV-exporten. `curriculum-view.js` och `curriculum.css` visar dem. `node check-curriculum.cjs` jämför källan med Skolverkets API och kräver nätåtkomst.
+- `curriculum.js` innehåller kursplanens struktur, kopplingar i båda riktningarna, urvalet i kursplansmixen och CSV-exporten. `curriculum-view.js` och `curriculum.css` visar dem. `node check-curriculum.cjs` jämför källan med Skolverkets API och kräver nätåtkomst.
 - `app.js` binder ihop inställningar, bibliotek, förhandsvisning och utskrift. `style.css` använder samma grundmått för papperet på skärm och i utskrift. Korta uppgifter i övningsläget tar en av sex rader, övriga tar två. Ändringar av rutnätet måste även återspeglas i `core.js`.
 
 Kör från den här mappen med Node 22 eller senare.

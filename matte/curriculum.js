@@ -401,6 +401,64 @@ globalThis.Curriculum = (() => {
       return { ...p, parts, ids, status, covered };
     });
   }
+  // Ett huvudmål per sort. Rotera mellan delarna först, så att många
+  // varianter av huvudräkning inte tränger undan t.ex. skriftlig räkning.
+  function plan(grade, round = 0) {
+    const allowed = new Set(Matte.available(grade).map((t) => t.id));
+    const band = grade <= 3 ? '13' : '46';
+    const choices = new Map();
+    for (const p of points.filter((p) => p.band === band)) {
+      const { shuffle } = Matte.random('plan-' + grade + '-' + p.id);
+      const parts = shuffle(
+        p.parts.map((part) => shuffle(part.ids.filter((id) => allowed.has(id)))).filter((ids) => ids.length),
+      );
+      if (!parts.length) continue;
+      const candidates = new Set();
+      for (let i = 0; i < parts.length; i++) {
+        const ids = parts[(round + i) % parts.length];
+        const start = Math.floor(round / parts.length) % ids.length;
+        for (let j = 0; j < ids.length; j++) candidates.add(ids[(start + j) % ids.length]);
+      }
+      choices.set(p.id, [...candidates]);
+    }
+
+    // Om flera punkter behöver samma sort, leta en annan ledig sort
+    // längs kedjan innan en punkt lämnas utan övning.
+    const assigned = new Map();
+    function place(code, visited) {
+      const options = choices.get(code);
+      const free = options.find((id) => !assigned.has(id));
+      if (free) {
+        assigned.set(free, code);
+        return true;
+      }
+      for (const id of options) {
+        if (visited.has(id)) continue;
+        visited.add(id);
+        if (place(assigned.get(id), visited)) {
+          assigned.set(id, code);
+          return true;
+        }
+      }
+      return false;
+    }
+    const codes = [...choices.keys()].sort((a, b) => choices.get(a).length - choices.get(b).length);
+    for (const code of codes) place(code, new Set());
+    // Varva områden på varje blad. Samma plan kan användas med nya tal.
+    const byArea = new Map();
+    for (const [id, code] of assigned) {
+      const area = byPoint.get(code).area;
+      if (!byArea.has(area)) byArea.set(area, []);
+      byArea.get(area).push({ id, code });
+    }
+    const { shuffle } = Matte.random('order-' + grade + '-' + round);
+    const groups = shuffle([...byArea.values()].map(shuffle));
+    const targets = [];
+    while (groups.some((items) => items.length))
+      for (const items of groups) if (items.length) targets.push(items.pop());
+    return targets;
+  }
+
   function summary(rows) {
     const ids = new Set(rows.flatMap((r) => [...r.ids]));
     return {
@@ -424,7 +482,7 @@ globalThis.Curriculum = (() => {
     pages.forEach((page, i) => {
       if (onlyPage !== undefined && i !== onlyPage) return;
       if (Array.isArray(page)) {
-        for (const task of page) add(task.type.id, { page: i, number: task.number });
+        for (const task of page) add(task.type.id, { page: i, number: task.number, focus: task.focus });
       } else {
         const id = 'a:' + page.id;
         add(id, { page: i, topic: usesTopic(byId.get(id)) ? 'm:' + page.topic : undefined });
@@ -452,6 +510,7 @@ globalThis.Curriculum = (() => {
         'Namn',
         'Blad',
         'Uppgift nr',
+        'Huvudpunkt i kursplansmix',
         'Matematik i äventyr',
         'Länk',
       ],
@@ -481,6 +540,7 @@ globalThis.Curriculum = (() => {
             m?.name || '',
             where,
             numbers,
+            [...new Set(uses.map((u) => u.focus).filter(Boolean))].join(', '),
             m && usesTopic(m)
               ? [...new Set(uses.map((u) => u.topic).filter(Boolean))].join(', ') ||
                 'Beror på valt matematikmoment'
@@ -512,6 +572,7 @@ globalThis.Curriculum = (() => {
     link,
     usesTopic,
     coverage,
+    plan,
     summary,
     onPages,
     csv,

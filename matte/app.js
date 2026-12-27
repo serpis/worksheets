@@ -49,7 +49,7 @@
   let grade = 1,
     trial = true,
     adventure = false,
-    all = false,
+    range = 0,
     per = 1,
     level = 0,
     round = 0,
@@ -180,7 +180,7 @@
     $('route').querySelector(`[value="${value}"]`).focus({ preventScroll: true });
   };
   const selection = () => [...selected].filter(([id]) => lookup(id).first <= grade);
-  const mix = () => sample(grade, all, round);
+
   function sheet(i, key) {
     if (adventure) return Adventures.sheet(result.pages[i], i, result.pages.length, key);
     const tasks = result.pages[i];
@@ -252,7 +252,11 @@
     Workshop.clear();
     const previous = adventure && !reset && result.pages[page];
     if (reset) page = 0;
-    const counts = Object.fromEntries(trial ? mix().map((id) => [id, per]) : selection());
+    const plan = Curriculum.plan(grade, round);
+    const focus = new Map(plan.map(({ id, code }) => [id, code]));
+    const balanced = trial && range === 2;
+    const ids = balanced ? [...focus.keys()] : trial ? sample(grade, range === 1, round) : [];
+    const counts = Object.fromEntries(trial ? ids.map((id) => [id, per]) : selection());
     result = adventure
       ? adventureBook()
       : build({ grade, level, trial, counts, seed, avoid, stackSign: trial ? 'auto' : $('stackSign').value });
@@ -264,10 +268,11 @@
         page = first + Math.min(previous.model.index || 1, parts) - 1;
       }
     }
+    if (balanced) for (const task of result.tasks) task.focus = focus.get(task.type.id);
     if (trial) avoid = new Set(result.tasks.map((t) => t.key));
     pressed('mode', 'mode', adventure ? 'adventure' : trial ? 'trial' : 'practice');
     pressed('grades', 'grade', grade);
-    pressed('range', 'all', +all);
+    pressed('range', 'all', range);
     pressed('per', 'count', per);
     pressed('levels', 'level', level);
     $('trial').hidden = !trial;
@@ -288,7 +293,10 @@
     $('adventure').hidden = !adventure;
     $('standardList').hidden = adventure;
     $('shuffle').hidden = !trial;
-    $('shuffle').lastChild.textContent = all ? 'Blanda' : 'Byt mix';
+    $('shuffle').lastChild.textContent = range === 1 ? 'Blanda' : 'Byt mix';
+    const total = Curriculum.points.filter((p) => p.band === (grade <= 3 ? '13' : '46')).length;
+    $('numTargets').textContent = `${plan.length} av ${total} punkter`;
+    $('planHint').hidden = !balanced;
     $('numTypes').textContent = available(grade).length + ' sorter';
     $('intro').textContent = adventure
       ? Adventures.independent[$('activity').value] ||
@@ -316,7 +324,11 @@
     $('listInfo').textContent = trial ? 'Markera favoriter att öva mer på.' : 'Ange 1–24 uppgifter per sort.';
     $('list').innerHTML = types
       .map((t, i) => {
-        const name = `${trial ? `<span class="tile g${t.group}">${result.pages[page][i].number}</span>` : tile(t)}<span>${t.name}</span>`;
+        const code = trial && result.pages[page][i].focus;
+        const goal = code
+          ? `<small class="goalCode">${code} · ${Curriculum.byPoint.get(code).title}</small>`
+          : '';
+        const name = `${trial ? `<span class="tile g${t.group}">${result.pages[page][i].number}</span>` : tile(t)}<span>${t.name}${goal}</span>`;
         if (trial)
           return `<label class="type"><input type="checkbox" value="${t.id}" ${selected.has(t.id) ? 'checked' : ''}>${name}</label>`;
         return `<div class="type">${name}
@@ -365,7 +377,7 @@
     level = 0;
   });
   choose('range', 'all', (v) => {
-    all = !!+v;
+    range = +v;
   });
   choose('per', 'count', (v) => {
     per = +v;
@@ -590,7 +602,7 @@
     $('scope').options[0].textContent = `Det här bladet (sida ${page + 1})`;
     $('scope').options[1].textContent = `Alla blad (${result.pages.length})`;
     $('scope').parentElement.hidden = result.pages.length === 1;
-    $('scope').value = trial && all ? 'this' : 'all';
+    $('scope').value = trial && range !== 0 ? 'this' : 'all';
     $('include').value = answers ? 'answers' : 'sheet';
     $('extraGrid').checked = false;
     updatePrintCount();

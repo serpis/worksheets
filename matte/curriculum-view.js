@@ -187,7 +187,7 @@ globalThis.CurriculumView = (() => {
         <p>Numret sist i koden anger ordningen under respektive rubrik i Skolverkets kursplan från ${C.source.from}. Vi har själva delat upp punkterna och skrivit korta beskrivningar. Koderna är lokala.</p>
         <p>Alla delar betyder att vi hittat minst ett exempel per del. Delvis betyder att någon del saknar stöd. Saknas betyder att ingen del har stöd i urvalet. Stapeln visar fördelningen av punkter inom varje område.</p>
         <p>${footnote} Översikten visar varken kunskapsnivå eller hur mycket tid ett område bör få. Årskursurvalet använder tillgängliga sorter, alla äventyr och rekommenderade moment för vald årskurs.</p>
-        <p>Vårt mål för variation är minst tre olika uppgiftssorter per del vid stadiets slut. En uppgift kan öva flera delar. Fler sorter betyder inte att ett område ska ta mer tid.</p>
+        <p>Vårt mål för variation är minst tre olika uppgiftssorter per del vid stadiets slut. En uppgift kan öva flera delar. Fler sorter betyder inte att ett område ska ta mer tid. Kursplansmix väljer en sort per tillgänglig punkt.</p>
         <p>För äventyr räknas aktiviteten och räkneträningen var för sig. Exempelvis följer räkneträningen i Mattebingo det valda momentet. CSV-filen tar med alla kopplingar och luckor för urvalet i båda stadierna och förmågorna.</p></details>
         ${searchBox('Sök punkt, innehåll eller uppgift …', { '': 'Alla punkter', ...statuses, one: 'En enda koppling', thin: 'Del med en enda koppling', two: 'Del med precis två sorter', three: 'Del med precis tre sorter' })}`;
     }
@@ -219,6 +219,7 @@ globalThis.CurriculumView = (() => {
       const context = shared
         ? `<label class="courseTopic">Matematik i aktiviteten<select id="courseTopic" ${onPaper() ? 'disabled' : ''}>${available.map(option).join('')}</select></label>`
         : '';
+      const focus = usage.get(id)?.find((u) => u.focus)?.focus;
       const indirect = shared && !C.reverse.get(id).some((r) => r.point.band !== 'F');
       const refs = [id, ...(shared ? ['m:' + topic] : [])];
       const groups = [];
@@ -250,6 +251,7 @@ globalThis.CurriculumView = (() => {
       return `<p class="courseKicker">${names[m.kind]}${m.first ? ' · Från åk ' + m.first : ''}${location(id) ? ' · ' + location(id) : ''}</p>
         <h3 class="courseTitle">${m.name}</h3>
         <div class="courseLine">${context}${ctx.library ? '' : '<button class="outline" data-practice>' + label + '</button>'}</div>
+        ${focus ? `<p class="courseNote"><strong>Huvudpunkt i kursplansmixen</strong> · ${focus} · ${C.byPoint.get(focus).title}</p>` : ''}
         ${indirect ? `<p class="courseNote"><strong>Innehållet följer valt moment</strong> · ${Adventures.topics[topic]}. Aktiviteten i sig är kopplad till förmågor.</p>` : ''}
         <p class="courseNote">${shared && !indirect ? 'Aktiviteten och det valda momentet visas tillsammans. ' : ''}Statusen gäller hela urvalets stöd för punkten. Texten visar vad just den här sorten bidrar med.</p>
         ${groups.join('') || '<p class="missingText">Ingen koppling granskad ännu.</p>'}

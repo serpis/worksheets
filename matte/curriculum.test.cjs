@@ -197,7 +197,51 @@ test('Exporten har både kopplingar och luckor utan elevtext eller meddelanden',
   assert.ok(!csv.includes('m:times3'));
   for (const p of C.points) assert.ok(csv.includes('"' + p.id + '"'));
   const rows = csv.trim().split('\r\n');
-  for (const row of rows) assert.equal(row.split('";"').length, 16);
+  for (const row of rows) assert.equal(row.split('";"').length, 17);
+});
+
+test('Kursplansmix ger lika många huvuduppgifter per nåbar punkt, med unika sorter', () => {
+  for (let grade = 1; grade <= 6; grade++) {
+    const band = grade <= 3 ? '13' : '46';
+    const available = new Set(Matte.available(grade).map((t) => t.id));
+    const goals = C.coverage(available).filter((row) => row.band === band && row.ids.size > 0);
+    const used = new Map(goals.map((row) => [row.id, new Set()]));
+    for (let round = 0; round < 40; round++) {
+      const plan = C.plan(grade, round);
+      assert.deepEqual(plan, C.plan(grade, round));
+      assert.deepEqual(plan.map((t) => t.code).sort(), goals.map((t) => t.id).sort());
+      unique(plan.map((t) => t.id));
+      for (const { id, code } of plan) {
+        assert.ok(available.has(id));
+        assert.ok(C.reverse.get(id).some((r) => r.point.id === code));
+        used.get(code).add(id);
+      }
+      const result = Matte.build({
+        grade,
+        trial: true,
+        seed: round,
+        counts: Object.fromEntries(plan.map(({ id }) => [id, 2])),
+      });
+      assert.equal(result.tasks.length, 2 * goals.length);
+      const focus = new Map(plan.map((t) => [t.id, t.code]));
+      for (const task of result.tasks) task.focus = focus.get(task.type.id);
+      const usage = C.onPages(result.pages);
+      for (const { id, code } of plan)
+        assert.deepEqual(
+          usage.get(id).map((u) => u.focus),
+          [code, code],
+        );
+      if (round === 0) {
+        const csv = C.csv(usage, 'Kursplansmix');
+        for (const { id, code } of plan)
+          assert.ok(
+            csv.split('\r\n').some((row) => row.includes('"' + id + '"') && row.split('";"')[14] === code),
+          );
+      }
+    }
+    if (grade === 3 || grade === 6)
+      for (const [code, ids] of used) assert.ok(ids.size >= 3, 'För liten variation för ' + code);
+  }
 });
 
 test('Varje sort och varje spelbart äventyr med sitt valda moment har verklig innehållskoppling', () => {
@@ -220,6 +264,37 @@ test('Varje sort och varje spelbart äventyr med sitt valda moment har verklig i
         C.reverse.get(t.id).some((r) => r.point.band === band),
         t.id,
       );
+    }
+  }
+});
+
+test('De första tio kursplansmixarna når varje kartlagd del via sin huvudpunkt', () => {
+  for (const [grade, band] of [
+    [3, '13'],
+    [6, '46'],
+  ]) {
+    const reached = new Map();
+    for (let i = 0; i < 10; i++) {
+      const targets = C.plan(grade, i);
+      const { pages } = Matte.build({
+        grade,
+        trial: true,
+        seed: 200 + i,
+        counts: Object.fromEntries(targets.map(({ id }) => [id, 1])),
+      });
+      const actual = C.onPages(pages);
+      for (const { id, code } of targets) {
+        assert.ok(actual.has(id));
+        if (!reached.has(code)) reached.set(code, new Set());
+        reached.get(code).add(id);
+      }
+    }
+    for (const p of C.points.filter((p) => p.band === band)) {
+      for (const part of p.parts)
+        assert.ok(
+          part.ids.some((id) => reached.get(p.id).has(id)),
+          p.id + ' ' + part.text,
+        );
     }
   }
 });
