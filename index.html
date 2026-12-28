@@ -368,6 +368,7 @@
     <main>
       <header>
         <h1>Uppgiftsgeneratorn</h1>
+        <p><a href="matte/index.html">Öppna Matteverkstan</a></p>
         <p>
           Välj vilka räknesätt och talspann som ska användas, sätt egna regler för svårighetsgraden och
           bestäm hur uppgifterna ska visas. När du är nöjd kan du skriva ut ett färdigt arbetsblad direkt.
@@ -614,6 +615,7 @@
     </main>
 
     <script src="dsl.js"></script>
+    <script src="matte/arithmetic.js"></script>
     <script>
       const form = document.getElementById("config-form");
       const alertBox = document.getElementById("formAlert");
@@ -798,28 +800,13 @@
         return `${sign}${settings.prefix}${body}`;
       };
 
-      const computeResult = ({ a, b, op }) => {
-        switch (op) {
-          case "+":
-            return a + b;
-          case "-":
-            return a - b;
-          case "*":
-            return a * b;
-          case "/":
-            return b === 0 ? 0 : a / b;
-          default:
-            return 0;
-        }
-      };
-
       const formatProblem = (problem, config) => {
         const { numberBase, decimalPlaces, hiddenPart, layoutStyle } = config;
         const { a, b, op } = problem;
         const symbol = op === "*" ? "×" : op === "/" ? "÷" : op;
         const formattedA = formatValue(a, numberBase, decimalPlaces);
         const formattedB = formatValue(b, numberBase, decimalPlaces);
-        const formattedRes = formatValue(computeResult(problem), numberBase, decimalPlaces);
+        const formattedRes = formatValue(problem.res, numberBase, decimalPlaces);
 
         const inlineParts = {
           a: hiddenPart === "a" ? BLANK : formattedA,
@@ -853,65 +840,6 @@
           layout: "inline",
           inline,
         };
-      };
-
-      const buildProblemPool = ({ operations, aMin, aMax, bMin, bMax }) => {
-        const pool = [];
-        const uniqueOps = Array.from(new Set(operations));
-
-        const pushProblem = (a, b, op) => {
-          pool.push({ a, b, op });
-        };
-
-        uniqueOps.forEach((op) => {
-          if (op === "+") {
-            for (let a = aMin; a <= aMax; a += 1) {
-              for (let b = bMin; b <= bMax; b += 1) {
-                pushProblem(a, b, op);
-              }
-            }
-          } else if (op === "-") {
-            for (let a = aMin; a <= aMax; a += 1) {
-              for (let b = bMin; b <= bMax; b += 1) {
-                pushProblem(a, b, op);
-              }
-            }
-          } else if (op === "*") {
-            for (let a = aMin; a <= aMax; a += 1) {
-              for (let b = bMin; b <= bMax; b += 1) {
-                pushProblem(a, b, op);
-              }
-            }
-          } else if (op === "/") {
-            for (let a = aMin; a <= aMax; a += 1) {
-              for (let b = bMin; b <= bMax; b += 1) {
-                if (b === 0) {
-                  continue;
-                }
-                if (a % b !== 0) {
-                  continue;
-                }
-                pushProblem(a, b, op);
-              }
-            }
-          }
-        });
-
-        return pool;
-      };
-
-      const applyDslFilter = (pool, dslRules) => {
-        if (!dslRules || !dslRules.length) {
-          return pool;
-        }
-        return pool.filter((problem) => evaluateRules(dslRules, problem));
-      };
-
-      const shuffleInPlace = (array) => {
-        for (let i = array.length - 1; i > 0; i -= 1) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [array[i], array[j]] = [array[j], array[i]];
-        }
       };
 
       const renderProblems = (problems, perRow) => {
@@ -1014,23 +942,15 @@
       };
 
       const generateProblems = (config) => {
-        const pool = buildProblemPool(config);
-        const filtered = applyDslFilter(pool, config.dslRules);
-        if (!filtered.length) {
-          return {
-            error: "Inga uppgifter matchar reglerna. Justera inställningarna.",
-          };
+        const { chosen, total } = Arithmetic.sample(Arithmetic.candidates(config), config.count, {
+          accepts: (problem) => !config.dslRules?.length || evaluateRules(config.dslRules, problem),
+        });
+        if (!total) {
+          return { error: "Inga uppgifter matchar reglerna. Justera inställningarna." };
         }
-
-        const selectable = [...filtered];
-        shuffleInPlace(selectable);
-        const sliceCount = Math.min(config.count, selectable.length);
-        const formatted = selectable
-          .slice(0, sliceCount)
-          .map((problem) => formatProblem(problem, config));
-
-        const warning = config.count > selectable.length
-          ? `Det finns bara ${selectable.length} uppgifter som matchar reglerna. Visar alla som finns.`
+        const formatted = chosen.map((problem) => formatProblem(problem, config));
+        const warning = config.count > total
+          ? `Det finns bara ${total} uppgifter som matchar reglerna. Visar alla som finns.`
           : null;
 
         return { problems: formatted, warning };
