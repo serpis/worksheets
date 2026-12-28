@@ -51,7 +51,7 @@ globalThis.Workshop = (() => {
     const names = ['höger', 'upp', 'vänster', 'ned'];
     root.innerHTML = `<p>Rita en rektangel <strong>${size}</strong>. Börja och sluta på den blå punkten.${limit ? ' Använd högst fyra block.' : ''}</p>
       <div class="toolGrid"></div>
-      <p>${task.tool.blocks ? 'Ett block har fel antal steg. Kör och titta. Ångra fram till felet och bygg klart.' : 'Välj antal steg och lägg till en pil. Kör sedan programmet.'}</p>
+      <p>${task.tool.blocks ? 'Kör programmet. Ett block har fel antal steg. Ångra tills det blocket är borta. Bygg klart och kör igen.' : 'Välj antal steg och tryck på en pil för varje sida. Kör sedan programmet.'}</p>
       <div class="toolsRow"><label>Steg <select aria-label="Antal steg">${repeat(7, (i) => `<option>${i + 1}</option>`)}</select></label>
         ${Object.keys(directions)
           .map(
@@ -135,7 +135,7 @@ globalThis.Workshop = (() => {
     const dice = kind === 'dice';
     let counts = [0, 0];
     root.innerHTML = `<p>${task.prompt}</p><div class="toolCopy">${task.body}</div>
-      <p>${dice ? 'Prova nya kast. Jämför med förlusterna på bladet.' : 'Visa resultatet från bladet med knapparna. Prova sedan med egna ord eller kast.'}</p>
+      <p>${dice ? 'Prova nya kast. Jämför vilket spel som har flest förluster här och på bladet.' : 'Tryck en gång på rätt plusknapp för varje värde på bladet. Börja om för att prova med egna värden.'}</p>
       <h3>${dice ? 'Antal förluster per spel' : 'Antal per utfall'}</h3>
       <div class="barChart">${labels.map((s, i) => `<div><strong>${s}</strong><div><span></span></div><b>0</b></div>`).join('')}</div>
       <div class="toolsRow">${dice ? `<button class="primary" data-roll>Slå ${n} kast per spel</button>` : labels.map((s, i) => `<button class="outline" data-count-bar="${i}">+ ${s}</button>`).join('')}
@@ -149,7 +149,7 @@ globalThis.Workshop = (() => {
       for (const button of root.querySelectorAll('[data-count-bar]')) button.disabled = total >= n;
       root.querySelector('[role=status]').textContent = dice
         ? root.querySelector('[data-roll]').dataset.done
-          ? `A förlorade ${counts[0]} av ${n} gånger. B förlorade ${counts[1]} av ${n}. Blir ordningen alltid densamma?`
+          ? `Du förlorade ${counts[0]} av ${n} kast i A och ${counts[1]} av ${n} i B. Kasta igen. Vilket spel har nu flest förluster?`
           : `Du förlorar på högst ${left} i A och högst ${right} i B.`
         : total === n
           ? 'Alla försök är med. Jämför staplarna.'

@@ -33,10 +33,8 @@
       const cards = shuffle(list(b - a + 1, (i) => a + i));
       const valid = cards.filter((n) => n > a && n < b && n % 2 === Number(odd)).sort((x, y) => x - y);
       return q(
-        'Ringa in rätt husnummer.',
-        text(
-          `På din sida finns bara ${odd ? 'udda' : 'jämna'} nummer. Vilka är större än ${a} och mindre än ${b}?`,
-        ) +
+        'Ringa in alla husnummer som passar båda ledtrådarna.',
+        text(`Numret ska vara ${odd ? 'udda' : 'jämnt'}. Det ska vara större än ${a} och mindre än ${b}.`) +
           row(cards) +
           line,
         valid.join(', '),
@@ -57,14 +55,14 @@
       const ordinal = ['första', 'andra', 'tredje', 'fjärde', 'femte', 'sjätte', 'sjunde'][k - 1];
       return q(
         `Ringa in lägrets ${ordinal} dag.`,
-        text('Här är lägrets alla dagar. Börja från vänster.') +
+        text('Rutorna visar datumen för lägret. Första dagen står längst till vänster.') +
           svg(
             n * 36 + 10,
             58,
             repeat(n, (i) => rect(5 + i * 36, 9, 36, 38) + label(23 + i * 36, 34, start + i, 18)),
             'Lägerdagar i datumordning',
           ) +
-          text('Hur många lägerdagar är kvar sedan?') +
+          text('Hur många lägerdagar är kvar efter dagen du ringat in?') +
           line,
         `Den ${start + k - 1} i månaden. ${n - k} kvar.`,
         `Räkna datumet ${start} som dag ett. Efter dag ${k} återstår ${n} − ${k} dagar.`,
@@ -84,7 +82,7 @@
       const n = base + 10 * a + b,
         m = base + 10 * b + a;
       return q(
-        'Byt plats på tiotal och ental.',
+        'Byt plats på tiotalssiffran och entalssiffran.',
         eq(n) +
           text(`Vad är siffran ${a} värd före och efter bytet? Dela upp det nya talet i talsorter.`) +
           line +
@@ -127,9 +125,9 @@
         n = int(2, 4 + level),
         k = level === 2 ? int(1, 3) : 1;
       return q(
-        'Ringa in din del av bären.',
+        'Varje rad visar bären på en tårtbit. Ringa in din del.',
         text(
-          `${d * n} bär delas lika på ${d} bitar. Hur många bär får du på ${k} ${k === 1 ? 'bit' : 'bitar'}?`,
+          `${d * n} bär delas lika på ${d} tårtbitar. Du får ${k} ${k === 1 ? 'bit' : 'bitar'}. Hur många bär får du totalt?`,
         ) +
           svg(
             230,
@@ -218,12 +216,12 @@
       return q(
         'Hur långt går roboten?',
         text(
-          `En robot går ${n} steg på ${step} cm var. Lo gissar att den går ${guess} cm totalt. Hur långt från rätt svar är Los gissning? Är skillnaden mindre än ett steg?`,
+          `En robot går ${n} steg på ${step} cm var. Lo gissar att den går ${guess} cm totalt. Hur många cm skiljer det mellan gissningen och rätt svar? Är det mindre än ett steg?`,
         ) +
           line +
           line,
-        `${close ? 'Ja' : 'Nej'}, ${value} cm.`,
-        `${n} × ${step} = ${value}. Skillnaden är ${Math.abs(guess - value)} cm. Jämför med steglängden ${step} cm.`,
+        `Roboten går ${value} cm. Felet är ${Math.abs(guess - value)} cm.`,
+        `${n} × ${step} = ${value}. Felet är ${close ? 'mindre' : 'större'} än ett steg på ${step} cm.`,
       );
     },
     'uppskatta rimlighet',
@@ -241,7 +239,9 @@
         b = warm ? to : -to;
       return q(
         'Hur många grader ändrades temperaturen?',
-        text(`Först var det ${a} °C, sedan ${b} °C. Rita vägen via noll. Blev det varmare eller kallare?`) +
+        text(
+          `Först var det ${a} °C, sedan ${b} °C. Markera båda temperaturerna. Rita en pil från den första till den andra. Blev det varmare eller kallare?`,
+        ) +
           svg(260, 50, path('M8 16H252M130 9v14') + label(130, 42, 0), 'Tallinje med noll i mitten') +
           line,
         `${from + to} grader ${warm ? 'varmare' : 'kallare'}.`,
@@ -262,7 +262,9 @@
       return q(
         'Fyll i täljaren så att bråken blir lika stora.',
         eq(`${n}/${d} = ___/${m * d}`) +
-          text('Hur många nya delar motsvarar en gammal del? Visa med en bild eller en beräkning.') +
+          text(
+            'Hur många delar i bråket till höger motsvarar en del i bråket till vänster? Visa med en bild eller en beräkning.',
+          ) +
           line,
         `${n * m}/${d * m}`,
         `Varje del blir ${m} nya. Multiplicera både ${n} och ${d} med ${m}.`,
@@ -288,7 +290,7 @@
         text(
           `Mio hoppade ${fmt(first ? mark : other)} m och Lo ${fmt(first ? other : mark)} m. Dela upp båda längderna i hela meter, tiondelar och hundradelar.`,
         ) +
-          text(level ? 'Hur många cm skiljer det?' : 'Skriv också med två decimaler.') +
+          text(level ? 'Hur många cm skiljer det?' : 'Skriv också båda längderna med två decimaler.') +
           line,
         `${first === mark > other ? 'Mio' : 'Lo'}. ${Math.abs(mark - other)} cm skiljer.`,
         `${fmt(mark)} = ${a} + 0,${t} + 0,0${u}. ${fmt(other)}0 har noll hundradelar.`,
@@ -335,7 +337,7 @@
         wrong = `${n} × (${price} + ${fee})`,
         once = pick([true, false]);
       return q(
-        'Vilket uttryck passar? Räkna ut båda.',
+        'Vilket uttryck visar hela priset med avgift? Räkna ut både A och B.',
         text(
           `${n} biljetter kostar ${price} kr styck. Avgiften är ${fee} kr ${once ? 'för hela köpet' : 'per biljett'}.`,
         ) +
@@ -364,9 +366,9 @@
       const guess = Math.round(x / precision) + Math.round(y / precision);
       return extra(
         q(
-          'Kan båda skickas i samma paket?',
+          'Kan sakerna skickas ihop? Räkna bara deras vikt.',
           text(
-            `Gränsen är ${limit} kg. Sakerna väger ${num(x / precision)} kg och ${num(y / precision)} kg. Avrunda till hela kg först. Visa sedan den exakta summan skriftligt.`,
+            `Paketet får väga högst ${limit} kg. Vikterna är ${num(x / precision)} kg och ${num(y / precision)} kg. Avrunda varje vikt till hela kg och addera. Visa sedan den exakta summan.`,
           ) +
             (level ? text('Ger överslaget samma beslut?') : '') +
             line,
@@ -416,7 +418,7 @@
         'Stämmer förslaget? Rätta om det behövs.',
         eq(`${a} + ☆ = ${right}`) +
           text(
-            `Lo föreslår att ☆ är ${guess}. Räkna vänster sida med det talet. Vilket tal ger lika värde?`,
+            `Lo föreslår att ☆ är ${guess}. Sätt in talet i stället för ☆. Blir båda sidor lika mycket värda?`,
           ) +
           line,
         `${delta ? 'Nej' : 'Ja'}, ☆ = ${v}.`,
@@ -437,10 +439,10 @@
         a = int(1, 6 + level * 5),
         b = a + step * 4;
       return q(
-        'Hoppen är lika stora. Fyll i luckorna.',
+        'Talen ökar lika mycket varje gång. Fyll i luckorna.',
         text(`${a}　___　${a + step * 2}　___　${b}`) +
           text(
-            `Hur stora är hoppen? Gör en egen följd med ${5 + level} tal från ${a}. Välj en annan hopplängd och skriv din regel.`,
+            `Hur stora är hoppen? Skriv en ny följd med totalt ${5 + level} tal. Börja med ${a}. Välj en annan hopplängd och skriv din regel.`,
           ) +
           line +
           line,
@@ -540,9 +542,9 @@
         a = int(h + 1, h + 4),
         b = a + level + 1;
       return q(
-        'Skriv omkretsen med x.',
+        'Skriv ett uttryck med x för ramens omkrets.',
         text(
-          `En ram är ${h} cm hög. Bredden x kan ändras. Rita ramen. Vad blir omkretsen när x är ${a} cm? Och när x är ${b} cm?`,
+          `En rektangulär ram är ${h} cm hög och x cm bred. Skissa ramen. Vad blir omkretsen när x är ${a} cm? Och när x är ${b} cm?`,
         ) +
           line +
           line,
@@ -599,7 +601,7 @@
               label(80, 54, '★', 18),
             'Stjärna i mitten av nio rutor',
           ) +
-          (level === 2 ? text('Beskriv vägen tillbaka till stjärnan.') : line),
+          (level === 2 ? text('Beskriv vägen från pricken tillbaka till stjärnan.') : line),
         level
           ? `Pricken är ${v} och till ${side} om stjärnan.`
           : `Figuren är ${v === 'under' ? 'ovanför' : 'under'} pricken.`,
@@ -656,7 +658,7 @@
         'Vilka kan stå mitt i ett torn?',
         row(things) +
           text(
-            'Det behövs en plan yta både upptill och nedtill. Ringa in alla som passar. Förklara vad som händer med de andra.',
+            'Det behövs en plan yta både upptill och nedtill. Ringa in alla som passar. Skriv ”ingen” om ingen passar. Förklara ditt val.',
           ) +
           line,
         valid.join(' och ') || 'Ingen av dem.',
@@ -728,7 +730,7 @@
       return practical(
         q(
           'Vågen är i balans. Vad väger paketet?',
-          text('Gissa först. Jämför sedan med vikterna.') + balance + line,
+          text('Gissa först. Räkna sedan ut paketets vikt i gram.') + balance + line,
           `${a + b + extra} g`,
           `Båda sidor väger lika mycket. Lägg ihop ${weights.join(' + ')} gram.`,
         ),
@@ -761,7 +763,7 @@
       );
       return practical(
         q(
-          'Hur många dl fattas till målet?',
+          'Hur många dl behöver du hälla i för att nå målstrecket?',
           text('Gissa först. Läs av vattenytan och målet.') + jug + line,
           `${step * (target - fill)} dl`,
           `Målet är ${target * step} dl. Nu finns ${fill * step} dl. Ta skillnaden.`,
@@ -785,7 +787,7 @@
       return practical(
         q(
           'Vilket varv gick snabbast?',
-          text('Uret går hela tiden. Gissa först. Hur lång tid tog varje varv?') +
+          text('Klockan går utan att nollställas. Gissa först. Räkna sedan ut tiden för varje varv.') +
             svg(
               264,
               68,
@@ -819,8 +821,8 @@
       const n = int(2, 4 + level),
         ratio = level === 2 ? 3 : 2;
       return q(
-        'Mät samma sträcka i fot och steg.',
-        text(`Ett steg är ${ratio} fotlängder för Kim. De långa strecken visar stegen.`) +
+        'Hur lång är hela sträckan i steg och i fotlängder?',
+        text(`Ett steg för Kim är ${ratio} fotlängder. Mellan två långa streck är det ett steg.`) +
           svg(
             260,
             62,
@@ -830,7 +832,7 @@
               ),
             'Sträcka med långa och korta streck',
           ) +
-          text('Hur många steg? Hur många fotlängder?') +
+          text('Räkna mellanrummen från första till sista strecket.') +
           line,
         `${n} steg och ${n * ratio} fotlängder.`,
         `Räkna mellanrummen. Ett steg motsvarar ${ratio} små mellanrum. Fötter kan vara olika långa.`,
@@ -849,7 +851,7 @@
       return q(
         'Rita trappan i två storlekar.',
         text(
-          `Trappan har två steg. Gå ${squares(a)} åt höger och ${b} upp per steg. Rita igen med dubbla längder.${level === 2 ? ' Hur halverar du tillbaka?' : ''}`,
+          `Börja nedtill. Rita två trappsteg, vart och ett ${squares(a)} åt höger och ${b} uppåt. Rita sedan två steg med dubbel bredd och höjd.${level === 2 ? ' Hur halverar du tillbaka?' : ''}`,
         ) + grid(6 * a + 2, 4 * b + 1),
         `Stora steg går ${2 * a} åt höger och ${2 * b} upp.`,
         'Börja nedtill. Dubbla varje längd i båda riktningarna. Dela alla längder med två för att få ursprunget.',
@@ -870,7 +872,7 @@
         repeat(6, (i) => path(`M12 ${5 + 24 * i}h192`));
       return q(
         'Gör draken symmetrisk.',
-        text('Var går spegellinjen på en flygdrake? Rita andra halvan kring den streckade linjen.') +
+        text('Den streckade linjen är spegellinjen. Rita den andra halvan till höger.') +
           svg(
             216,
             130,
@@ -892,9 +894,9 @@
       const side = level + 2,
         len = int(side + 1, 8 + level);
       return q(
-        'Rita ett vikmönster till tältet.',
+        'Skissa ett vikmönster för hela tältet.',
         text(
-          `Gavlarna är två liksidiga trianglar med sidan ${side} m. Tältet är ${len} m långt och har golv. Vilka ytor behövs? Skissa fritt.`,
+          `Gavlarna är två liksidiga trianglar med sidan ${side} m. Tältet är ${len} m långt och har golv. Ta med alla ytor och skriv deras mått. Skissen behöver inte vara skalenlig.`,
         ) + grid(13, 7),
         `2 trianglar och 3 rektanglar på ${side} × ${len} m.`,
         'Lägg rektanglarna sida vid sida längs långsidorna. Rita en triangel vid varje kortsida av den mittersta.',
@@ -915,7 +917,9 @@
         path(`M125 112l${91 * Math.cos((v * Math.PI) / 180)} ${-91 * Math.sin((v * Math.PI) / 180)}`);
       return q(
         'Är vinkeln mindre än, lika med eller större än 90°?',
-        text('Gissa. Läs sedan av båda strålarna. Små steg är 5°.') +
+        text(
+          'Gissa först. Läs av båda strålarna på samma skala. Räkna ut vinkeln mellan dem. Ett steg är 5°.',
+        ) +
           svg(250, 123, degrees(false) + ray(a) + ray(b) + dot(125, 112, 3), 'Två strålar och en gradskala') +
           line,
         `${b - a}°. ${b - a === 90 ? 'Rät' : b - a > 90 ? 'Trubbig' : 'Spetsig'} vinkel.`,
@@ -962,7 +966,7 @@
       return q(
         'Hur långt staket behövs runt båda parkerna tillsammans?',
         text(
-          `Två rektangulära parker är ${w * h} m² var och ${h} m breda. De delar en sida på ${h} m. Rita dem. Varje ruta är 1 m². Uppskatta först. Räkna sedan.`,
+          `Två rektangulära parker är ${w * h} m² var och ${h} m breda. De delar en sida på ${h} m. Rita dem. En ruta är 1 m². Uppskatta och beräkna bara ytterkanten.`,
         ) + grid(2 * w + 2, h + 2),
         `${2 * (2 * w + h)} m.`,
         `Varje park är ${w} m lång. Hela rektangeln är ${2 * w} × ${h} m. Räkna inte skarven i mitten.`,
@@ -993,7 +997,7 @@
       return q(
         'Rita alla symmetrilinjer.',
         svg(256, 112, sets.map(draw).join(''), 'Två kvadrater med markerade hörn') +
-          text('Prickarna måste också speglas rätt. Har båda lika många linjer?'),
+          text('Speglingen ska passa både kvadraten och prickarna. Har figurerna lika många symmetrilinjer?'),
         `${count(sets[0])} till vänster och ${count(sets[1])} till höger.`,
         'Pröva lodrätt, vågrätt och båda diagonalerna. En prick på linjen speglas i sig själv.',
       );
@@ -1012,7 +1016,7 @@
       return q(
         'Rita stigen i mindre skala.',
         text(
-          `En ruta på kartan motsvarar ${unit} m i verkligheten. Stigen går ${x * unit} m åt höger och ${y * unit} m uppåt. Rita från pricken. Hur många rutor går du?`,
+          `En sida på en ruta motsvarar ${unit} m i verkligheten. Stigen går ${x * unit} m åt höger och ${y * unit} m uppåt. Börja vid pricken. Hur många rutor lång är hela stigen?`,
         ) + grid(7, 5, true),
         `${x} åt höger, ${y} uppåt. Totalt ${x + y} rutor.`,
         `Dela varje verklig längd med ${unit} för att få längden på kartan.`,
@@ -1033,9 +1037,9 @@
       const w = a - Number(c === 'vit'),
         k = b - Number(c === 'svart');
       return q(
-        'Vilken färg är troligast nu?',
+        'Jämför chanserna efter att en kula tagits bort.',
         text(
-          `I en påse finns ${a} vita och ${b} svarta kulor. Ta bort en ${c} kula. Rita det som är kvar. Du drar en kula utan att titta. Är det lika stor chans för båda färgerna?`,
+          `I en påse finns ${a} vita och ${b} svarta kulor. Ta bort en ${c} kula. Rita det som är kvar. Du drar utan att titta. Är vit eller svart troligast, eller är chansen lika stor?`,
         ) +
           line +
           line,
@@ -1057,9 +1061,9 @@
         roll = int(1, 6);
       const fixed = here + bonus === target;
       return q(
-        'Hur kan du landa exakt på målet med ett enda drag?',
+        'Vilket drag ger störst chans att landa exakt på målet?',
         text(
-          `Du står på ${here}. Målet är ${target}. Välj ett säkert hopp på ${bonus} steg eller ett tärningskast med 1 till 6 steg. Vad väljer du? Varför? Når du målet med ett kast på ${roll}?`,
+          `Du står på ${here}. Målet är ${target}. Välj ett säkert hopp på ${bonus} steg eller ett tärningskast med 1 till 6 steg. Förklara ditt val. Träffar du målet om du slår ${roll}?`,
         ) + line,
         fixed ? 'Välj det säkra hoppet.' : 'Välj tärningen.',
         `Det behövs ${target - here} steg. ${fixed ? 'Hoppet träffar säkert.' : 'Bara ett kast av sex träffar.'} Kastet ${roll} ${here + roll === target ? 'träffar' : 'missar'} målet.`,
@@ -1087,7 +1091,7 @@
         q(
           'Skog eller park? Visa rösterna.',
           text(entries.join('  ')) +
-            text('S är skog. P är park. Fyll en ruta per röst från vänster. Hur stor är skillnaden?') +
+            text('S är skog. P är park. Fyll en ruta per röst från vänster. Hur många röster skiljer det?') +
             svg(280, 70, bars, 'Två rader för staplar'),
           `Skog ${a}, park ${b}. ${a === b ? 'Oavgjort.' : `${a > b ? 'Skog' : 'Park'} fick ${Math.abs(a - b)} ${Math.abs(a - b) === 1 ? 'röst' : 'röster'} fler.`}`,
           `Kontrollera att det blir ${n} röster. Jämför staplarnas längd.`,
@@ -1147,7 +1151,7 @@
         q(
           'Antalet förluster är fel i ett av spelen. Rätta felet.',
           text(
-            `Tärningen har sex sidor. Högst ${left} i A och högst ${right} i B ger förlust. Vilket spel är säkrast i längden?`,
+            `Tärningen har sex sidor. Högst ${left} i A och högst ${right} i B ger förlust. I vilket spel är risken att förlora minst per kast?`,
           ) +
             text(`A　${a.join(' ')}　→ ${report('A', x)}`) +
             text(`B　${b.join(' ')}　→ ${report('B', y)}`) +
@@ -1170,9 +1174,9 @@
       const n = int(2, 3 + level),
         m = int(2, 3 + level);
       return q(
-        'Rita ett träd över resvägarna.',
+        'Rita ett träddiagram med en gren för varje buss och sedan en för varje tåg.',
         text(
-          `Till torget går ${n} olika bussar. Därifrån går ${m} olika tåg. Para varje buss med varje tåg. Hur många resvägar finns? Ett tåg ställs in. Hur många finns kvar?`,
+          `Till torget går ${n} olika bussar. Därifrån går ${m} olika tåg. Para varje buss med varje tåg. Hur många resvägar finns? Ett tåg ställs in. Hur många resvägar finns kvar?`,
         ) +
           line +
           line,
@@ -1192,7 +1196,7 @@
       return q(
         'Hur många nya par får klubben?',
         text(
-          `${n} barn bildar alla möjliga par. Varje par räknas en gång. Ett nytt barn kommer. Lista paren som tillkommer. Hur många par fanns före och efter?`,
+          `I klubben finns ${n} barn. Ett nytt barn börjar. Ge varje barn en bokstav. Lista de nya paren. Hur många olika par kan bildas före och efter? Räkna varje par en gång.`,
         ) +
           line +
           line,
@@ -1249,7 +1253,7 @@
         'Vilka två tal ska stå på skyltarna?',
         row(values) +
           text(
-            'En skylt visar medianen och en visar typvärdet. Sortera poängen. Skriv båda skyltarna och förklara skillnaden.',
+            'En skylt visar medianen och en visar typvärdet. Sortera poängen. Skriv rätt tal på varje skylt. Förklara hur du hittade de två talen.',
           ) +
           line +
           line,
@@ -1273,7 +1277,7 @@
       return q(
         'Samla egna data.',
         text(
-          `Rita 1 till ${cap} prickar i varje ruta. Räkna och skriv antalen. Välj median, typvärde eller medelvärde. Räkna ut det. Varför passar ditt mått?`,
+          `Rita minst 1 och högst ${cap} prickar i varje ruta. Skriv antalet för varje ruta. Välj median, typvärde eller medelvärde. Räkna ut det. Varför passar ditt mått?`,
         ) +
           svg(
             280,
@@ -1354,7 +1358,7 @@
         'Läs av punkten och skriv koordinaterna.',
         svg(245, 168, '<g transform="translate(0 18)">' + picture + '</g>', 'Punkt på graderade axlar') +
           text(
-            `Gå ${squares(dx)} åt höger och ${dy} uppåt. Rita punkten där och skriv de nya koordinaterna.`,
+            `Från punkten går du ${squares(dx)} åt höger och ${dy} uppåt. Markera och skriv de nya koordinaterna.`,
           ),
         `(${x * step}, ${y * step}) blir (${(x + dx) * step}, ${(y + dy) * step}).`,
         `Varje ruta motsvarar ${step} steg på båda axlarna. Läs först x och sedan y.`,
@@ -1371,9 +1375,9 @@
       const speed = int(1, 3 + level),
         t = int(2, 3 + level);
       return q(
-        'Rita hur mycket av ljuset som brunnit upp.',
+        'Rita en graf över hur många centimeter som brunnit upp.',
         text(
-          `Efter ${t} timmar har ${t * speed} cm brunnit upp. Ljuset brinner lika fort i 6 timmar. Rita axlar med timmar och cm. Välj skala. Visa 0 till 6 timmar.`,
+          `Efter ${t} timmar har ${t * speed} cm brunnit upp. Ljuset brinner lika fort i 6 timmar. Visa 0 till 6 timmar på x-axeln och antal cm på y-axeln. Välj skala.`,
         ) + grid(10, 8),
         `Efter 6 timmar har ${speed * 6} cm brunnit upp.`,
         `En linje från (0, 0) till (6, ${6 * speed}). En ruta kan visa 1 timme åt höger och ${speed} cm uppåt.`,

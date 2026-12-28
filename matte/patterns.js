@@ -45,7 +45,9 @@
       'Upprepat mönster med en lucka',
     );
     return q(
-      hole === length - 1 ? 'Rita nästa figur.' : 'Rita figuren som saknas.',
+      p === 0
+        ? 'Två figurer upprepas. Rita nästa figur.'
+        : 'En grupp med två eller tre figurer upprepas. Rita figuren som saknas.',
       pic + line,
       shapes[seq[hole % seq.length]],
       'Visa vilken del som upprepas.',
@@ -61,7 +63,7 @@
       const ns = Array.from({ length: 5 }, (_, i) => start + i * step);
       if (p >= 2 && pick([true, false])) ns.reverse();
       return q(
-        'Fyll i talen. Stegen är lika stora.',
+        'Skriv nästa tal. Stegen är lika stora.',
         eq(ns.slice(0, 4).join('   ') + '   ' + b),
         ns[4],
         `${ns[0] < ns[1] ? 'Öka' : 'Minska'} med ${step}.`,
@@ -91,7 +93,7 @@
       c = int(1, max[p]),
       r = a + c + pick([-1, 0, 0, 1]);
     return q(
-      'Ringa in rätt ord.',
+      'Är båda sidor lika mycket värda? Ringa in Sant eller Falskt.',
       eq(`${r} = ${a} + ${c}`) + text('Sant　　　Falskt'),
       r === a + c ? 'Sant' : 'Falskt',
       `${a} + ${c} = ${a + c}`,
@@ -115,7 +117,7 @@
       'Tomma rutor ovanför två tal var',
     );
     return q(
-      'Börja nerifrån. Skriv summan av de två talen precis under varje ruta.',
+      'Börja nerifrån. I varje tom ruta skriver du summan av de två talen precis under.',
       fig,
       rows === 2 ? l : `${l} och ${r}. Överst ${l + r}.`,
       'Börja nerifrån.',
@@ -125,7 +127,9 @@
     const a = int(1, max[p]),
       c = int(1, max[p]);
     return q(
-      p >= 3 ? 'Vad är figurerna värda?' : 'Vad är cirkeln värd?',
+      p >= 3
+        ? 'Vilka tal står cirkeln och triangeln för? Alla cirklar har samma värde.'
+        : 'Båda cirklarna står för samma tal. Vilket?',
       eq(`○ + ○ = ${a * 2}`) + (p >= 3 ? eq(`○ + △ = ${a + c}`) + eq(`○ = ${b}　△ = ${b}`) : eq(`○ = ${b}`)),
       p >= 3 ? `○ = ${a}, △ = ${c}` : a,
       'Två lika stora delar. Börja med hälften.',
@@ -215,7 +219,7 @@
         }) + `<path stroke-width="4" d="M130 2v104"/>`,
         'Rutnät med en lodrät spegellinje',
       );
-    return q('Färglägg spegelbilden.', draw(false), draw(true));
+    return q('Den tjocka linjen är en spegel. Måla spegelbilden på höger sida.', draw(false), draw(true));
   });
   space('robot', 'Robotens väg', 1, ({ p, int, shuffle }) => {
     const size = [3, 4, 4, 5, 5, 5][p],
@@ -247,7 +251,11 @@
           ),
         'Rutnät och pilar. Läs en rad i taget.',
       );
-    return q('Börja vid pricken. Gå en ruta per pil. Sätt ett kryss där du hamnar.', draw(false), draw(true));
+    return q(
+      `Börja vid pricken. Gå en ruta per pil.${steps.length > 4 ? ' Läs en rad i taget uppifrån.' : ''} Kryssa sista rutan.`,
+      draw(false),
+      draw(true),
+    );
   });
   space('scale', 'Förstoring', 3, ({ p, int }) => {
     const w = int(p >= 4 ? 2 : 1, p === 2 ? 3 : 4),
@@ -265,7 +273,7 @@
         'Rektangel och ett rutnät',
       );
     return q(
-      'Rita en rektangel som är dubbelt så bred och dubbelt så hög.',
+      'Rita rektangeln i rutnätet till höger. Gör den dubbelt så bred och dubbelt så hög.',
       draw(false),
       draw(true),
       `${2 * w} rutor bred, ${2 * h} rutor hög.`,
@@ -288,8 +296,8 @@
         'Rektangel med mått',
       );
       return q(
-        `Uppskatta ${area ? 'arean' : 'omkretsen'}. Räkna sedan ut den.`,
-        fig + (p === 3 ? text(area ? 'Räkna rutorna.' : 'Lägg ihop alla fyra sidor.') : '') + line,
+        `Uppskatta ${area ? 'arean i cm²' : 'omkretsen i cm'}. Räkna sedan ut den med måtten i bilden.`,
+        fig + (p === 3 ? text(area ? 'Räkna rutorna.' : 'Lägg ihop de fyra sidlängderna.') : '') + line,
         area ? `${w * h} cm²` : `${2 * (w + h)} cm`,
         area ? `${w} × ${h}` : `${w} + ${h} + ${w} + ${h}`,
       );
@@ -331,13 +339,13 @@
       );
     if (p === 5)
       return q(
-        'Vilka koordinater har punkten?',
+        'Skriv punktens koordinater som (x, y).',
         draw(true) + line,
         `(${x}, ${y})`,
         'Läs först längs den vågräta axeln.',
       );
     return q(
-      `Markera (${x}, ${y}).` + (p === 3 ? ' Gå åt höger och sedan uppåt från noll.' : ''),
+      `Markera (${x}, ${y}).` + (p === 3 ? ' Börja vid noll. Gå först åt höger och sedan uppåt.' : ''),
       draw(false),
       draw(true),
     );

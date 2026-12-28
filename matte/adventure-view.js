@@ -106,8 +106,8 @@
             : plan.stage === 0
               ? 'Dra ett streck från start till mål.'
               : size === 3
-                ? 'Rita vägen. Peka på en ruta du inte får gå på och förklara varför.'
-                : 'Rita vägen utan att gå på samma ruta två gånger. Hur många rutor går du genom? Räkna med start och mål. ' +
+                ? 'Rita vägen från start till mål. Visa en förbjuden ruta och förklara varför.'
+                : 'Rita vägen från start till mål utan att gå på samma ruta två gånger. Hur många rutor, med start och mål? ' +
                   blank,
         )
       );
@@ -132,9 +132,9 @@
         })
         .join('');
       const prompt =
-        'Räkna ut vilka tal som hör till varje färg. Måla eller skriv färgens första bokstav i rutan.';
+        'Räkna ut vilka tal som hör till varje färg. Måla rutorna med de talen eller skriv färgens första bokstav.';
       return (
-        note(modeNote(friends) + prompt + ' Låt vita rutor vara tomma.') +
+        note(modeNote(friends) + prompt + ' Låt rutor för vitt vara omålade.') +
         grid(4, legend, 'legend') +
         grid(m.cells[0].length, cells, `pixels mosaic${plan.pixelSize}`) +
         explain(
@@ -210,10 +210,10 @@
         note(
           question +
             (simple
-              ? 'Räkna ut hur många stjärnor personen har.'
+              ? 'Räkna ut svaret på ledtråden. Vem har så många stjärnor?'
               : m.clues.length === 2
                 ? 'Hitta raden där både stjärnorna och poängen stämmer med dina svar.'
-                : 'Räkna först. Jämför varje svar med talen i rätt kolumn. Stryk de namn som inte passar.'),
+                : 'Jämför talen i varje kolumn med svaret på ledtråden. Alla tre villkor ska stämma.'),
         ) +
         table(['Namn', ...m.fields], rows) +
         paragraphs(m.clues.map(clue)) +
@@ -233,13 +233,15 @@
       const { a, b, sign, value } = facts[0];
       const actions = { '+': 'Lägg till', '−': 'Ta bort', '×': 'Multiplicera med', '÷': 'Dela med' };
       const action = friends ? `Ta ${a + value} minus talet som går in` : `${actions[sign]} ${b}`;
-      const clue = extra ? 'Maskinen gör samma två steg varje gång.' : 'Maskinen gör samma sak varje gång.';
+      const clue = extra
+        ? 'Maskinen gör samma två steg på varje rad.'
+        : 'Maskinen gör samma beräkning på varje rad.';
       const cell = (n, missing) => (missing ? (key ? `<b>${n}</b>` : blank) : n);
       return (
         note(
           key
             ? `<strong>${action}${extra ? ` och lägg sedan till ${extra}` : ''}.</strong> Så får du talet som kommer ut.`
-            : `${clue} Fyll i luckorna.`,
+            : `${clue} Jämför In och Ut på de färdiga raderna. Fyll i talen som saknas.`,
         ) +
         table(
           ['In', 'Maskin', 'Ut'],
@@ -257,7 +259,7 @@
             ? `<strong>Ut = ${rule}</strong>. De fetstilta talen fyller luckorna.`
             : 'Vad gör maskinen med talet? Berätta eller skriv.' +
                 ruled +
-                (plan.level === 2 ? 'Hitta på ett eget exempel. In ' + blank + '　 Ut ' + blank : ''),
+                (plan.level === 2 ? 'Gör en ny rad som följer regeln. In ' + blank + '　 Ut ' + blank : ''),
         )
       );
     },
@@ -272,17 +274,17 @@
         .join('');
       const win =
         n === 9
-          ? 'Tre i rad ger bingo, även snett.'
+          ? 'Tre kryss i rad ger bingo, även på snedden.'
           : n === 6
-            ? 'Bara tre i rad åt sidan ger bingo.'
-            : 'Två i rad åt sidan eller uppifrån och ner ger bingo.';
+            ? 'Tre kryss i samma vågräta rad ger bingo.'
+            : 'Två kryss i rad ger bingo, åt sidan eller uppifrån och ner.';
       const start =
         plan.guide && !key
           ? `Börja med den lösta uppgiften. Kryssa ${m.facts[0].value} på båda brickorna. `
           : '';
       return (
         note(
-          `${modeNote(friends)}Välj en ny uppgift i taget. Kryssa svaret på båda brickorna. Spelar ni två, ta varsin bricka och turas om att välja. ${win} Ropa <strong>”${t.call}!”</strong>`,
+          `${modeNote(friends)}Välj en ny uppgift under brickorna. Räkna och kryssa svaret på båda brickorna. Fortsätt tills det blir bingo. Spelar ni två? Ta varsin bricka och turas om att välja. ${win} Ropa <strong>”${t.call}!”</strong>`,
         ) +
         grid(2, boards, 'players') +
         grid(
@@ -293,7 +295,7 @@
         explain(
           start +
             'Vilken bricka får bingo först? Båda kan vinna samtidigt.' +
-            (plan.level === 2 && !key ? ' Förklara ett av era kryss.' : ''),
+            (plan.level === 2 && !key ? ' Förklara ett av kryssen.' : ''),
         )
       );
     },
@@ -341,7 +343,7 @@
             : ' Skriv rätt svar på de rader där roboten har fel.';
       const example = plan.guide && !key ? ' Första raden är ett exempel.' : '';
       return (
-        note(`Har roboten räknat rätt? Ringa in ja eller nej.${fix}${example}`) +
+        note(`Har roboten räknat rätt? Ringa in ja eller nej på varje rad.${fix}${example}`) +
         table(['Robotens svar', 'Stämmer det?', 'Rätta här'].slice(0, rows[0].length), rows) +
         explain(
           key
@@ -387,7 +389,7 @@
       };
       return (
         note(
-          `${modeNote(friends)}Räkna först. Ringa in en ruta i varje rad som du tycker skiljer sig från de andra. Förklara varför. Flera svar går bra!`,
+          `${modeNote(friends)}Skriv svaren. Välj ett svar i varje rad som skiljer sig från de andra. Ringa in det och förklara varför. Flera val går bra!`,
         ) +
         m.groups
           .map((g, i) => {
@@ -405,7 +407,7 @@
             ? 'Andra förslag går bra om barnet kan förklara vad som skiljer rutan från de andra.'
             : plan.guide || plan.short || plan.level === 2
               ? 'Kan du välja en annan ruta att ta bort? Förklara varför.' + (plan.short ? '' : ruled)
-              : 'Skriv fyra egna tal och förklara vilket som ska bort.' + ruled,
+              : 'Skriv fyra egna tal. Välj ett som skiljer sig från de andra och förklara varför.' + ruled,
         )
       );
     },
@@ -420,7 +422,7 @@
       return (
         note(
           modeNote(friends) +
-            'Fyll i svaren. De ändras lika mycket för varje rad. Vilket tal ska stå på sista raden?',
+            'Räkna ut svaren. De ökar eller minskar med samma steg hela tiden. Fortsätt mönstret i den sista svarsrutan.',
         ) +
         table(['Uppgift', 'Svar'], rows) +
         explain(
@@ -449,7 +451,7 @@
       if (plan.stage >= 1)
         tasks.push(
           ask(
-            'Hitta ett annat sätt att köpa två varor för samma summa som i fråga 1. Du får välja samma vara två gånger.',
+            'Köp två varor för samma summa som i fråga 1. Välj en annan kombination. Du får ta två av samma sort.',
             `Köp ${t.shop[1]} två gånger. ${b} + ${b} = ${cost} kr.`,
           ),
         );
@@ -522,7 +524,7 @@
       const moves = ['1 eller 2', '1, 2 eller 3', '1, 2, 3 eller 4'][k - 2];
       return (
         note(
-          `Börja på 0. Gå ${moves} steg i pilarnas riktning. Ringa in talet du landar på. Spelar du själv? Nå exakt 20 på så få drag som möjligt. Spelar ni två? Turas om. Den som når exakt 20 vinner!`,
+          `Starta på 0. Gå ${moves} steg längs pilarna. Ringa in talet du landar på. Spelar du själv? Nå exakt 20 på så få drag som möjligt. Spelar ni två? Turas om på samma bana. Fortsätt där den andra stannade. Den som når exakt 20 vinner!`,
         ) +
         repeat(
           plan.level + 1,
@@ -550,7 +552,7 @@
       const labels = ['Tusental', 'Hundratal', 'Tiotal', 'Ental'].slice(-m.digits);
       return (
         note(
-          'Använd varje kast en gång per rad. Spelar du själv? Skriv största möjliga tal på rad 1 och minsta på rad 2. Spelar ni två? Dölj kasten och visa ett i taget. Fyll varsin rad utan att flytta siffror. Störst tal vinner!',
+          'Använd varje kast en gång per rad. Spelar du själv? Skriv största möjliga tal på rad 1 och minsta på rad 2. Spelar ni två? Ta varsin rad. Dölj kasten och visa ett i taget. Båda skriver siffran i en tom ruta på sin rad. Flytta inga siffror. Störst tal vinner!',
         ) +
         m.rounds
           .map((rolls, i) => {

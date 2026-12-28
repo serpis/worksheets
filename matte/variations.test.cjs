@@ -91,7 +91,8 @@ function check(id, { prompt, body, answer, tip, tool }, level) {
       break;
     case 'stepSize':
       same(x, a * b);
-      same(answer.startsWith('Ja'), Math.abs(x - c) < b);
+      same(y, Math.abs(x - c));
+      same(tip.includes('mindre än ett steg'), y < b);
       break;
     case 'thaw':
       assert.ok(a * b < 0);
@@ -115,6 +116,7 @@ function check(id, { prompt, body, answer, tip, tool }, level) {
     case 'parcel':
       same(Math.round(100 * x), Math.round(100 * (b + c)));
       same(answer.startsWith('Ja'), x <= a);
+      if (x === a) assert.match(words, /högst/);
       same(help[0], Math.round(b) + Math.round(c));
       same(tip.includes('Samma'), x <= a === help[0] <= a);
       break;
@@ -280,10 +282,12 @@ function check(id, { prompt, body, answer, tip, tool }, level) {
     case 'removeBall': {
       const diff = a - b + (words.includes('en vit kula') ? -1 : 1);
       same(answer, diff === 0 ? 'Lika stor chans.' : diff > 0 ? 'Vit.' : 'Svart.');
+      if (diff === 0) assert.match(words, /lika stor/);
       break;
     }
     case 'dicePath':
       same(answer.includes('hoppet'), a + c === b);
+      if (a + c === b) assert.match(prompt, /störst chans/);
       same(tip.includes('missar'), a + values.at(-1) !== b);
       assert.ok(b - a <= 6);
       break;

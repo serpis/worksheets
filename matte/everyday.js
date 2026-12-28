@@ -48,7 +48,7 @@
                       : int(0, 59);
         const time = hhmm(h, m);
         return q(
-          draw ? `Rita visarna. Klockan är ${time}.` : 'Hur mycket är klockan?',
+          draw ? `Klockan är ${time}. Rita timvisaren och minutvisaren.` : 'Hur mycket är klockan?',
           clock(h, m, !draw) + (draw ? '' : line),
           draw ? clock(h, m, true) : time,
           draw
@@ -254,7 +254,9 @@
     );
     return q(
       'Du drar en kula ur påsen utan att titta.',
-      pic + text('Vilken färg är troligast? Eller är det lika stor chans för båda?') + line,
+      pic +
+        text('Är det mest troligt att få en mörk eller en vit kula? Eller är det lika stor chans?') +
+        line,
       a === n - a ? 'Lika stor chans' : a > n - a ? 'Mörk' : 'Vit',
       `${a} ${a === 1 ? 'mörk' : 'mörka'} och ${n - a} ${n - a === 1 ? 'vit' : 'vita'}.`,
     );
@@ -323,7 +325,7 @@
   puzzle('many', 'Två sätt att få samma summa', 1, ({ p, int }) => {
     const a = int(3, [6, 10, 20, 50, 100, 200][p]);
     return q(
-      `Vilka två tal blir ${a} tillsammans? Visa två olika sätt.`,
+      `Skriv två olika sätt att få ${a}. Noll går bra. Att byta plats på samma två tal räknas bara en gång.`,
       eq(`${b} + ${b} = ${a}`) + eq(`${b} + ${b} = ${a}`),
       `Till exempel 0 + ${a} och 1 + ${a - 1}`,
       'Andra lösningar går också bra.',
@@ -333,7 +335,7 @@
     const a = int(2, p === 3 ? 3 : p === 4 ? 4 : 5),
       c = int(2, p === 3 ? 4 : 6);
     return q(
-      'Hur många olika par kan du bilda?',
+      'Hur många olika par med en tröja och en keps kan du bilda?',
       text(
         `Till vänster finns ${a} tröjor och till höger ${c} kepsar. Dra streck mellan varje tröja och alla kepsar.`,
       ) +
@@ -421,13 +423,13 @@
     const sum = p >= 3 && (p === 4 || pick([true, false]));
     if (p === 5)
       return q(
-        'Lo vill läsa 30 sidor. Hur många sidor har Lo kvar?',
+        'Lo vill läsa 30 sidor på en vecka. Hur många sidor är kvar efter onsdagen?',
         fig + line,
         30 - ns.reduce((a, b) => a + b),
         `Läs först av alla tre dagarna.`,
       );
     return q(
-      sum ? 'Hur många sidor läste Lo totalt?' : `Hur många sidor läste Lo i ${names[day]}s?`,
+      sum ? 'Hur många sidor läste Lo under de tre dagarna?' : `Hur många sidor läste Lo i ${names[day]}s?`,
       fig + line,
       sum ? ns.reduce((s, n) => s + n, 0) : ns[day],
       sum ? ns.join(' + ') : 'Läs under rätt veckodag.',

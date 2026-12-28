@@ -181,6 +181,7 @@ function validate(t, q, p) {
     case 'round': {
       const m = prompt.includes('tusen') ? 1000 : prompt.includes('hundra') ? 100 : 10;
       same(x, Math.floor((a + m / 2) / m) * m);
+      if (a % m === m / 2) assert.match(prompt, /avrunda uppåt/i);
       break;
     }
     case 'roman': {
@@ -441,10 +442,15 @@ function validate(t, q, p) {
       same(x, expr.includes('+') ? a + b : a - b);
       assert.notEqual(x, c);
       break;
-    case 'many':
-      same(x + y, a);
-      same(z + numbers(ans)[3], a);
+    case 'many': {
+      const [u, v, w, k] = numbers(ans);
+      same(u + v, a);
+      same(w + k, a);
+      assert.notEqual(Math.min(u, v), Math.min(w, k));
+      if ([u, v, w, k].includes(0)) assert.match(prompt, /noll/i);
+      assert.match(prompt, /byta plats.*en gång/);
       break;
+    }
     case 'combos':
       same(x, a * b);
       break;

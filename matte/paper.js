@@ -91,7 +91,9 @@ Matte.paper = (() => {
       return {
         ...question(
           compare,
-          text(`Gissa först. ${hint} ${level ? 'Hur stor är skillnaden?' : 'Skriv båda måtten.'}`) +
+          text(
+            `Gissa först. ${hint} ${level ? 'Hur stor är skillnaden mellan A och B?' : 'Skriv båda måtten.'}`,
+          ) +
             drawing +
             line,
           `${a > b ? 'A' : 'B'} ${description}. A = ${a} ${unit}, B = ${b} ${unit}.`,
@@ -130,7 +132,7 @@ Matte.paper = (() => {
     const s = 238 / n;
     return {
       ...question(
-        `Hur många ${plural} är sträckan?`,
+        `Hur många ${plural} lång är den nedre raden?`,
         text(def) +
           svg(
             264,
@@ -140,7 +142,11 @@ Matte.paper = (() => {
               repeat(n, (i) => rect(13 + s * i, 40, s, 21)),
             'Ett mått och en sträcka att mäta',
           ) +
-          text(level ? `Räkna även i cm om varje ${unit} är ${cm} cm.` : 'Blir måttet lika långt för alla?') +
+          text(
+            level
+              ? `Räkna även i cm om varje ${unit} är ${cm} cm.`
+              : `Har alla människor lika långa ${plural}?`,
+          ) +
           line,
         `${n} ${plural}` + (level ? ` = ${n * cm} cm` : ''),
         level
@@ -216,7 +222,7 @@ Matte.paper = (() => {
           : `Sortera de ${n} kasten i udda och jämna tal.`,
         text(data.join(' · ')) +
           text(
-            `Fyll en ruta per ${words ? 'ord' : 'kast'} från vänster. Vilken rad blir längst, eller blir de lika långa?`,
+            `Fyll en ruta per ${words ? 'ord' : 'kast'}. Börja till vänster. Blir en rad längre? Vilken i så fall?`,
           ) +
           bars(labels, n),
         `${labels[0]} · ${a}. ${labels[1]} · ${n - a}.`,
@@ -243,10 +249,10 @@ Matte.paper = (() => {
     return {
       ...question(
         rule
-          ? 'Nora säger att man alltid får färre förluster i A. Har hon rätt?'
+          ? 'Nora gör lika många kast i A och B. Blir det alltid färre förluster i A?'
           : 'I vilket spel är risken att förlora störst vid ett kast?',
         text(
-          `Du kastar en vanlig tärning. Du förlorar om du slår högst ${left} i A eller högst ${right} i B. Ringa in alla förluster.`,
+          `Med en vanlig tärning förlorar du på högst ${left} i A och högst ${right} i B. Ringa in förlusterna i varje rad.`,
         ) +
           text(`A　${A.join(' · ')}`) +
           text(`B　${B.join(' · ')}`) +

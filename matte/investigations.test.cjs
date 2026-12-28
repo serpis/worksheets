@@ -106,8 +106,16 @@ function verify(id, task, level, grade) {
     }
     case 'arrows': {
       const [, x, y] = body.match(/<text x="([\d.]+)" y="([\d.]+)"/);
-      same(10.5 + (answer.match(/→/g) || []).length * 21, +x);
-      same(94.5 - (answer.match(/↑/g) || []).length * 21, +y - 5);
+      const routes = [...(answer + ' ' + tip).matchAll(/[→↑←↓]+/g)].map(([path]) => path);
+      same(routes.length, level === 2 ? 2 : 1);
+      same(new Set(routes).size, routes.length);
+      assert.match(words, /höger eller uppåt/);
+      for (const path of routes) {
+        assert.match(path, /^[→↑]+$/);
+        same(10.5 + (path.match(/→/g) || []).length * 21, +x);
+        same(94.5 - (path.match(/↑/g) || []).length * 21, +y - 5);
+      }
+      if (!level) assert.match(routes[0], /^→+↑+$/);
       break;
     }
     case 'model':
@@ -251,11 +259,21 @@ function verify(id, task, level, grade) {
         n = numbers(two);
       same(new Set([...m, ...n]).size, m.length + n.length);
       same(answer, m.length > n.length ? 'Kort A' : m.length < n.length ? 'Kort B' : 'Lika stor chans');
+      if (m.length === n.length) assert.match(prompt, /lika/);
+      const roll = ns.at(-1);
+      const winner = m.includes(roll) ? 'A' : n.includes(roll) ? 'B' : 'inget kort';
+      assert.ok(tip.includes(`Vid ${roll} får ${winner} poäng`));
+      if (winner === 'inget kort') assert.match(words, /inget kort/);
       break;
     }
     case 'garden': {
       same(x * y, a);
       same(z, 2 * (x + y));
+      if (level === 2) assert.match(words, /kortaste möjliga/);
+      else {
+        assert.match(words, /av dina odlingar/);
+        assert.match(answer, /Exempel/);
+      }
       for (let i = 1; i <= a; i++) if (!(a % i)) assert.ok(z <= 2 * (i + a / i));
       break;
     }

@@ -99,7 +99,7 @@
           : a + ' halvor'
         : (a === 1 ? 'en ' : a + ' ') + unit + 'del' + (a === 1 ? '' : 'ar');
     return q(
-      'Säg bråkets namn. Mellan vilka heltal ligger det?',
+      'Läs bråket högt. Fyll i närmaste heltal på båda sidor om bråket.',
       svg(
         260,
         82,
@@ -146,7 +146,7 @@
       const estimate = (Math.round(a / 10) + (sign === '+' ? 1 : -1) * Math.round(b / 10)) * 10;
       return tool(
         q(
-          'Avrunda båda talen till tiotal. Räkna på ett ungefär.',
+          'Avrunda båda talen till närmaste tiotal och räkna på ett ungefär.',
           eq(`${a} ${sign} ${b}`) +
             text('Överslag ______') +
             text('Räkna ut det exakta svaret. Jämför med överslaget.') +
@@ -196,7 +196,7 @@
           text(
             level === 0
               ? 'Skriv en summa med en term per siffra.'
-              : 'Skriv en term för varje siffra som inte är noll.',
+              : 'Skriv en summa med en term för varje siffra som inte är noll.',
           ) +
           line,
         [Math.floor(a / 10) * 10, a % 10, b / 10, c / 100].filter(Boolean).map(num).join(' + '),
@@ -223,7 +223,7 @@
               ? 'Gå först till noll och sedan vidare. Visa båda stegen.'
               : level === 1
                 ? 'Dela upp hoppet i två steg via noll.'
-                : 'Visa två steg och kontrollera med subtraktion.',
+                : 'Visa stegen till och från noll. Kontrollera med subtraktion.',
           ) +
           line,
         num(distance / 10),
@@ -248,7 +248,7 @@
         n = int(1, d - 1),
         price = 100 / d;
       return q(
-        'Skriv andelen som bråk, decimaltal och procent.',
+        'Hur stor andel av lotterna ger vinst? Svara med bråk, decimaltal och procent.',
         text(`${n === 1 ? 'En' : n} av ${d} lotter ger vinst.`) +
           (level === 0 ? text('Hur många av 100 är lika stor andel?') : '') +
           line +
@@ -282,7 +282,7 @@
           text(
             level === 0
               ? 'Delarna är lika stora. Addera täljarna.'
-              : 'Skriv bråken med samma nämnare. Är summan större än 1?',
+              : 'Skriv bråken med samma nämnare. Är summan mindre än, lika med eller större än 1?',
           ) +
           line,
         `${sum}/${d}${level ? (sum > d ? ' > 1' : sum === d ? ' = 1' : ' < 1') : ''}`,
@@ -330,12 +330,12 @@
         result = (amount * a) / (10 * d);
       return tool(
         q(
-          'Gör ett överslag. Räkna sedan ut svaret.',
+          'Avrunda dunkens volym till hela liter och gör ett överslag. Räkna sedan exakt.',
           text(
             `Du fyller ${a}/${d} av en dunk som rymmer ${num(amount / 10)} liter. Hur många liter blir det? Varför är svaret rimligt?`,
           ) + line,
           `${num(result)} liter`,
-          `Runda till ${whole} liter. Då blir delen ${(whole * a) / d} liter. Dela det exakta talet med ${d}${a > 1 ? ' och multiplicera med ' + a : ''}.`,
+          `Avrunda till ${whole} liter. Då blir delen ${(whole * a) / d} liter. Dela det exakta talet med ${d}${a > 1 ? ' och multiplicera med ' + a : ''}.`,
         ),
         'calculator',
       );
@@ -380,18 +380,14 @@
         dot(0.5 * s, 4.5 * s, 5) + label((w + 0.5) * s, (4.5 - h) * s + 5, '×', 20),
       );
       return q(
-        'Skriv pilar från prick till kryss. Testa vägen.',
+        'Rita pilar från pricken till krysset. Testa vägen.',
         text(
-          'En ruta per pil. ' +
-            [
-              'Gå åt höger först.',
-              'Förklara varje steg.',
-              'Visa två olika vägar med så få steg som möjligt.',
-            ][level],
+          'Varje pil visar en ruta åt höger eller uppåt. ' +
+            ['Gå först alla steg åt höger.', 'Förklara varje steg.', 'Visa två olika vägar.'][level],
         ) +
           grid +
           line,
-        '→'.repeat(w) + '↑'.repeat(h),
+        'Exempel ' + '→'.repeat(w) + '↑'.repeat(h),
         level === 2
           ? 'En annan väg är ' + '↑'.repeat(h) + '→'.repeat(w) + '.'
           : 'Låt någon annan följa pilarna. Går det att tolka dem på olika sätt?',
@@ -432,9 +428,9 @@
         fee = level ? int(5, 15) : 0,
         n = int(2, 5);
       return q(
-        'Skriv priset för x åk. Testa två värden på x.',
+        'Skriv ett uttryck för vad ett besök med x åk kostar.',
         text(
-          `Ett åk kostar ${a} kr.${fee ? ' Dessutom kostar inträdet ' + fee + ' kr.' : ''} Vad kostar ${n} åk och vad kostar ${n + 3} åk?`,
+          `Ett åk kostar ${a} kr.${fee ? ' Du betalar också ' + fee + ' kr i inträde en gång per besök.' : ''} Räkna ut priset för ${n} åk och för ${n + 3} åk.`,
         ) +
           line +
           line,
@@ -457,7 +453,7 @@
       const right = a * x + (level === 2 ? -b : b),
         left = (a === 1 ? '' : a) + 'x';
       return q(
-        'Gör samma sak på båda sidor. Visa varje steg.',
+        'Lös ekvationen. Visa vad du gör på båda sidor i varje steg.',
         eq(`${left} ${sign} ${b} = ${right}`) +
           (level === 0 ? text('Hur får du x ensamt?') : '') +
           line +
@@ -490,7 +486,7 @@
             shapes.map((v, i) => label(115 + places[i][0] * 64, 77 + places[i][1] * 50, v, 25)).join(''),
           'Figurer runt en kvadrat',
         ),
-        shapes.map((v, i) => v + ' ' + places[i][2]).join(', '),
+        shapes.map((v, i) => v + ' ' + places[i][2] + ' kvadraten').join(', '),
         'Låt barnet beskriva bilden för någon som ska rita den.',
       );
     },
@@ -558,12 +554,14 @@
         b = level ? int(a + 1, a + 2) : a,
         h = int(1, a - 1);
       return q(
-        'Rita ett vikmönster med sex sidoytor.',
+        'Rita ett vikmönster för en stängd låda med sex sidoytor.',
         text(`Lådans mått är ${a} × ${b} × ${h} cm. En ruta är 1 cm².`) +
           text(
-            ['Vilka sidoytor är kvadrater?', 'Vilka sidoytor är lika stora?', 'Hur stor är hela ytan?'][
-              level
-            ],
+            [
+              'Vilka sidoytor är kvadrater?',
+              'Vilka sidoytor är lika stora?',
+              'Hur stor area har alla sex sidoytor tillsammans?',
+            ][level],
           ) +
           grid(2 * (b + h), a + 2 * h),
         a === b ? 'Två kvadrater och fyra lika rektanglar' : 'Tre par lika stora sidoytor',
@@ -605,13 +603,13 @@
     ({ pick, level }) => {
       const item = pick(['ett fönster', 'en dörr', 'ett glas', 'en sked', 'en bok', 'en stol']);
       return q(
-        'Har din bild en symmetrilinje?',
+        'Undersök om din bild har en symmetrilinje.',
         text(`Rita ${item}. Kan du dra en linje så att halvorna blir spegelbilder av varandra?`) +
           text(
             [
               'Visa hur halvorna passar ihop.',
-              'Jämför detaljerna på sidorna.',
-              'Vad kan du ändra för att få en ny symmetrilinje?',
+              'Jämför detaljerna på var sida om linjen.',
+              'Visa hur du kan lägga till eller ta bort en symmetrilinje.',
             ][level],
           ) +
           line,
@@ -664,7 +662,7 @@
         'Uppskatta L-figurens area och omkrets. Räkna sedan ut båda.',
         text(
           'Varje ruta är 1 cm².' +
-            (level === 2 ? ' Hur ändras arean och omkretsen om du fyller i hörnet?' : ''),
+            (level === 2 ? ' Hur ändras båda måtten om du fyller i det saknade hörnet?' : ''),
         ) +
           board(a, h, s, `<g stroke-width="2.6" fill="#657da52b">${cut}</g>`) +
           line,
@@ -689,7 +687,7 @@
         ),
         a = int(2, 7);
       return q(
-        'Hur långt är det i verkligheten?',
+        'Hur lång är stigen i verkligheten?',
         text(`På en karta i skala 1∶${m * 100} är stigen ${a} cm lång.`) +
           text(
             ['1 cm på kartan motsvarar ' + m + ' m.', 'Svara i meter.', 'Svara i både meter och kilometer.'][
@@ -714,9 +712,9 @@
         limit = level === 2 ? 4 : undefined;
       return tool(
         q(
-          'Skriv ett program med pilar och antal steg.',
+          'Visa vägen runt rektangeln med pilar. Skriv antal steg vid varje pil.',
           text(
-            `Rita en rektangel, ${w} rutor bred och ${h === 1 ? 'en ruta' : h + ' rutor'} hög. Börja och sluta på pricken. ${limit ? 'Högst fyra pilar.' : '→&nbsp;2 betyder två steg åt höger.'}`,
+            `Rita den ${w} rutor bred och ${h === 1 ? 'en ruta' : h + ' rutor'} hög. Börja och sluta på pricken. ${limit ? 'Högst fyra pilar.' : '→&nbsp;2 betyder två steg åt höger.'}`,
           ) +
             grid(7, 5, true) +
             line,
@@ -798,12 +796,12 @@
         const obj = pick(items.split('|'));
         const compare =
           level === 0
-            ? 'Var gissningen nära?'
+            ? 'Jämför med din gissning.'
             : level === 1
               ? 'Hur stor blev skillnaden?'
               : grade <= 3
                 ? 'Gissa igen. Pröva en gång till.'
-                : `Byt även till ${next}.`;
+                : `Skriv också måttet i ${next}.`;
         const help =
           unit === 'cm²'
             ? 'Mät längd och bredd i cm och multiplicera.'
@@ -902,12 +900,12 @@
           ? `I en korg ligger ${a} päron och ${b} äpplen.`
           : `Ett päron kostar ${a} kr och ett äpple ${b} kr.`;
       return q(
-        'Hitta på en mattefråga.',
+        'Hitta på en fråga som går att besvara med hjälp av texten.',
         text(story) +
           text(
             [
               'Svara på din fråga. Hur kan du kontrollera svaret?',
-              'Använd båda talen. Lös och kontrollera.',
+              'Använd båda talen. Besvara frågan och kontrollera ditt svar.',
               'Frågan ska kräva två steg. Kan du lösa den på två sätt?',
             ][level],
           ) +
@@ -935,15 +933,15 @@
       const old = a + b,
         newTotal = old + (moved ? 0 : 1);
       return q(
-        'Har Sam rätt? Förklara varje steg.',
+        'Har Sam fler kulor totalt än förut? Förklara.',
         text(
-          `Sam har ${a} röda och ${b} blå kulor. ”Jag ${moved ? 'målar en blå kula röd' : 'får en ny röd kula'}. Nu har jag fler röda. Då har jag fler kulor totalt.”`,
+          `Sam har ${a} röda och ${b} blå kulor. ”Jag ${moved ? 'målar en blå kula röd' : 'får en ny röd kula'}. Nu har jag fler röda än förut. Då har jag fler kulor totalt.”`,
         ) +
           text(
             [
               'Rita före och efter.',
               'Jämför antalen före och efter.',
-              'När skulle slutsatsen bli den motsatta?',
+              `Hur kan Sam få fler röda kulor ${moved ? 'och fler kulor totalt' : 'utan att få fler kulor totalt'}?`,
             ][level],
           ) +
           line,
@@ -979,13 +977,13 @@
         others = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9].filter((v) => v !== m));
       const list = shuffle([m, m, ...others.slice(0, 3 + level), ...(level ? [m, others[0]] : [])]);
       return q(
-        'Vilket är typvärdet?',
+        'Vilket är typvärdet i listan?',
         text(list.join(' · ')) +
           text(
             [
               'Välj det tal som finns flest gånger.',
               'Hur många gånger finns det?',
-              'Byt ut ett tal så att det finns två typvärden.',
+              'Byt sedan ut ett tal så att listan får exakt två typvärden. Visa ditt byte.',
             ][level],
           ) +
           line,
@@ -1026,7 +1024,7 @@
       return q(
         'Rita en graf med meter på x-axeln och kronor på y-axeln.',
         text(
-          `Ett band kostar ${price} kr/m. Visa 0 till 4 m. Läs av priset för ${['2', '3', '2,5'][level]} m.`,
+          `Band kostar ${price} kr/m. Visa priset från 0 till 4 m. Läs av priset för ${['2', '3', '2,5'][level]} m.`,
         ) + board(7, 6, 19, ''),
         `${num(price * [2, 3, 2.5][level])} kr`,
         `Till exempel 1 m per ruta åt höger och ${price} kr per ruta upp. Dra en linje från (0, 0) till (4, ${4 * price}).`,
@@ -1050,7 +1048,7 @@
           repeat(5, (i) => label(i * 26, 121, i, 14) + label(-16, 109 - i * 26, unit * i, 14)),
       );
       return q(
-        `Vattnet rinner lika fort hela tiden. Hur många liter har runnit ut efter ${minutes} min?`,
+        `Grafen visar hur mycket vatten som runnit ut. Flödet är jämnt. Hur många liter har runnit ut efter ${minutes} min?`,
         svg(
           260,
           146,
@@ -1137,13 +1135,17 @@
       // Den femte löptiden ligger 5 × (steg + 1) över mitten.
       const mean = a + step + (step + 1);
       return q(
-        'Välj medelvärde eller median. Förklara ditt val.',
+        'Vad är en typisk varvtid? Välj medelvärde eller median. Motivera.',
         text(
-          `Fem varvtider i minuter är ${values.join(', ')}. Sista varvet tog extra tid för en paus. Vilken tid är typisk för ett vanligt varv?`,
+          `Varven tog ${values.slice(0, -1).join(', ')} och ${values.at(-1)} minuter. Löparen pausade på sista varvet.`,
         ) +
           (level === 0
             ? ''
-            : text(level === 1 ? 'Räkna ut båda måtten.' : 'Vad ändras om pausen blir fem minuter längre?')) +
+            : text(
+                level === 1
+                  ? 'Räkna ut båda måtten.'
+                  : 'Hur ändras båda måtten om pausen blir fem minuter längre?',
+              )) +
           line,
         `Medianen är ${a + step} min.`,
         `Medelvärdet är ${mean} min. Pausen höjer medelvärdet men flyttar inte mitten.${level === 2 ? ' Fem minuter till höjer medelvärdet med en minut.' : ''}`,
@@ -1162,7 +1164,7 @@
         s = 19;
       return q(
         'Jämför den skuggade triangeln med hela rektangeln.',
-        text('Låt varje ruta vara 1 cm². Uppskatta och räkna sedan ut triangelns area.') +
+        text('Varje ruta är 1 cm². Uppskatta först. Räkna sedan ut triangelns area.') +
           board(w, h, s, `<path d="M0 0V${h * s}H${w * s}Z" fill="#b9c9e6"/>`) +
           line,
         `${num((w * h) / 2)} cm²`,
@@ -1185,11 +1187,11 @@
       const cards = int(0, 1) ? [a, b] : [b, a],
         diff = cards[0].length - cards[1].length;
       return q(
-        'Vilket kort ger störst chans? Förklara.',
-        text('En vanlig tärning ger poäng om talet finns på kortet.') +
+        'Vilket kort ger störst chans till poäng? Kan det vara lika?',
+        text('Du får poäng om talet på tärningen finns på kortet. Förklara ditt val.') +
           text(`A　${cards[0].join(' · ')}`) +
           text(`B　${cards[1].join(' · ')}`) +
-          text(`Kastet blev ${roll}. Vilket kort får poäng, om något?`) +
+          text(`Kastet blev ${roll}. Fick A, B eller inget kort poäng?`) +
           line,
         diff ? (diff > 0 ? 'Kort A' : 'Kort B') : 'Lika stor chans',
         `A ger poäng på ${cards[0].length} av 6 möjliga kast, B på ${cards[1].length} av 6. Vid ${roll} får ${cards[0].includes(roll) ? 'A' : cards[1].includes(roll) ? 'B' : 'inget kort'} poäng.`,
@@ -1215,18 +1217,18 @@
       const [x, y] = pairs.at(-1),
         [a, b] = pairs.at(-2);
       return q(
-        'Rita två odlingar med olika sidlängder.',
-        text(`Varje odling är en rektangel på ${area} m². Rita längs rutornas kanter. En ruta är 1 m².`) +
+        'Rita två rektangulära odlingar med olika mått.',
+        text(`Varje odling ska vara ${area} m². Följ rutornas kanter. En ruta är 1 m².`) +
           text(
             [
-              'Vilken behöver minst staket?',
-              'Vilken har kortast omkrets? Visa hur du räknar.',
-              'Hur kort kan omkretsen bli?',
+              'Vilken av dina odlingar behöver minst staket runt om?',
+              'Vilken av dina odlingar har kortast omkrets? Visa hur du räknar.',
+              'Hitta den kortaste möjliga omkretsen bland alla rektanglar med den arean.',
             ][level],
           ) +
           grid(18, 9),
-        `${x} × ${y} m ger ${2 * (x + y)} m staket.`,
-        `Jämför med ${a} × ${b} m som kräver ${2 * (a + b)} m. Pröva alla faktorpar. När sidorna är så lika som möjligt blir staketet kortast.`,
+        `${level === 2 ? 'Kortast' : 'Exempel'} · ${x} × ${y} m ger ${2 * (x + y)} m staket.`,
+        `Jämför med ${a} × ${b} m som kräver ${2 * (a + b)} m.${level === 2 ? ' Pröva alla faktorpar. Ju närmare varandra sidlängderna är, desto kortare blir staketet.' : ' Bedöm de två odlingar barnet har ritat.'}`,
       );
     },
     'geometri area omkrets problemlösning',
@@ -1245,8 +1247,8 @@
         text('Rita en båge för varje tiotal och ett streck för varje ental.') +
           text(
             [
-              'Jämför med våra siffror.',
-              'Hur många tecken behövs nu och då?',
+              'Vilka tecken visar tiotalen i de två skrivsätten?',
+              'Räkna tecknen i båda skrivsätten. Hur många behövs i varje?',
               'Vad händer med värdet om du byter plats på våra siffror?',
             ][level],
           ) +
@@ -1268,7 +1270,7 @@
         duration = int(1, 3) * 10 + 20;
       const time = (m) => h + Math.floor(m / 60) + '.' + String(m % 60).padStart(2, '0');
       return q(
-        'Hitta på en fråga om tiderna. Lös den.',
+        'Hitta på en fråga som använder båda klockslagen. Besvara den.',
         text(`Badet öppnar kl. ${time(minutes)}. Simskolan börjar kl. ${time(minutes + duration)}.`) +
           text('Rita gärna en tidslinje för att kontrollera svaret.') +
           line +
@@ -1288,9 +1290,9 @@
       const n = level + 3,
         players = shuffle(names).slice(0, n);
       return q(
-        'Hur många olika lag med två personer kan ni bilda?',
+        'Hur många olika par kan du bilda av personerna i listan?',
         text(players.join(' · ')) +
-          text('Skriv alla par. Samma par i omvänd ordning räknas bara en gång.') +
+          text('Skriv alla par. En person kan ingå i flera par. Räkna varje par en gång, oavsett ordning.') +
           line +
           line,
         `${(n * (n - 1)) / 2} lag`,

@@ -53,7 +53,7 @@
   tal('ten', 'Fyll tiorutan', 1, ({ int }) => {
     const n = int(1, 9);
     return q(
-      'Rita en prick i varje tom ruta. Hur många prickar ritade du?',
+      'Rita en prick i varje tom ruta. Skriv hur många du lade till.',
       frame(n, 10) + eq(`${n} + ${b} = 10`),
       10 - n,
       'En prick i varje tom ruta.',
@@ -83,7 +83,7 @@
     ({ p, int }) => {
       const n = int(1, ranges[p] - 1);
       return q(
-        'Skriv talet före och talet efter.',
+        'Skriv talen precis före och efter talet i mitten.',
         eq(`${b}   ${n}   ${b}`),
         `${n - 1} och ${n + 1}`,
         'Ett mindre och ett större.',
@@ -241,7 +241,7 @@
       ),
       'Prickar i lika långa rader',
     );
-    return q(`Ringa in ${a}/${d} av ${d * n} prickar.`, dots, `${a * n} prickar`, `En rad är 1/${d}.`);
+    return q(`Ringa in ${a}/${d} av de ${d * n} prickarna.`, dots, `${a * n} prickar`, `En rad är 1/${d}.`);
   });
   tal(
     'equivalent',
@@ -303,7 +303,7 @@
       const m = pick(p === 3 ? [10] : p === 4 ? [10, 100] : [100, 1000]),
         n = m * int(1, 9) + int(1, m - 1);
       return q(
-        `Avrunda till närmaste ${{ 10: 'tiotal', 100: 'hundratal', 1000: 'tusental' }[m]}.`,
+        `Avrunda till närmaste ${{ 10: 'tiotal', 100: 'hundratal', 1000: 'tusental' }[m]}.${n % m === m / 2 ? ' Mitt emellan? Avrunda uppåt.' : ''}`,
         eq(`${n} ≈ ${b}`),
         Math.round(n / m) * m,
         'Mitt emellan avrundas uppåt.',
@@ -319,8 +319,8 @@
       'Vilket tal visar de romerska siffrorna?',
       text(
         p === 3
-          ? 'I = 1, V = 5. Ett I före V dras bort.'
-          : 'I = 1, V = 5, X = 10. Ett I före V eller X dras bort.',
+          ? 'I = 1, V = 5. Lägg ihop värdena. I direkt före V dras av i stället.'
+          : 'I = 1, V = 5, X = 10. Lägg ihop värdena. I direkt före V eller X dras av i stället.',
       ) + eq(`${roman} = ${b}`),
       n,
       'Jämför IV och VI på en urtavla med romerska siffror.',
@@ -429,7 +429,9 @@
         c,
         `${a} grupper med ${c} i varje. ${a} × ${c} = ${a * c}`,
         undefined,
-        support ? text('Hur många prickar i varje ruta?') + support : '',
+        support
+          ? text('Dela alla prickar lika mellan rutorna. Hur många blir det i varje ruta?') + support
+          : '',
       );
     },
     true,
@@ -501,7 +503,7 @@
       c = int(1, p ? 5 : 3),
       d = int(1, Math.min(a + c, 5));
     return q(
-      'Följ pilarna.',
+      'Räkna från vänster. Skriv svaret efter varje pil.',
       eq(`${a} <span class="arrow">+${c}<br>→</span> ${b} <span class="arrow">−${d}<br>→</span> ${b}`),
       `${a + c}, sedan ${a + c - d}`,
       'Utgå från det nya talet vid nästa pil.',
@@ -564,7 +566,7 @@
       const missing = parts[slot];
       parts[slot] = b;
       return q(
-        'Vilken talsort saknas? Fyll i värdet.',
+        'Fyll i talet som saknas i summan.',
         `<div class="eq${p === 5 ? ' longSum' : ''}">${total} = ${parts.join(' + ')} </div>`,
         missing,
         `Fyll i värdet av ${['entalen', 'tiotalen', 'hundratalen', 'tusentalen'][parts.length - slot - 1]}.`,
@@ -591,7 +593,7 @@
       'Platsvärden i övre raden och binära siffror i undre raden',
     );
     return q(
-      'Vilket tal är det?',
+      'Vilket tal visar den undre raden?',
       text(
         p === 3
           ? 'Lägg ihop talen ovanför ettorna.'
@@ -613,7 +615,7 @@
       'En indelad stapel med färgade delar',
     );
     return q(
-      p === 3 ? 'Hur många procent av bilden är färgade?' : 'Skriv andelen som bråk och procent.',
+      p === 3 ? 'Hur många procent av stapeln är färgade?' : 'Skriv den färgade delen som bråk och procent.',
       text(`Varje ruta är ${100 / n} %.`) + art + eq((p === 3 ? '' : `${b} / ${n} = `) + b + ' %'),
       `${(a * 100) / n} %`,
       `${a}/${n} = ${num(a / n)} = ${(a * 100) / n} %`,
