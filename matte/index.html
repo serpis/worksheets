@@ -21,6 +21,8 @@
     <link rel="stylesheet" href="curriculum.css" />
     <script defer src="curriculum.js"></script>
     <script defer src="curriculum-view.js"></script>
+    <script defer src="arithmetic.js"></script>
+    <script defer src="arithmetic-sheet.js"></script>
     <script defer src="app.js"></script>
   </head>
   <body>
@@ -40,9 +42,6 @@
         >Matteverkstan
       </div>
       <div class="topActions">
-        <button id="courseOpen" class="quiet" aria-label="Kursplan" title="Kursplan">
-          <i data-icon="book"></i><span>Kursplan</span>
-        </button>
         <button id="help" class="quiet" aria-label="Så funkar det">
           <i data-icon="help"></i><span>Så funkar det</span>
         </button>
@@ -52,16 +51,57 @@
     <main>
       <aside>
         <h1>Skapa arbetsblad</h1>
-        <div class="mode choices" id="mode" role="group" aria-label="Arbetssätt">
-          <button data-mode="trial"><i data-icon="spark"></i>Prova på</button>
-          <button data-mode="practice"><i data-icon="pencil"></i>Öva mer</button>
-          <button data-mode="adventure"><i data-icon="compass"></i>Äventyr</button>
+        <div class="entryLinks">
+          <button id="findOpen" class="outline">Sök uppgifter</button>
+          <button id="courseOpen" class="outline">Välj från kursplanen</button>
         </div>
-        <p class="hint" id="intro"></p>
         <section>
           <h2>Årskurs</h2>
           <div class="choices" id="grades" role="group" aria-label="Årskurs"></div>
         </section>
+        <div class="mode choices" id="mode" tabindex="-1" role="group" aria-label="Arbetssätt">
+          <button data-mode="trial"><i data-icon="spark"></i>Prova på</button>
+          <button data-mode="practice"><i data-icon="pencil"></i>Öva mer</button>
+          <button data-mode="arithmetic"><i data-icon="calc"></i>Räkneblad</button>
+          <button data-mode="adventure"><i data-icon="compass"></i>Äventyr</button>
+        </div>
+        <p class="hint" id="intro"></p>
+        <a class="outline full mobile" href="#preview">Visa arbetsblad ↓</a>
+        <div id="arithmetic" hidden>
+          <section>
+            <h2>Räknesätt</h2>
+            <div class="choices arithmeticOps" id="arithmeticOps">
+              <label><input type="checkbox" value="+"> Addition</label>
+              <label><input type="checkbox" value="-"> Subtraktion</label>
+              <label><input type="checkbox" value="*"> Multiplikation</label>
+              <label><input type="checkbox" value="/"> Division</label>
+            </div>
+            <div class="entryLinks">
+              <button class="link" data-operations="+-">Plus och minus</button>
+              <button class="link" data-operations="+-*/">Alla fyra</button>
+            </div>
+          </section>
+          <section class="arithmeticSettings">
+            <label id="limitSetting">Talgräns för plus och minus
+              <select id="arithmeticLimit">
+                <option>10</option><option>20</option><option>100</option><option>1000</option>
+              </select>
+            </label>
+            <p class="hint" id="arithmeticLimits"></p>
+            <label id="tableSetting">Tabell för gånger och delat
+              <select id="arithmeticTable"></select>
+            </label>
+            <label>Antal uppgifter
+              <select id="arithmeticCount">
+                <option>12</option><option selected>24</option><option>36</option>
+              </select>
+            </label>
+            <label id="stackSetting"><input id="arithmeticStack" type="checkbox"> Uppställning för plus och minus</label>
+            <label>Rubrik <input id="arithmeticTitle" maxlength="60" placeholder="Räkneblad"></label>
+            <p class="hint" id="arithmeticDistribution" role="status"></p>
+            <a href="../index.html">Fler inställningar i Uppgiftsgeneratorn</a>
+          </section>
+        </div>
         <div id="trial">
           <section>
             <h2>Urval</h2>
@@ -185,12 +225,13 @@
           </div>
           <button id="again" class="outline"><i data-icon="refresh"></i>Nya uppgifter</button>
         </div>
+        <a class="mobile backToSettings" href="#mode">↑ Till urvalet</a>
         <div id="summary" class="between">
           <span id="total" role="status"></span>
           <button id="coursePage" class="link">Vad tränas?</button>
           <div class="pager">
             <button id="prev" class="quiet" aria-label="Föregående sida"><i data-icon="left"></i></button>
-            <span id="pageCount"></span>
+            <button id="pageCount" class="link" aria-label="Välj sida"></button>
             <button id="next" class="quiet" aria-label="Nästa sida"><i data-icon="right"></i></button>
           </div>
         </div>
@@ -205,6 +246,37 @@
       </article>
     </main>
 
+    <dialog id="pagePicker" aria-labelledby="pagePickerTitle">
+      <div class="modalTop between">
+        <h2 id="pagePickerTitle">Välj sida</h2>
+        <button class="quiet" data-close aria-label="Stäng"><i data-icon="x"></i></button>
+      </div>
+      <div class="explain pagePicker">
+        <label>Sida <select id="pageSelect"></select></label>
+        <button class="primary" id="pageGo">Visa sidan</button>
+      </div>
+    </dialog>
+    <dialog id="find" aria-labelledby="findTitle">
+      <div class="modalTop between">
+        <h2 id="findTitle">Sök uppgifter</h2>
+        <button class="quiet" data-close aria-label="Stäng"><i data-icon="x"></i></button>
+      </div>
+      <div class="filters">
+        <input id="findQuery" type="search" aria-label="Sök uppgifter" placeholder="Sök t.ex. 6:ans tabell, klockan, bråk …" autofocus />
+      </div>
+      <div id="findResults" class="explain searchResults"></div>
+    </dialog>
+    <dialog id="transfer" aria-labelledby="transferTitle">
+      <div class="modalTop between">
+        <h2 id="transferTitle">Öva mer</h2>
+        <button class="quiet" data-close aria-label="Stäng"><i data-icon="x"></i></button>
+      </div>
+      <div class="explain transferBody">
+        <p id="transferInfo"></p>
+        <button id="transferAdd" class="primary">Lägg till</button>
+        <button id="transferReplace" class="outline">Ersätt urval</button>
+      </div>
+    </dialog>
     <dialog id="workshop" aria-labelledby="toolTitle">
       <div class="modalTop between">
         <h2 id="toolTitle"></h2>
@@ -247,6 +319,7 @@
           <option value="tool">Digitala verktyg</option>
         </select>
       </div>
+      <button id="skipCatalog" class="skipCatalog">Hoppa till Använd val</button>
       <div id="catalog"></div>
       <div class="modalEnd between">
         <button id="clear" class="quiet">Rensa val</button><button class="primary" id="save"></button>
@@ -328,7 +401,7 @@
           </select></label
         >
         <label id="gridOption"><input type="checkbox" id="extraGrid" /> Ett extra rutat blad för uträkningar</label>
-        <p>Papper och penna räcker. Välj stående A4 och stäng av webbläsarens sidhuvud och sidfot.</p>
+        <p>Papper och penna räcker. Välj stående A4 och stäng av webbläsarens sidhuvud och sidfot. Webbläsarens utskriftskommando tar alla sidor i den aktiva vyn.</p>
         <button class="primary full" id="doPrint"></button>
       </div>
     </dialog>

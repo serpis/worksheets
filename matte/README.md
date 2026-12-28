@@ -16,6 +16,14 @@
 
 Urvalet finns i fliken tills den laddas om. Spara gärna blad och facit som PDF om ni vill återkomma senare. Facit visar namnet på varje sort så att den går att hitta igen i biblioteket.
 
+## Hitta uppgifter och göra räkneblad
+
+**Sök uppgifter** hittar uppgiftssorter, äventyr och matematikmoment. Sök på exempelvis ”6:ans tabell” och välj **Gör räkneblad** eller **Träna i Äventyr**. I **Välj från kursplanen** kan du lägga till flera sorter och fortsätta välja innan du visar arbetsbladet. Statistik finns under **Se täckning**.
+
+I **Räkneblad** väljer du räknesätt, talgräns, tabell och antal. Division går jämnt ut och bladet innehåller unika uttryck. Välj uppställning för plus och minus om ni vill öva skriftlig räkning. Under **Skriv ut** kan du välja arbetsblad och separat facit. För egna regler och talbaser finns en länk till Uppgiftsgeneratorn.
+
+Varje läge behåller sitt häfte och sidläge medan fliken är öppen. Tryck på sidnumret för att gå direkt till ett blad. Spara arbetsblad och facit som PDF om ni vill öppna just det häftet efter en omladdning.
+
 ## Årskurser och nivåer
 
 | Årskurs | Tillgängliga sorter | Blad med en av varje | Sorter i kursplansmix | Exempel på en lugn start |
@@ -102,6 +110,7 @@ Webbläsarens vanliga kortkommando för utskrift tar alla blad i den aktiva vyn.
 
 ## Utveckling
 
+- `arithmetic.js` delar beräkning och urval mellan båda generatorerna. `arithmetic-sheet.js` väljer och formaterar rena räkneblad.
 - `core.js` innehåller registret, grundfunktioner för HTML/SVG, reproducerbart urval, dubblettkontroll och sidindelning.
 - `numbers.js`, `patterns.js`, `everyday.js`, `investigations.js`, `practice.js` och `variations.js` innehåller uppgiftsmallarna. Varje mall har ett unikt id, en lägsta årskurs och en funktion som skapar uppgift, facit och eventuellt stöd. För äldre mallar är `p` årskursen upp till 4 minus ett plus nivåsteget 0–2. Då kan grundövningar repeteras på tre nivåer i åk 5 och 6. Använd `grade` och `level` för nya mallar. Använd den injicerade slumptalsgeneratorn.
 - `variations.test.cjs` kontrollerar att facit i `variations.js` går att härleda från elevens text, tal och bilder på alla tre nivåerna.

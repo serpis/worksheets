@@ -10,16 +10,21 @@ globalThis.CurriculumView = (() => {
   const lower = (s) => s.trim().toLocaleLowerCase('sv');
   const footnote =
     'Kopplingarna visar vad en uppgiftssort kan träna. Digital fördjupning och egna mätningar med redskap är frivilliga tillägg. En enskild variant kan innehålla färre moment.';
-  function create({ context, practice }) {
+  function create({ context, practice, stage, practiceMany, arithmetic }) {
     const $ = (id) => document.getElementById(id);
     const dialog = $('course'),
       body = $('courseBody'),
       scope = $('courseScope');
     $('courseVersion').textContent = `Lgr22 · ${C.source.code} · version ${C.source.version}`;
     let ctx, band, index, topic, stack, usage, rows;
+    const staged = new Set();
+    let showCoverage = false, showAreas = false;
+    const sheetPoints = new Set(['13T7', '46T6', '46T7']);
+    const arithmeticItems = new Set(['plus', 'minus', 'times', 'divide', 'stack']);
     const restricted = () => scope.value !== 'full';
     const onPaper = () => ['page', 'book'].includes(scope.value);
     const current = () => stack.at(-1);
+    const acceptsPoint = (point) => !onPaper() || !ctx.arithmetic || sheetPoints.has(point.id);
     function load() {
       if (onPaper()) usage = C.onPages(ctx.pages, scope.value === 'page' ? ctx.page : undefined);
       else {
@@ -28,10 +33,12 @@ globalThis.CurriculumView = (() => {
           m.kind === 'topic' ? recommended.includes(m.id.slice(2)) : !m.first || m.first <= ctx.grade;
         usage = new Map(C.materials.filter((m) => !restricted() || allowed(m)).map((m) => [m.id, []]));
       }
-      rows = C.coverage(usage);
+      rows = C.coverage(usage, acceptsPoint);
     }
     function open({ scope: selection = 'full', index: direction = 'points', item } = {}) {
       ctx = context();
+      staged.clear();
+      showCoverage = showAreas = false;
       band = ctx.grade >= 4 ? '46' : '13';
       index = direction;
       topic = ctx.topic;
@@ -68,10 +75,10 @@ globalThis.CurriculumView = (() => {
         <span>${pill(row)}<small>${row.covered} av ${row.parts.length} delar</small></span>
         <span class="courseArrow" aria-hidden="true">›</span></button>`;
     }
-    function searchBox(placeholder, filters) {
+    function searchBox(placeholder, filters, beforeResults = '') {
       return `<div class="courseSearch"><input type="search" id="courseQuery" placeholder="${placeholder}" aria-label="${placeholder}">
         <select id="courseSelect" aria-label="Filtrera">${options(filters)}</select></div>
-        <div id="courseResults"></div>`;
+        ${beforeResults}<div id="courseResults"></div>`;
     }
     function list() {
       const s = current(),
@@ -172,12 +179,9 @@ globalThis.CurriculumView = (() => {
           : band === '13'
             ? 'Skolverket anger innehållet gemensamt för åk 1–3.'
             : 'Förmågorna gäller alla stadier. Kopplingarna är exempel på vad barnet får öva på.';
-      return `<div class="courseBands" role="group" aria-label="Del av kursplanen">${Object.entries(C.bands)
-        .map(([k, label]) => `<button data-band="${k}" aria-pressed="${k === band}">${label}</button>`)
-        .join('')}</div>
+      const coverage = `<details class="courseCoverage" ${showCoverage ? 'open' : ''}><summary>Se täckning</summary>
         <p class="courseNote">${info}</p>
         <div class="courseCounts">${counts}</div>
-        <div class="courseBars">${bars}</div>
         <p class="courseNote">Antal <strong>uppgiftssorter / äventyr / moment</strong> per område. Varje sort räknas en gång. Delarna är vår tolkning.</p>
         <p class="courseNote courseDepth"><strong>${varied} av ${parts.length} delar</strong> har minst tre olika uppgiftssorter i urvalet. Här räknas bara vanliga uppgifter.</p>
         ${depthButton('thin', thin, 'bara en koppling')}
@@ -189,11 +193,16 @@ globalThis.CurriculumView = (() => {
         <p>${footnote} Översikten visar varken kunskapsnivå eller hur mycket tid ett område bör få. Årskursurvalet använder tillgängliga sorter, alla äventyr och rekommenderade moment för vald årskurs.</p>
         <p>Vårt mål för variation är minst tre olika uppgiftssorter per del vid stadiets slut. En uppgift kan öva flera delar. Fler sorter betyder inte att ett område ska ta mer tid. Kursplansmix väljer en sort per tillgänglig punkt.</p>
         <p>För äventyr räknas aktiviteten och räkneträningen var för sig. Exempelvis följer räkneträningen i Mattebingo det valda momentet. CSV-filen tar med alla kopplingar och luckor för urvalet i båda stadierna och förmågorna.</p></details>
-        ${searchBox('Sök punkt, innehåll eller uppgift …', { '': 'Alla punkter', ...statuses, one: 'En enda koppling', thin: 'Del med en enda koppling', two: 'Del med precis två sorter', three: 'Del med precis tre sorter' })}`;
+        </details>`;
+      return `<div class="courseBands" role="group" aria-label="Del av kursplanen">${Object.entries(C.bands)
+        .map(([k, label]) => `<button data-band="${k}" aria-pressed="${k === band}">${label}</button>`)
+        .join('')}</div>
+        ${searchBox('Sök punkt, innehåll eller uppgift …', { '': 'Alla punkter', ...statuses, one: 'En enda koppling', thin: 'Del med en enda koppling', two: 'Del med precis två sorter', three: 'Del med precis tre sorter' }, `<details class="courseAreas" ${showAreas ? 'open' : ''}><summary>Välj område</summary><div class="courseBars">${bars}</div></details>${coverage}`)}`;
     }
     function pointDetail(id) {
       const p = rows.find((p) => p.id === id);
       return `<p class="courseKicker">${C.reference(p)}</p><h3 class="courseTitle">${p.title}</h3>
+        ${!ctx.library && sheetPoints.has(id) ? '<button class="link" data-arithmetic>Gör räkneblad' + (p.band === '46' && ctx.grade < 4 ? ' · åk 4' : '') + '</button>' : ''}
         <div class="courseLine">${pill(p)} ${p.covered} av ${p.parts.length} delar i urvalet · ${p.id}</div>
         ${p.parts
           .map(
@@ -250,7 +259,11 @@ globalThis.CurriculumView = (() => {
         m.kind === 'topic' ? C.materials.filter((a) => usage.has(a.id) && C.usesTopic(a)) : [];
       return `<p class="courseKicker">${names[m.kind]}${m.first ? ' · Från åk ' + m.first : ''}${location(id) ? ' · ' + location(id) : ''}</p>
         <h3 class="courseTitle">${m.name}</h3>
-        <div class="courseLine">${context}${ctx.library ? '' : '<button class="outline" data-practice>' + label + '</button>'}</div>
+        <div class="courseLine">${context}
+          ${!ctx.library ? '<button class="outline" data-practice>' + label + '</button>' : ''}
+          ${m.kind === 'task' && (!ctx.library || m.first <= ctx.grade) ? '<button class="outline" data-stage>' + (staged.has(id) ? 'Vald' : 'Lägg till och fortsätt välja') + '</button>' : ''}
+          ${!ctx.library && (arithmeticItems.has(id) || /^m:(times|divide)[0-9]+$/.test(id)) ? '<button class="link" data-arithmetic>Gör räkneblad</button>' : ''}
+        </div>
         ${focus ? `<p class="courseNote"><strong>Huvudpunkt i kursplansmixen</strong> · ${focus} · ${C.byPoint.get(focus).title}</p>` : ''}
         ${indirect ? `<p class="courseNote"><strong>Innehållet följer valt moment</strong> · ${Adventures.topics[topic]}. Aktiviteten i sig är kopplad till förmågor.</p>` : ''}
         <p class="courseNote">${shared && !indirect ? 'Aktiviteten och det valda momentet visas tillsammans. ' : ''}Statusen gäller hela urvalets stöd för punkten. Texten visar vad just den här sorten bidrar med.</p>
@@ -262,6 +275,11 @@ globalThis.CurriculumView = (() => {
             : ''
         }`;
     }
+    body.addEventListener('toggle', (event) => {
+      if (!body.contains(event.target)) return;
+      if (event.target.classList.contains('courseCoverage')) showCoverage = event.target.open;
+      if (event.target.classList.contains('courseAreas')) showAreas = event.target.open;
+    }, true);
     function draw() {
       const s = current();
       const detail = s.item || s.point;
@@ -278,6 +296,10 @@ globalThis.CurriculumView = (() => {
         $('courseQuery').value = s.query || '';
         $('courseSelect').value = s.filter || '';
         list();
+      }
+      if (!ctx.library && staged.size) {
+        body.insertAdjacentHTML('afterbegin', `<div class="courseStaged"><span role="status">${staged.size} valda sorter</span>
+          <button class="primary" data-practice-many>Visa arbetsblad</button></div>`);
       }
       if ($('courseTopic')) $('courseTopic').value = topic;
       const isPurpose = s.point ? s.point.startsWith('F') : !s.item && index === 'points' && band === 'F';
@@ -314,7 +336,7 @@ globalThis.CurriculumView = (() => {
     }
     scope.onchange = changeScope;
     $('courseExport').onclick = () => {
-      const content = C.csv(usage, scope.selectedOptions[0].textContent);
+      const content = C.csv(usage, scope.selectedOptions[0].textContent, acceptsPoint);
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([content], { type: 'text/csv;charset=utf-8' }));
       a.download = `matteverkstan-lgr22-${scope.value}.csv`;
@@ -353,7 +375,7 @@ globalThis.CurriculumView = (() => {
         } else $('courseSelect').value = s.filter === d.status ? '' : d.status;
         setFilter();
         const search = $('courseQuery').closest('.courseSearch');
-        if (body.getBoundingClientRect().bottom - search.getBoundingClientRect().bottom < 170)
+        if (d.status || body.getBoundingClientRect().bottom - search.getBoundingClientRect().bottom < 170)
           search.scrollIntoView({ block: 'start' });
       } else if ('reset' in d) {
         reset();
@@ -374,6 +396,21 @@ globalThis.CurriculumView = (() => {
       } else if ('full' in d) {
         scope.value = 'full';
         changeScope();
+      } else if ('stage' in d) {
+        if (staged.has(s.item)) return;
+        staged.add(s.item);
+        if (ctx.library) stage(C.byId.get(s.item));
+        if (stack.length > 2 && stack.at(-2).point) stack.pop();
+        else s.scroll = body.scrollTop;
+        draw();
+        body.querySelector(current().focus || '[data-back]')?.focus({ preventScroll: true });
+      } else if ('practiceMany' in d) {
+        dialog.close();
+        practiceMany([...staged]);
+      } else if ('arithmetic' in d) {
+        dialog.close();
+        const pointGrade = s.point?.startsWith('46') ? 4 : 1;
+        arithmetic(s.item || (s.point === '46T6' ? 'all' : 'plus'), pointGrade);
       } else if ('practice' in d) {
         const m = C.byId.get(s.item);
         dialog.close();

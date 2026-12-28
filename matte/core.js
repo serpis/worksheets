@@ -33,7 +33,7 @@ globalThis.Matte = (() => {
       }
       return copy;
     };
-    return { int, pick, shuffle };
+    return { next, int, pick, shuffle };
   }
 
   const starters = [

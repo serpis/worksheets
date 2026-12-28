@@ -224,7 +224,8 @@ async function auditAdventures(page, engine) {
   await page.click('#letterSettings summary');
   await page.fill('#message', 'TITTA UNDER SOFFAN');
   assert.ok(await page.isEnabled('#print'));
-  await page.click('#next');
+  assert.equal(await page.locator('#paperWrap section').getAttribute('data-activity'), 'code');
+  await page.click('#route button[aria-label^="Visa Pixelbild"]');
   await levelButton(2).click();
   assert.equal(await page.locator('#paperWrap section').getAttribute('data-activity'), 'pixel');
   await levelButton(0).click();
@@ -299,6 +300,7 @@ async function auditCurriculum(page, engine) {
   await page.click('#courseOpen');
   assert.equal(await c.locator('[data-point]').count(), 22);
   assert.equal(await c.locator('[data-area]').count(), 6);
+  await c.locator('.courseCoverage > summary').click();
   assert.match(await c.locator('.courseDepth').innerText(), /62 av 62/);
   assert.equal(await c.locator('[data-status="thin"]').count(), 0);
   assert.equal(await c.locator('[data-status="two"]').count(), 0);
@@ -318,8 +320,9 @@ async function auditCurriculum(page, engine) {
   assert.ok(await c.locator('[data-point="13T3"]').count());
   await page.selectOption('#courseScope', 'full');
   await c.locator('[data-band="46"]').click();
-  assert.match(await c.locator('.courseDepth').innerText(), /82 av 82/);
+  assert.match(await c.locator('.courseDepth').textContent(), /82 av 82/);
   assert.equal(await c.locator('[data-point]').count(), 27);
+  await c.locator('.courseAreas summary').click();
   await c.locator('[data-area="S"]').click();
   assert.equal(await c.locator('[data-point]').count(), 4);
   await page.fill('#courseQuery', 'typvärde');
@@ -552,6 +555,51 @@ async function auditWorkshop(page, engine) {
   await page.reload();
 }
 
+async function auditNavigation(page, engine) {
+  await page.reload();
+  await page.click('[data-grade="6"]');
+  await page.click('[data-all="1"]');
+  await page.click('#pageCount');
+  await page.selectOption('#pageSelect', '38');
+  await page.click('#pageGo');
+  await page.click('[data-view="answers"]');
+  const original = await page.locator('#paperWrap').innerHTML();
+  await page.locator('#list input').first().check();
+  await page.click('#start');
+  await page.click('#again');
+  await page.click('[data-mode="trial"]');
+  assert.equal(await page.textContent('#pageCount'), 'Sida 38 av 38');
+  assert.equal(await page.locator('#paperWrap').innerHTML(), original);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.click('#findOpen');
+  await page.fill('#findQuery', '6:ans tabell');
+  await page.click('#find [data-arithmetic="m:times6"]');
+  assert.equal(await page.locator('#paperWrap li').count(), 19);
+  assert.match(await page.textContent('#warning'), /19 av 24/);
+  await page.click('[data-operations="+-*/"]');
+  assert.equal(await page.locator('#paperWrap li').count(), 24);
+  for (const id of ['plus', 'minus', 'times', 'divide']) {
+    assert.equal(await page.locator('#paperWrap [data-type="' + id + '"]').count(), 6);
+  }
+  await page.click('#print');
+  await page.selectOption('#include', 'both');
+  assert.equal(await page.textContent('#doPrint'), 'Skriv ut 2 sidor');
+  await page.evaluate(() => { window.print = () => {}; });
+  await page.click('#doPrint');
+  assert.equal(await page.locator('#printing section').count(), 2);
+  assert.deepEqual(await page.locator('#printing .key li .arithmeticNumber').allTextContents(),
+    await page.locator('#printing section:not(.key) li .arithmeticNumber').allTextContents());
+  if (engine === chromium) {
+    const pdf = await page.pdf({ preferCSSPageSize: true });
+    assert.equal(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g).length, 2);
+  }
+  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
+  await page.setViewportSize({ width: 1300, height: 920 });
+  await page.reload();
+}
+
 async function run(engine) {
   const b = await engine.launch();
   const errors = [];
@@ -559,6 +607,7 @@ async function run(engine) {
     const page = await b.newPage({ viewport: { width: 1300, height: 920 } });
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(pathToFileURL(path.resolve(__dirname, 'index.html')).href);
+    await auditNavigation(page, engine);
     await auditCurriculum(page, engine);
     await auditWorkshop(page, engine);
     if (engine === chromium) {
@@ -584,7 +633,7 @@ async function run(engine) {
       await page.waitForTimeout(70);
       const fits = await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
       if (!fits) errors.push('Screen overflow at ' + width);
-      const phone = await page.locator('a.mobile').isVisible();
+      const phone = await page.locator('a.mobile[href="#preview"]').first().isVisible();
       if (phone !== width <= 780) errors.push('Missing preview shortcut at ' + width);
     }
     await page.reload();

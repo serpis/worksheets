@@ -388,11 +388,11 @@ globalThis.Curriculum = (() => {
       : `${bands[p.band]} · ${areas[p.area]} · punkt ${p.number}`;
   }
   const link = (p) => source.url + (p?.band === 'F' ? '#subject-purpose' : '#central-contents');
-  function coverage(scope) {
+  function coverage(scope, acceptsPoint = () => true) {
     return points.map((p) => {
       const ids = new Set();
       const parts = p.parts.map((part) => {
-        const matches = part.ids.filter((id) => !scope || scope.has(id));
+        const matches = part.ids.filter((id) => acceptsPoint(p) && (!scope || scope.has(id)));
         for (const id of matches) ids.add(id);
         return { ...part, matches, taskCount: matches.filter((id) => byId.get(id).kind === 'task').length };
       });
@@ -493,7 +493,7 @@ globalThis.Curriculum = (() => {
   }
   // En rad per koppling, även en rad för varje lucka. Uppgiftstext och
   // egna meddelanden ingår aldrig i exporten.
-  function csv(usage, scope) {
+  function csv(usage, scope, acceptsPoint) {
     const records = [
       [
         'Källa',
@@ -515,7 +515,7 @@ globalThis.Curriculum = (() => {
         'Länk',
       ],
     ];
-    for (const p of coverage(usage))
+    for (const p of coverage(usage, acceptsPoint))
       for (const part of p.parts) {
         for (const id of part.matches.length ? part.matches : ['']) {
           const m = byId.get(id);
